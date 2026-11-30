@@ -1,0 +1,720 @@
+{
+ "updated": "2026-11-30",
+ "note": "考试范文 · 常用句式 · 词块，三语各一套 · 手写录入，不抓不生成",
+ "langs": {
+  "en": {
+   "essays": [
+    {
+     "id": "en-e1",
+     "exam": "四级",
+     "title": "Why College Students Should Read Widely",
+     "titleZh": "大学生为什么要广泛阅读",
+     "topic": "读书学习",
+     "paras": [
+      {
+       "t": "Of all the habits a college student can build, reading widely is the cheapest and the most rewarding. A library card costs nothing, yet it opens doors to ideas that would otherwise stay out of reach.",
+       "zh": "阅读是性价比最高的习惯：免费的借书卡就能打开原本够不着的思想。"
+      },
+      {
+       "t": "Textbooks teach us how to solve a particular kind of problem, but they rarely tell us how the world outside the classroom actually works. Novels, histories and popular science fill that gap, teaching us to see connections between fields that look unrelated.",
+       "zh": "教材只教解某一类题，课外书补上「世界实际怎么运转」，并把看似无关的领域连起来。"
+      },
+      {
+       "t": "Reading also shapes the way we think and speak. The more we read, the more easily we find the right words, and the more patiently we listen to views we disagree with.",
+       "zh": "阅读也塑造表达与倾听：词找得更快，对不同意见更有耐心。"
+      },
+      {
+       "t": "Twenty minutes a day is enough to make a difference. Start with what you enjoy, and let curiosity carry you from there.",
+       "zh": "每天二十分钟就够；从喜欢的读起，让好奇心带走。"
+      }
+     ],
+     "exprs": [
+      { "t": "the cheapest and the most rewarding", "zh": "最便宜也最有回报的" },
+      { "t": "fill that gap", "zh": "补上这个缺口" }
+     ]
+    },
+    {
+     "id": "en-e2",
+     "exam": "六级",
+     "title": "The Pressure of Online Comparison",
+     "titleZh": "社交媒体上的比较焦虑",
+     "topic": "科技生活",
+     "paras": [
+      {
+       "t": "Social media has turned other people's highlight reels into our daily background. A single scroll can leave us feeling that everyone else is travelling, succeeding and enjoying life more than we are.",
+       "zh": "别人的高光剪辑成了我们的日常背景，划一遍手机就像全世界都比自己过得好。"
+      },
+      {
+       "t": "Comparison itself is nothing new; what is new is how often it happens and how distorted it is. Posts are edited, timed and filtered, so we end up measuring our ordinary days against someone else's best moments.",
+       "zh": "比较不是新事，新的是频率与失真：拿自己的平常日子比别人的最佳瞬间。"
+      },
+      {
+       "t": "The cost is real. Studies repeatedly link heavy social media use with anxiety, sleep problems and a nagging sense that we are falling behind.",
+       "zh": "代价实在：重度使用与焦虑、失眠、「总在掉队」的感觉反复相关。"
+      },
+      {
+       "t": "The answer is not to quit the internet but to change what we compare ourselves with. Follow people who teach us something, and measure progress against who we were last month.",
+       "zh": "解法不是戒网，而是换参照系：关注能教你东西的人，跟上个月的自己比。"
+      }
+     ],
+     "exprs": [
+      { "t": "highlight reels", "zh": "高光集锦" },
+      { "t": "falling behind", "zh": "掉队、落后" }
+     ]
+    },
+    {
+     "id": "en-e3",
+     "exam": "考研",
+     "title": "Should Universities Emphasize Practical Skills?",
+     "titleZh": "大学该不该重实用技能",
+     "topic": "教育学习",
+     "paras": [
+      {
+       "t": "Few debates about higher education are older than this one: should a university prepare students for a job, or for a life of thinking? The honest answer is that it must do both.",
+       "zh": "大学是职业培训还是思想训练，老争论；诚实的答案是两者都得做。"
+      },
+      {
+       "t": "An education that offers nothing but job training risks turning the university into an expensive training centre. Skills age quickly, and graduates who know only procedures struggle when the procedures change.",
+       "zh": "只教技能，大学就成高价培训班；技能会过时，只会流程的人一遇变化就慌。"
+      },
+      {
+       "t": "Yet an education that ignores the labour market is a luxury few families can afford. Students who leave without the ability to communicate, collaborate or solve practical problems soon discover that good intentions do not pay rent.",
+       "zh": "但无视就业又太奢侈；不会沟通协作解决实际问题，好心并不能交房租。"
+      },
+      {
+       "t": "The workable path is to weld the two together: teach theory through real projects, and treat internships, writing and teamwork as part of the curriculum rather than an afterthought.",
+       "zh": "可行之路是把两者焊在一起：用真实项目讲理论，把实习、写作、协作算进课程而非补丁。"
+      }
+     ],
+     "exprs": [
+      { "t": "weld the two together", "zh": "把两者焊在一起" },
+      { "t": "rather than an afterthought", "zh": "而不是事后补的" }
+     ]
+    },
+    {
+     "id": "en-e4",
+     "exam": "四级应用文",
+     "title": "An Application Letter for a Volunteer Programme",
+     "titleZh": "志愿服务申请信",
+     "topic": "社会文化",
+     "paras": [
+      {
+       "t": "Dear Sir or Madam, I am writing to apply for the volunteer position at your community reading programme, which I learned about from the notice board in our library.",
+       "zh": "开头：说明从哪得知、申请哪个岗位。"
+      },
+      {
+       "t": "Over the past two years I have tutored primary school children in English every Saturday, and last summer I helped organise a book drive that collected more than three hundred titles.",
+       "zh": "经历要具体可验证：两年周六支教、暑期募书三百余本。"
+      },
+      {
+       "t": "What I can offer is patience, reliable time-keeping and a genuine interest in helping children discover books. I am also comfortable working with spreadsheets and social media, should you need help with publicity.",
+       "zh": "写「我能带来什么」而不是「我想要什么」：耐心、守时、会做表格和宣传。"
+      },
+      {
+       "t": "I would welcome the chance to discuss my application at your convenience. Thank you for your time and consideration. Yours faithfully, Li Ming",
+       "zh": "结尾：表达期待、给出联系方式、礼貌收束。"
+      }
+     ],
+     "exprs": [
+      { "t": "I am writing to apply for", "zh": "我写信申请" },
+      { "t": "at your convenience", "zh": "在您方便的时候" }
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "id": "en-p1",
+     "cat": "开头点题",
+     "items": [
+      { "t": "In recent years, ... has become a topic of heated discussion.", "zh": "近年来……已成为热议话题。" },
+      { "t": "Few issues are more relevant to students today than ...", "zh": "如今很少有比……更切中学生的问题。" },
+      { "t": "When asked about ..., people's opinions vary widely.", "zh": "问起……，人们看法差别很大。" }
+     ]
+    },
+    {
+     "id": "en-p2",
+     "cat": "表明观点",
+     "items": [
+      { "t": "From my perspective, ... deserves more attention than it usually gets.", "zh": "在我看来，……得到的关注还远远不够。" },
+      { "t": "I am convinced that the benefits of ... far outweigh its costs.", "zh": "我相信……的好处远大于代价。" },
+      { "t": "It seems reasonable to argue that ...", "zh": "可以合理地说……" }
+     ]
+    },
+    {
+     "id": "en-p3",
+     "cat": "举例论证",
+     "items": [
+      { "t": "A case in point is ...", "zh": "一个恰当的例子是……" },
+      { "t": "Take ... as an example.", "zh": "以……为例。" },
+      { "t": "This is illustrated by the fact that ...", "zh": "……这一事实可以说明。" }
+     ]
+    },
+    {
+     "id": "en-p4",
+     "cat": "让步转折",
+     "items": [
+      { "t": "While it is true that ..., it does not follow that ...", "zh": "……固然不假，但不能因此推出……" },
+      { "t": "Granted, ...; even so, ...", "zh": "就算……；即便如此，……" },
+      { "t": "Much as I appreciate ..., I cannot ignore ...", "zh": "我很认可……，但不能忽视……" }
+     ]
+    },
+    {
+     "id": "en-p5",
+     "cat": "因果分析",
+     "items": [
+      { "t": "The reason for this lies in ...", "zh": "原因在于……" },
+      { "t": "This, in turn, leads to ...", "zh": "这反过来又导致……" },
+      { "t": "As a result, ... has become increasingly common.", "zh": "结果，……越来越普遍。" }
+     ]
+    },
+    {
+     "id": "en-p6",
+     "cat": "结尾总结",
+     "items": [
+      { "t": "In conclusion, ... is not a luxury but a necessity.", "zh": "总之，……不是奢侈品而是必需品。" },
+      { "t": "Only by ... can we truly ...", "zh": "只有……，我们才能真正……" },
+      { "t": "To sum up, the key is to ...", "zh": "概括地说，关键在于……" }
+     ]
+    }
+   ],
+   "chunks": [
+    {
+     "id": "en-c1",
+     "topic": "教育学习",
+     "items": [
+      { "t": "acquire knowledge", "zh": "获取知识" },
+      { "t": "a solid foundation", "zh": "扎实的基础" },
+      { "t": "learn through practice", "zh": "在实践中学习" },
+      { "t": "broaden one's horizons", "zh": "开阔眼界" }
+     ]
+    },
+    {
+     "id": "en-c2",
+     "topic": "科技网络",
+     "items": [
+      { "t": "digital literacy", "zh": "数字素养" },
+      { "t": "social media platforms", "zh": "社交平台" },
+      { "t": "screen time", "zh": "屏幕使用时间" },
+      { "t": "technological progress", "zh": "技术进步" }
+     ]
+    },
+    {
+     "id": "en-c3",
+     "topic": "环境健康",
+     "items": [
+      { "t": "protect the environment", "zh": "保护环境" },
+      { "t": "sustainable development", "zh": "可持续发展" },
+      { "t": "a healthy lifestyle", "zh": "健康的生活方式" },
+      { "t": "raise public awareness", "zh": "提高公众意识" }
+     ]
+    },
+    {
+     "id": "en-c4",
+     "topic": "工作职业",
+     "items": [
+      { "t": "job satisfaction", "zh": "工作满意度" },
+      { "t": "work-life balance", "zh": "工作与生活的平衡" },
+      { "t": "career development", "zh": "职业发展" },
+      { "t": "remote work", "zh": "远程办公" }
+     ]
+    },
+    {
+     "id": "en-c5",
+     "topic": "社会文化",
+     "items": [
+      { "t": "cultural diversity", "zh": "文化多样性" },
+      { "t": "traditional values", "zh": "传统价值观" },
+      { "t": "social responsibility", "zh": "社会责任" },
+      { "t": "mutual understanding", "zh": "相互理解" }
+     ]
+    },
+    {
+     "id": "en-c6",
+     "topic": "个人成长",
+     "items": [
+      { "t": "build confidence", "zh": "建立自信" },
+      { "t": "step out of one's comfort zone", "zh": "走出舒适区" },
+      { "t": "learn from failure", "zh": "从失败中学习" },
+      { "t": "stick to one's goals", "zh": "坚持目标" }
+     ]
+    }
+   ]
+  },
+  "ja": {
+   "essays": [
+    {
+     "id": "ja-e1",
+     "exam": "N2 作文",
+     "title": "読書の習慣について",
+     "titleZh": "关于读书的习惯",
+     "topic": "读书学习",
+     "paras": [
+      {
+       "t": "最近、電車の中で本を読む人の姿をあまり見かけなくなった。スマートフォンを見る人が増えたからだ。しかし、読書が持つ価値は決して小さくなっていない。",
+       "zh": "开头：现象——车上读书的人少了，但读书的价值没缩水。"
+      },
+      {
+       "t": "読書の一番の魅力は、自分のペースで考える時間が持てることだ。画面のように次々と情報が流れてこないので、一つの場面をじっくり想像することができる。",
+       "zh": "魅力：按自己的节奏想事，画面不会一条条推着你走。"
+      },
+      {
+       "t": "習慣にするコツは、最初から大きな目標を立てないことだ。寝る前の十分だけ、好きなジャンルの本を読む。それだけで、一か月後には一冊読み終えている。",
+       "zh": "诀窍：别一开始就定大目标，睡前十分钟、读喜欢的题材。"
+      },
+      {
+       "t": "読書は義務ではなく、長く付き合える友達のようなものだ。忙しい毎日の中に、自分だけの静かな時間を作ってほしい。",
+       "zh": "收尾：读书是能长期相处的朋友，请在忙里留一段自己的安静时间。"
+      }
+     ],
+     "exprs": [
+      { "t": "〜の一番の魅力は…ことだ", "zh": "……最大的魅力在于……" },
+      { "t": "〜するコツは…ないことだ", "zh": "做……的诀窍是不……" }
+     ]
+    },
+    {
+     "id": "ja-e2",
+     "exam": "N2 作文",
+     "title": "スマートフォンとの付き合い方",
+     "titleZh": "与手机的相处方式",
+     "topic": "科技生活",
+     "paras": [
+      {
+       "t": "スマートフォンは今や生活の一部であり、持たない生活は考えにくい。しかし、便利さの裏で、私たちは知らず知らずのうちに時間を失っている。",
+       "zh": "开头：手机已是生活一部分，但方便的背面是悄悄流失的时间。"
+      },
+      {
+       "t": "気がつくと、一時間も画面を見ていたという経験は誰にでもあるだろう。問題は使うことではなく、使われてしまうことだ。",
+       "zh": "问题不在「用手机」，而在「被手机用」——回过神已过一小时。"
+      },
+      {
+       "t": "私が実践しているのは、寝る前一時間はスマホを別の部屋に置くというルールだ。最初は落ち着かなかったが、二週間もすると読書の時間が戻ってきた。",
+       "zh": "具体做法：睡前手机放别的房间；两周后读书时间回来了。"
+      },
+      {
+       "t": "道具は、使い方を決めるのは自分でありたい。距離を意識してこそ、スマートフォンは本当に便利な道具になる。",
+       "zh": "收尾：想自己拿主意；有了距离感，手机才是真方便。"
+      }
+     ],
+     "exprs": [
+      { "t": "〜という経験は誰にでもあるだろう", "zh": "……这种经历谁都有吧" },
+      { "t": "〜でありたい", "zh": "希望自己是……" }
+     ]
+    },
+    {
+     "id": "ja-e3",
+     "exam": "N1 意見文",
+     "title": "大学教育に求められるもの",
+     "titleZh": "大学教育应有的样子",
+     "topic": "教育学习",
+     "paras": [
+      {
+       "t": "大学は何のためにあるのか。この問いは、就職難が続く今こそ真剣に考えられるべきだ。",
+       "zh": "开头：大学是干什么的；就业难之际更该认真想。"
+      },
+      {
+       "t": "実用的な技能を身につけさせることは、確かに大学の役割の一つである。しかし、それだけならば、大学は職業訓練所と変わらない。",
+       "zh": "让步：教技能确是一部分；但只做这个，大学就和职业训练所一样。"
+      },
+      {
+       "t": "一方で、教養だけを重んじて社会との接点を失えば、学生は卒業後に戸惑うことになる。知識と現場をつなぐ仕組みが必要だ。",
+       "zh": "另一方面：只顾教养、脱离社会，毕业就茫然；要知识连着现场。"
+      },
+      {
+       "t": "答えは二者択一ではない。専門性と幅広い教養を往復させることで、変化の激しい時代を生き抜く力が育つのである。",
+       "zh": "收尾：不是二选一，来回于专业与教养之间，才长得出活过剧变时代的力量。"
+      }
+     ],
+     "exprs": [
+      { "t": "〜こそ〜べきだ", "zh": "正因为……才应该……" },
+      { "t": "二者択一ではない", "zh": "不是二选一" }
+     ]
+    },
+    {
+     "id": "ja-e4",
+     "exam": "N1 意見文",
+     "title": "働き方の多様化について",
+     "titleZh": "工作方式的多样化",
+     "topic": "工作职业",
+     "paras": [
+      {
+       "t": "在宅勤務、副業、週休三日——働き方の選択肢はこの十年で急速に増えた。",
+       "zh": "开头：居家、副业、周休三天——十年里选择骤增。"
+      },
+      {
+       "t": "多様化の最大の利点は、一人ひとりが自分の事情に合った働き方を選べることだ。子育て中の人、介護を抱える人にとって、これは大きな救いとなる。",
+       "zh": "最大好处：各按各的情况选；育儿、照护的人是真正的解脱。"
+      },
+      {
+       "t": "ただし、自由には責任が伴う。会社と個人の距離が広がるほど、評価や連絡のルールを明確にしなければ、信頼は簡単に崩れる。",
+       "zh": "让步：自由伴责任；距离一拉开，评价与联系规则不清，信任就塌。"
+      },
+      {
+       "t": "制度を増やすことより、互いの事情を理解する文化を育てることのほうが、実は難しい。そこにこそ、これからの職場の課題がある。",
+       "zh": "收尾：比加制度更难的是理解彼此处境的文化；这才是往后的课题。"
+      }
+     ],
+     "exprs": [
+      { "t": "〜には責任が伴う", "zh": "……伴随责任" },
+      { "t": "〜することのほうが難しい", "zh": "……反而更难" }
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "id": "ja-p1",
+     "cat": "开头点题",
+     "items": [
+      { "t": "近年、〜をめぐる議論が高まっている。", "zh": "近年来围绕……的讨论在升温。" },
+      { "t": "〜について、人々の考えは分かれている。", "zh": "关于……，人们看法不一。" },
+      { "t": "〜は今や避けて通れない問題だ。", "zh": "……如今已是绕不开的问题。" }
+     ]
+    },
+    {
+     "id": "ja-p2",
+     "cat": "表明观点",
+     "items": [
+      { "t": "私が最も重視したいのは〜である。", "zh": "我最看重的是……" },
+      { "t": "確かに〜だが、私は〜だと考える。", "zh": "……固然如此，但我认为……" },
+      { "t": "〜こそが重要だと痛感している。", "zh": "我深切感到重要的正是……" }
+     ]
+    },
+    {
+     "id": "ja-p3",
+     "cat": "举例论证",
+     "items": [
+      { "t": "例えば、〜という例がある。", "zh": "例如有……这样的例子。" },
+      { "t": "私自身の経験から言えば、〜。", "zh": "从我的亲身经历来说，……" },
+      { "t": "〜が良い例であろう。", "zh": "……会是个好例子。" }
+     ]
+    },
+    {
+     "id": "ja-p4",
+     "cat": "让步转折",
+     "items": [
+      { "t": "たしかに〜という意見にも一理ある。しかし〜。", "zh": "……的意见确有一理，但是……" },
+      { "t": "〜は事実である。それでも〜。", "zh": "……是事实；即便如此……" },
+      { "t": "〜一方で、〜という問題も残る。", "zh": "一方面……，另一方面……的问题仍在。" }
+     ]
+    },
+    {
+     "id": "ja-p5",
+     "cat": "因果分析",
+     "items": [
+      { "t": "その理由は〜にある。", "zh": "原因在于……" },
+      { "t": "〜が原因で、〜という結果を招く。", "zh": "因……而招致……的结果。" },
+      { "t": "こうした背景から、〜が生まれる。", "zh": "在这样的背景下产生了……" }
+     ]
+    },
+    {
+     "id": "ja-p6",
+     "cat": "结尾总结",
+     "items": [
+      { "t": "以上のように、〜は不可欠だ。", "zh": "如上所述，……不可或缺。" },
+      { "t": "〜を通じてこそ、〜できる。", "zh": "正是通过……才能……" },
+      { "t": "要するに、大切なのは〜である。", "zh": "总之，重要的是……" }
+     ]
+    }
+   ],
+   "chunks": [
+    {
+     "id": "ja-c1",
+     "topic": "教育学习",
+     "items": [
+      { "t": "知識を身につける", "zh": "掌握知识" },
+      { "t": "基礎を固める", "zh": "打牢基础" },
+      { "t": "実践を通して学ぶ", "zh": "在实践中学习" },
+      { "t": "視野を広げる", "zh": "开阔视野" }
+     ]
+    },
+    {
+     "id": "ja-c2",
+     "topic": "科技网络",
+     "items": [
+      { "t": "情報リテラシー", "zh": "信息素养" },
+      { "t": "SNSの利用", "zh": "SNS 的使用" },
+      { "t": "画面を見る時間", "zh": "看屏幕的时间" },
+      { "t": "技術の進歩", "zh": "技术进步" }
+     ]
+    },
+    {
+     "id": "ja-c3",
+     "topic": "环境健康",
+     "items": [
+      { "t": "環境を守る", "zh": "保护环境" },
+      { "t": "持続可能な社会", "zh": "可持续社会" },
+      { "t": "健康的な生活習慣", "zh": "健康的生活习惯" },
+      { "t": "意識を高める", "zh": "提高意识" }
+     ]
+    },
+    {
+     "id": "ja-c4",
+     "topic": "工作职业",
+     "items": [
+      { "t": "働きがい", "zh": "工作的价值感" },
+      { "t": "仕事と生活のバランス", "zh": "工作与生活的平衡" },
+      { "t": "キャリア形成", "zh": "职业发展" },
+      { "t": "在宅勤務", "zh": "居家办公" }
+     ]
+    },
+    {
+     "id": "ja-c5",
+     "topic": "社会文化",
+     "items": [
+      { "t": "文化の多様性", "zh": "文化多样性" },
+      { "t": "伝統的な価値観", "zh": "传统价值观" },
+      { "t": "社会的責任", "zh": "社会责任" },
+      { "t": "相互理解", "zh": "相互理解" }
+     ]
+    },
+    {
+     "id": "ja-c6",
+     "topic": "个人成长",
+     "items": [
+      { "t": "自信をつける", "zh": "建立自信" },
+      { "t": "居心地のよい場所から一歩踏み出す", "zh": "走出舒适区" },
+      { "t": "失敗から学ぶ", "zh": "从失败中学习" },
+      { "t": "目標を貫く", "zh": "坚持目标" }
+     ]
+    }
+   ]
+  },
+  "ko": {
+   "essays": [
+    {
+     "id": "ko-e1",
+     "exam": "TOPIK Ⅱ",
+     "title": "독서의 중요성",
+     "titleZh": "阅读的重要性",
+     "topic": "读书学习",
+     "paras": [
+      {
+       "t": "책을 읽는 사람이 줄고 있다. 스마트폰 화면을 보는 시간이 늘어난 만큼 종이책을 펼치는 시간은 줄었다. 그러나 독서의 가치는 결코 사라지지 않는다.",
+       "zh": "开头：读书人少了，看屏时间涨了，但读书的价值没消失。"
+      },
+      {
+       "t": "독서의 가장 큰 힘은 생각할 시간을 준다는 것이다. 영상과 달리 책은 우리의 속도에 맞춰 정보를 전달하기 때문에, 한 문장을 곱씹으며 자신의 생각을 만들 수 있다.",
+       "zh": "最大的力量是给想事的时间：书按你的速度走，你能琢磨一句话、长出想法。"
+      },
+      {
+       "t": "습관을 들이는 방법은 간단하다. 자기 전 십 분, 좋아하는 분야의 책을 한 장씩 읽는 것이다. 작은 습관이 쌓이면 한 달에 한 권을 읽게 된다.",
+       "zh": "做法简单：睡前十分钟，读一页喜欢的书；小习惯会攒成一月一本。"
+      },
+      {
+       "t": "독서는 과제가 아니라 평생 함께할 친구다. 바쁜 일상 속에서도 나만의 조용한 시간을 만들어 보기를 권한다.",
+       "zh": "收尾：读书是终身的朋友，请在忙里给自己留一段安静。"
+      }
+     ],
+     "exprs": [
+      { "t": "~만큼 ~은 줄었다", "zh": "……多少，……就少了多少" },
+      { "t": "~기를 권한다", "zh": "推荐……、建议……" }
+     ]
+    },
+    {
+     "id": "ko-e2",
+     "exam": "TOPIK Ⅱ",
+     "title": "SNS 사용의 양면성",
+     "titleZh": "SNS 的两面性",
+     "topic": "科技生活",
+     "paras": [
+      {
+       "t": "SNS는 이제 일상의 일부가 되었다. 사람들은 하루에도 몇 번씩 게시물을 올리고, 다른 사람의 일상을 들여다본다.",
+       "zh": "开头：SNS 已是日常一部分，一天发几次、看别人的生活。"
+      },
+      {
+       "t": "긍정적인 면도 분명하다. 멀리 있는 친구와 소식을 나누고, 관심 분야의 정보를 빠르게 얻을 수 있다.",
+       "zh": "正面：和远方朋友分享消息、快速拿到兴趣领域的信息。"
+      },
+      {
+       "t": "그러나 타인의 화려한 순간만 보다 보면, 자신의 평범한 하루가 초라하게 느껴지기 쉽다. 비교는 불안을 낳고, 불안은 다시 SNS를 찾게 만든다.",
+       "zh": "反面：只看别人的高光，就觉得自己的平常很寒酸；比较生焦虑，焦虑又推你回去刷。"
+      },
+      {
+       "t": "중요한 것은 사용 시간을 줄이는 것이 아니라 주체가 되는 것이다. 도구에 끌려다니지 않을 때, SNS는 비로소 유용한 도구가 된다.",
+       "zh": "收尾：重点不是减时间而是当主语；不被工具牵着走，它才是好工具。"
+      }
+     ],
+     "exprs": [
+      { "t": "~기 쉽다", "zh": "容易……" },
+      { "t": "~을 때 비로소 ~", "zh": "只有……时才……" }
+     ]
+    },
+    {
+     "id": "ko-e3",
+     "exam": "TOPIK Ⅱ",
+     "title": "대학 교육의 역할",
+     "titleZh": "大学教育的作用",
+     "topic": "教育学习",
+     "paras": [
+      {
+       "t": "대학은 무엇을 해야 하는가. 취업난이 길어지면서 이 질문은 더욱 무거워졌다.",
+       "zh": "开头：大学该做什么；就业难变长，这个问题更重。"
+      },
+      {
+       "t": "실무 능력을 길러 주는 것은 분명 대학의 역할이다. 그러나 그것만 강조하면 대학은 값비싼 직업학원과 다를 바가 없다.",
+       "zh": "让步：教实务确是角色之一；只看这个，大学就是高价职业班。"
+      },
+      {
+       "t": "반대로 교양만 앞세우고 사회와의 접점을 잃으면, 졸업생은 현실 앞에서 방황하게 된다. 이론과 현장을 잇는 장치가 필요하다.",
+       "zh": "反之：只讲教养、丢了社会接口，毕业生就会在现实前打转；需要连着理论与现场。"
+      },
+      {
+       "t": "답은 둘 중 하나를 고르는 데 있지 않다. 전문성과 넓은 시야를 함께 키울 때, 변화가 빠른 시대를 견딜 힘이 생긴다.",
+       "zh": "收尾：不是二选一；专业与视野同长，才有扛住剧变时代的力量。"
+      }
+     ],
+     "exprs": [
+      { "t": "~과 다를 바가 없다", "zh": "跟……没什么两样" },
+      { "t": "~을 때", "zh": "……的时候" }
+     ]
+    },
+    {
+     "id": "ko-e4",
+     "exam": "TOPIK Ⅱ",
+     "title": "일과 삶의 균형",
+     "titleZh": "工作与生活的平衡",
+     "topic": "工作职业",
+     "paras": [
+      {
+       "t": "일과 삶의 균형은 이제 개인의 취향 문제가 아니라 사회적 과제가 되었다.",
+       "zh": "开头：平衡已不是个人口味而是社会课题。"
+      },
+      {
+       "t": "재택근무와 유연근무제의 확산은 선택의 폭을 넓혔다. 육아나 간병을 하는 사람들에게 이는 실질적인 도움이 된다.",
+       "zh": "好处：远程与弹性扩大选择，对育儿照护的人是实在的帮衬。"
+      },
+      {
+       "t": "그러나 경계가 사라지는 순간, 일은 오히려 삶을 잠식한다. 집에서도 메신저가 울리고, 퇴근이라는 개념이 흐려진다.",
+       "zh": "反面：界限一没，工作就啃食生活；在家也响铃，下班这概念变模糊。"
+      },
+      {
+       "t": "균형은 시간을 반으로 나누는 것이 아니라, 지금 하는 일에 온전히 집중할 수 있는 상태를 뜻한다.",
+       "zh": "收尾：平衡不是把时间劈两半，而是能完整投入眼前这件事的状态。"
+      }
+     ],
+     "exprs": [
+      { "t": "~을 잠식한다", "zh": "啃食、侵占……" },
+      { "t": "~는 것을 뜻한다", "zh": "意思是……" }
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "id": "ko-p1",
+     "cat": "开头点题",
+     "items": [
+      { "t": "최근 ~에 대한 논의가 활발해지고 있다.", "zh": "最近关于……的讨论多了起来。" },
+      { "t": "~에 대해 사람들의 생각은 크게 갈린다.", "zh": "关于……，人们看法分歧很大。" },
+      { "t": "~은 이제 피할 수 없는 문제가 되었다.", "zh": "……如今已是躲不开的问题。" }
+     ]
+    },
+    {
+     "id": "ko-p2",
+     "cat": "表明观点",
+     "items": [
+      { "t": "필자는 ~이 가장 중요하다고 생각한다.", "zh": "笔者以为最重要的是……" },
+      { "t": "~라는 의견도 있지만, 나는 ~라고 믿는다.", "zh": "虽也有……的意见，但我相信……" },
+      { "t": "~이야말로 핵심이라고 본다.", "zh": "我看……才是核心。" }
+     ]
+    },
+    {
+     "id": "ko-p3",
+     "cat": "举例论证",
+     "items": [
+      { "t": "예를 들어 ~라는 사례가 있다.", "zh": "例如有……这样的例子。" },
+      { "t": "내 경험을 돌이켜 보면 ~.", "zh": "回想我的经验，……" },
+      { "t": "~이 좋은 예가 될 것이다.", "zh": "……会是个好例子。" }
+     ]
+    },
+    {
+     "id": "ko-p4",
+     "cat": "让步转折",
+     "items": [
+      { "t": "물론 ~라는 지적도 일리가 있다. 그러나 ~.", "zh": "当然……的指摘也有理，但是……" },
+      { "t": "~은 사실이다. 그럼에도 불구하고 ~.", "zh": "……是事实；尽管如此……" },
+      { "t": "한편으로는 ~이지만, 다른 한편으로는 ~.", "zh": "一方面是……，另一方面是……" }
+     ]
+    },
+    {
+     "id": "ko-p5",
+     "cat": "因果分析",
+     "items": [
+      { "t": "그 이유는 ~에 있다.", "zh": "原因在于……" },
+      { "t": "~로 인해 ~라는 결과가 나타난다.", "zh": "因……而出现……的结果。" },
+      { "t": "이러한 배경에서 ~이 생겨났다.", "zh": "在这样的背景里产生了……" }
+     ]
+    },
+    {
+     "id": "ko-p6",
+     "cat": "结尾总结",
+     "items": [
+      { "t": "이상과 같이 ~은 필수적이다.", "zh": "如上所述，……是必需的。" },
+      { "t": "~을 통해 비로소 ~할 수 있다.", "zh": "只有通过……才能……" },
+      { "t": "요컨대 중요한 것은 ~이다.", "zh": "总之，重要的是……" }
+     ]
+    }
+   ],
+   "chunks": [
+    {
+     "id": "ko-c1",
+     "topic": "教育学习",
+     "items": [
+      { "t": "지식을 쌓다", "zh": "积累知识" },
+      { "t": "기초를 다지다", "zh": "打好基础" },
+      { "t": "실천을 통해 배우다", "zh": "在实践中学习" },
+      { "t": "시야를 넓히다", "zh": "开阔视野" }
+     ]
+    },
+    {
+     "id": "ko-c2",
+     "topic": "科技网络",
+     "items": [
+      { "t": "정보 활용 능력", "zh": "信息素养" },
+      { "t": "SNS 이용", "zh": "SNS 使用" },
+      { "t": "화면 보는 시간", "zh": "看屏幕的时间" },
+      { "t": "기술의 발전", "zh": "技术发展" }
+     ]
+    },
+    {
+     "id": "ko-c3",
+     "topic": "环境健康",
+     "items": [
+      { "t": "환경을 보호하다", "zh": "保护环境" },
+      { "t": "지속 가능한 사회", "zh": "可持续社会" },
+      { "t": "건강한 생활 습관", "zh": "健康的生活习惯" },
+      { "t": "인식을 높이다", "zh": "提高意识" }
+     ]
+    },
+    {
+     "id": "ko-c4",
+     "topic": "工作职业",
+     "items": [
+      { "t": "보람을 느끼다", "zh": "感到有价值" },
+      { "t": "일과 삶의 균형", "zh": "工作与生活的平衡" },
+      { "t": "경력 개발", "zh": "职业发展" },
+      { "t": "재택근무", "zh": "居家办公" }
+     ]
+    },
+    {
+     "id": "ko-c5",
+     "topic": "社会文化",
+     "items": [
+      { "t": "문화의 다양성", "zh": "文化多样性" },
+      { "t": "전통적 가치관", "zh": "传统价值观" },
+      { "t": "사회적 책임", "zh": "社会责任" },
+      { "t": "상호 이해", "zh": "相互理解" }
+     ]
+    },
+    {
+     "id": "ko-c6",
+     "topic": "个人成长",
+     "items": [
+      { "t": "자신감을 기르다", "zh": "培养自信" },
+      { "t": "안정된 영역에서 벗어나다", "zh": "走出舒适区" },
+      { "t": "실패에서 배우다", "zh": "从失败中学习" },
+      { "t": "목표를 지키다", "zh": "守住目标" }
+     ]
+    }
+   ]
+  }
+ }
+}

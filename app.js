@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-30.2'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-11-30.3'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -1456,7 +1456,7 @@
         '</div>';
       // 日用角入口（#7）：物件闪卡 + 地道对话 + 阅读，数据没到先显示读取中
       var dailyRow =
-        '<p class="picker-h">日用角 · 物件 · 对话 · 阅读 · 新闻</p>' +
+        '<p class="picker-h">日用角 · 物件 · 对话 · 阅读 · 新闻 · 背诵</p>' +
         '<div class="entry-row three">' +
         '<a class="entry-card" href="#/daily/obj"><b>物件</b><small>' +
         (KINDER ? KINDER.cats.length + '类 ' +
@@ -1472,6 +1472,9 @@
         '<div class="entry-row two">' +
         '<a class="entry-card" href="#/daily/news"><b>新闻</b><small>' +
         (NEWS && NEWS.langs && NEWS.langs.en ? '三语各 10 条 · 每日' : '读取中…') +
+        '</small></a>' +
+        '<a class="entry-card" href="#/daily/recite"><b>背诵</b><small>' +
+        (RECITE ? '范文+句式 · 三语' : '读取中…') +
         '</small></a>' +
         '</div>';
       var scenes = sceneLists().filter(function (l) {
@@ -1669,6 +1672,7 @@
   var READING = null; // {books:[{id,lang,title,titleZh,cast,beats,chapters:[{n,title,passages:[{text,zh}]}]}]}
   var ZHBOOKS = []; // 用户导入的中文书：只存本机 IDB（read-books），不进仓库
   var NEWS = null; // {updated:'2026-11-30',langs:{en:[{t,src,url,sum,pub,tag}],ja:[],ko:[]}} 由 scripts/fetch_news.py 生成
+  var RECITE = null; // {updated,note,langs:{en:{essays:[{id,exam,title,titleZh,topic,paras:[{t,zh}],exprs:[{t,zh}]}],patterns:[{id,cat,items}],chunks:[{id,topic,items}]}}} 手写录入
   var KMAP = null; // 词库英文头词 → 词条（懒建一次）
   fetch('data/kinder.json').then(function (r) { return r.json(); })
     .then(function (d) { KINDER = d; route(); }).catch(function () {});
@@ -1678,6 +1682,8 @@
     .then(function (d) { READING = d; route(); }).catch(function () {});
   fetch('data/news.json').then(function (r) { return r.json(); })
     .then(function (d) { NEWS = d; route(); }).catch(function () {});
+  fetch('data/recite.json').then(function (r) { return r.json(); })
+    .then(function (d) { RECITE = d; route(); }).catch(function () {});
   idbGet('read-books').then(function (l) {
     if (l && l.length) { ZHBOOKS = l; route(); }
   }).catch(function () {});
@@ -2332,6 +2338,147 @@
             '</section>';
         }).join('') + '</div>'
         : '<p class="sub">这个语种今天没拿到条目</p>');
+  }
+
+  // ---------- 视图：日用角 · 背诵 ----------
+  // 内容：data/recite.json（三语各 4 篇考试范文 + 6 组常用句式 + 6 组词块，手写录入，不抓不生成）
+  function reciteLang() {
+    var l = lsGet('hedgehog:recite-lang', 'en');
+    return READ_LANG_NAME[l] ? l : 'en';
+  }
+
+  function reciteState() {
+    var s = lsGet('hedgehog:recite', {});
+    return s && typeof s === 'object' ? s : {};
+  }
+
+  function reciteInfo(id) {
+    var r = reciteState()[id];
+    if (!r || !r.n) return '未背';
+    var d = new Date(r.t);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var days = Math.floor((Date.now() - r.t) / 864e5);
+    return '背过 ' + r.n + ' 次 · 上次 ' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      (days >= 3 ? ' · 待复习' : '');
+  }
+
+  function reciteMark(id) {
+    var s = reciteState();
+    s[id] = { n: ((s[id] || {}).n || 0) + 1, t: Date.now() };
+    lsSet('hedgehog:recite', s);
+    route();
+    toast('记下了 · 第 ' + s[id].n + ' 次');
+  }
+
+  // 遮住法：hide 每词/每句只留第一个字，init 只留第一个字，full 全显
+  function reciteMask(text, lang, mode) {
+    if (mode === 'full') return text;
+    function dot(w) {
+      return mode === 'init' ? w.charAt(0) : w.charAt(0) + w.slice(1).replace(/./g, '·');
+    }
+    if (lang === 'ja') { // 日语没有词间空格，按句遮
+      return text.replace(/[^。！？.!?\n]+[。！？.!?]?/g, function (s) {
+        var body = s.replace(/[。！？.!?]$/, '');
+        return dot(body) + s.slice(body.length);
+      });
+    }
+    return text.replace(/[^\s。！？.!?、，,…—"'“”‘’()]+/g, dot);
+  }
+
+  function reciteCard(id) {
+    var langs = (RECITE || {}).langs || {};
+    for (var l in langs) {
+      if (!READ_LANG_NAME[l]) continue;
+      var es = langs[l].essays || [];
+      for (var i = 0; i < es.length; i++) if (es[i].id === id) return es[i];
+    }
+    return null;
+  }
+
+  function reciteSayBtn(text, lang, label) {
+    return '<button class="recite-b" data-act="recite-say" data-lang="' + lang +
+      '" data-t="' + esc(text) + '">' + (label || '🔊') + '</button>';
+  }
+
+  function viewDailyRecite() {
+    var head = '<a class="back-link" href="#/study">← 巡游</a><h2>日用角 · 背诵</h2>';
+    if (!RECITE) {
+      return head + '<p class="sub">背诵内容还没到 · 检查 data/recite.json</p>';
+    }
+    var lang = reciteLang();
+    var box = ((RECITE.langs || {})[lang]) || {};
+    var essays = box.essays || [], patterns = box.patterns || [], chunks = box.chunks || [];
+    return head +
+      '<p class="sub">考试范文 ' + essays.length + ' 篇 · 常用句式 ' + patterns.length +
+      ' 组 · 词块 ' + chunks.length + ' 组 · 手写录入</p>' +
+      '<div class="seg-ctl recite-langs">' + ['en', 'ja', 'ko'].map(function (l) {
+        return '<button type="button" class="seg' + (l === lang ? ' on' : '') +
+          '" data-act="recite-lang" data-lang="' + l + '">' + READ_LANG_NAME[l] + '</button>';
+      }).join('') + '</div>' +
+      '<p class="picker-h">范文 · 背下来</p>' +
+      '<div class="recite-essays">' + essays.map(function (e) {
+        var info = reciteInfo(e.id);
+        return '<a class="recite-card' + (info === '未背' ? '' : ' done') +
+          '" href="#/daily/recite/' + encodeURIComponent(e.id) + '">' +
+          '<span class="recite-badge">' + esc(e.exam) + '</span>' +
+          '<b>' + esc(e.title) + '</b><small>' + esc(e.titleZh) + '</small>' +
+          '<span class="recite-st">' + esc(info) + '</span></a>';
+      }).join('') + '</div>' +
+      '<p class="picker-h">常用句式 · 套着用</p>' +
+      patterns.map(function (p) {
+        return '<section class="recite-block"><h3>' + esc(p.cat) + '</h3>' +
+          p.items.map(function (it) {
+            return '<div class="recite-line">' +
+              '<p class="recite-t">' + esc(it.t) + '</p>' +
+              '<p class="recite-zh">' + esc(it.zh) + '</p>' +
+              reciteSayBtn(it.t, lang) + '</div>';
+          }).join('') + '</section>';
+      }).join('') +
+      '<p class="picker-h">词块 · 背熟就出口</p>' +
+      chunks.map(function (c) {
+        return '<section class="recite-block"><h3>' + esc(c.topic) + '</h3>' +
+          c.items.map(function (it) {
+            return '<div class="recite-line"><p class="recite-t">' + esc(it.t) +
+              ' <span class="recite-zh">' + esc(it.zh) + '</span></p>' +
+              reciteSayBtn(it.t, lang) + '</div>';
+          }).join('') + '</section>';
+      }).join('');
+  }
+
+  function viewDailyReciteEssay(id) {
+    var e = reciteCard(id);
+    var head = '<a class="back-link" href="#/daily/recite">← 背诵</a>';
+    if (!e) return head + '<h2>日用角 · 背诵</h2><p class="sub">这篇没找到</p>';
+    var lang = e.id.slice(0, 2);
+    if (!READ_LANG_NAME[lang]) lang = reciteLang();
+    var mode = lsGet('hedgehog:recite-mode', 'hide');
+    if (['hide', 'init', 'full'].indexOf(mode) < 0) mode = 'hide';
+    var says = function (p) { return reciteSayBtn(p.t, lang); };
+    return head + '<h2 class="recite-title">' + esc(e.title) + '</h2>' +
+      '<p class="sub">' + esc(e.exam) + ' · ' + esc(e.titleZh) + ' · ' + esc(e.topic) +
+      ' · ' + esc(reciteInfo(e.id)) + '</p>' +
+      '<div class="seg-ctl recite-modes">' +
+      [['hide', '遮原文'], ['init', '首字母'], ['full', '全文']].map(function (p) {
+        return '<button type="button" class="seg' + (p[0] === mode ? ' on' : '') +
+          '" data-act="recite-mode" data-mode="' + p[0] + '">' + p[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="recite-paras">' + e.paras.map(function (p, i) {
+        return '<div class="recite-para"><p class="recite-p">' +
+          esc(reciteMask(p.t, lang, mode)) + '</p>' + says(p) +
+          '<small class="recite-n">' + (i + 1) + '</small></div>';
+      }).join('') + '</div>' +
+      (e.exprs && e.exprs.length
+        ? '<p class="picker-h">得分表达</p>' +
+          e.exprs.map(function (x) {
+            return '<div class="recite-line"><p class="recite-t">' + esc(x.t) +
+              '</p><p class="recite-zh">' + esc(x.zh) + '</p>' + reciteSayBtn(x.t, lang) + '</div>';
+          }).join('')
+        : '') +
+      '<p class="picker-h">中文要点</p>' +
+      e.paras.map(function (p) { return '<p class="recite-zh">' + esc(p.zh) + '</p>'; }).join('') +
+      '<div class="recite-acts">' +
+      '<button class="btn ghost" data-act="recite-say-all" data-id="' + esc(e.id) + '">🔊 听全文</button>' +
+      '<button class="btn" data-act="recite-mark" data-id="' + esc(e.id) + '">✓ 背下来</button></div>';
   }
 
   // ---------- 阅读续章：浏览器直连中转站生成，只存本机 ----------
@@ -4654,6 +4801,8 @@
       view.innerHTML = parts[1] === 'read'
         ? viewDailyRead(parts[2] ? decodeURIComponent(parts[2]) : '')
         : parts[1] === 'news' ? viewDailyNews()
+        : parts[1] === 'recite'
+          ? (parts[2] ? viewDailyReciteEssay(decodeURIComponent(parts[2])) : viewDailyRecite())
         : parts[1] === 'dlg' ? viewDailyDlg(parts[2] || '') : viewDailyObj(parts[2] || '');
     } else if (name === 'quiz') {
       view.innerHTML = viewQuiz();
@@ -5207,6 +5356,23 @@
       var ni = ((NEWS || {}).langs || {})[nl] || [];
       var nit = ni[parseInt(el.getAttribute('data-i'), 10) || 0];
       if (nit) readSay(nit.t + (nl === 'ja' ? '。' : '. ') + (nit.sum || ''), nl);
+    } else if (act === 'recite-lang') { // 背诵切语种
+      lsSet('hedgehog:recite-lang', el.getAttribute('data-lang'));
+      route();
+    } else if (act === 'recite-mode') { // 背范文：遮原文 / 首字母 / 全文
+      lsSet('hedgehog:recite-mode', el.getAttribute('data-mode'));
+      route();
+    } else if (act === 'recite-say') {
+      readSay(el.getAttribute('data-t') || '', el.getAttribute('data-lang') || reciteLang());
+    } else if (act === 'recite-say-all') { // 听全文：四段连读
+      var rce = reciteCard(el.getAttribute('data-id') || '');
+      if (rce) {
+        var rcl = rce.id.slice(0, 2);
+        readSay(rce.paras.map(function (p) { return p.t; }).join(' '),
+          READ_LANG_NAME[rcl] ? rcl : 'en');
+      }
+    } else if (act === 'recite-mark') { // 背下来了：记次数与日期
+      reciteMark(el.getAttribute('data-id') || '');
     } else if (act === 'study-home') {
       session = null;
       route();
