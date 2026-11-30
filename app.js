@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-30.7'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-11-30.8'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -2489,7 +2489,8 @@
   var READ_LANG_NAME = { en: '英语', ja: '日语', ko: '韩语' };
 
   // 接口配置：一条 JSON 存本机，旧的「只存 key 裸串」自动当 key 用
-  var RELAY_DEF = { url: 'https://eazydata.org/v1/messages', key: '', model: 'glm-5', max: '2500' };
+  // 默认 8000：kimi-k3 这类推理模型光思考就要几千 token，2500 会全被思考吃掉、正文空返
+  var RELAY_DEF = { url: 'https://eazydata.org/v1/messages', key: '', model: 'glm-5', max: '8000' };
 
   function relayCfg() {
     var v = lsGet('hedgehog:relay', '');
@@ -2525,7 +2526,7 @@
       apiField('apiUrl', '接口地址', 'url', c.url, 'https://api.moonshot.cn/v1') +
       apiField('apiKey', 'API Key', 'password', c.key, 'sk-…') +
       apiField('apiModel', '模型', 'text', c.model, 'kimi-k3') +
-      apiField('apiMax', '最大 token', 'number', c.max, '2500') +
+      apiField('apiMax', '最大 token', 'number', c.max, '8000') +
       '<div class="spell-row"><button class="btn" data-act="api-save">保存</button>' +
       '<button class="btn ghost" data-act="api-test">试一下</button></div>' +
       '<p class="api-test" id="apiTestOut">只填到 /v1 也行，会自动补 /chat/completions</p>' +
@@ -2564,8 +2565,18 @@
   }
 
   function relayText(j, fmt) {
-    if (fmt === 'openai') return String((((j.choices || [])[0] || {}).message || {}).content || '');
+    if (fmt === 'openai') {
+      var msg = (((j.choices || [])[0] || {}).message) || {};
+      // 推理模型（kimi-k3 等）token 不够时正文为空，答案只剩在 reasoning_content 里
+      return String(msg.content || msg.reasoning_content || '');
+    }
     return (j.content || []).map(function (c) { return c.text || ''; }).join('');
+  }
+
+  // 'length' = 被 max_tokens 截断；推理模型多半是思考把额度吃光了
+  function relayFinish(j, fmt) {
+    if (fmt === 'openai') return String((((j.choices || [])[0] || {}).finish_reason) || '');
+    return String(j.stop_reason || '');
   }
 
   function relayErrMsg(e) {
@@ -2579,7 +2590,7 @@
     if (READ_GEN.book !== b.id) return '';
     var h = '<div class="read-gen">';
     if (READ_GEN.busy) {
-      h += '<p class="read-gen-tip">生成中… 约 20 秒，先别离开这一页</p>';
+      h += '<p class="read-gen-tip">生成中… 推理模型可能要一两分钟，先别离开这一页</p>';
     } else if (READ_GEN.ask) {
       if (!relayKey()) {
         h += '<p class="read-gen-tip">还没配 API key · 去首页「API 配置」填一次（只存本机）</p>';
@@ -2659,10 +2670,19 @@
     cfg.fmt = relayFmt(cfg.url);
     relayPost(cfg, {
       model: cfg.model,
-      max_tokens: parseInt(cfg.max, 10) || 2500,
+      max_tokens: parseInt(cfg.max, 10) || 8000,
       messages: [{ role: 'user', content: readGenPrompt(b, dir) }]
     }).then(function (j) {
-      var ch = readParseChapter(relayText(j, cfg.fmt));
+      var ch;
+      try {
+        ch = readParseChapter(relayText(j, cfg.fmt));
+      } catch (e) {
+        if (relayFinish(j, cfg.fmt) === 'length') {
+          throw new Error('token 被截断了：推理模型（kimi-k3 这类）光思考就要几千 token，' +
+            '正文还没开始写额度就用完了 · 去首页「API 配置」把「最大 token」调到 8000 以上');
+        }
+        throw e;
+      }
       var gen = readGenMap();
       var list = gen[b.id] || [];
       ch.n = bookChapters(b).length + 1;
@@ -5407,7 +5427,7 @@
       if (!cu) { toast('接口地址不能为空'); return; }
       if (!ck) { toast('key 不能为空'); return; }
       if (!cm) { toast('模型名不能为空'); return; }
-      lsSet('hedgehog:relay', { url: relayUrl(cu), key: ck, model: cm, max: cx || '2500' });
+      lsSet('hedgehog:relay', { url: relayUrl(cu), key: ck, model: cm, max: cx || '8000' });
       API_OPEN = false;
       route();
       toast('✓ 已存本机');
@@ -5426,7 +5446,12 @@
         model: tcfg.model, max_tokens: 32,
         messages: [{ role: 'user', content: '只回两个字：可用' }]
       }).then(function (j) {
-        if (out) out.textContent = '✓ 通了 · 回：' + relayText(j, tcfg.fmt).trim().slice(0, 40);
+        var got = relayText(j, tcfg.fmt).trim();
+        if (out) {
+          out.textContent = relayFinish(j, tcfg.fmt) === 'length'
+            ? '✓ 通了 · 这次被截断（推理模型光思考就吃满 32 token），生成时记得把「最大 token」调到 8000 以上'
+            : '✓ 通了 · 回：' + got.slice(0, 40);
+        }
       }).catch(function (e) {
         if (out) out.textContent = '✘ ' + relayErrMsg(e);
       });

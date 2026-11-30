@@ -310,6 +310,53 @@ function waitFor(fn, ms) {
       (last.body.model === 'kimi-k3' && last.body.max_tokens === 800 ? ' ✔' : ' ✘'));
     w.fetch = realFetch;
 
+    // 推理模型：token 全花在思考上、正文空返 + finish=length，要讲人话而不是「返回不是 JSON」；
+    // 正文空但 reasoning 里已有 JSON 时也要能解析
+    var msMode = 'len';
+    w.fetch = function (u, o) {
+      if (String(u).indexOf('relay.test') < 0) return realFetch(u, o);
+      var msg = msMode === 'len'
+        ? { role: 'assistant', content: '', reasoning_content: 'Let me think about the scene first…' }
+        : { role: 'assistant', content: '', reasoning_content: JSON.stringify({
+            title: 'Rain Ledger',
+            passages: [{ text: 'He wrote her name in the rain.', zh: '他在雨里写下她的名字。' }]
+          }) };
+      return Promise.resolve(new Response(JSON.stringify({
+        choices: [{ message: msg, finish_reason: msMode === 'len' ? 'length' : 'stop' }]
+      }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    };
+
+    w.location.hash = '#/';
+    await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
+    D.querySelector('[data-act="api-cfg"]').click();
+    await slp(200);
+    D.querySelector('[data-act="api-test"]').click();
+    await slp(400);
+    var t2 = (D.getElementById('apiTestOut') || {}).textContent || '';
+    say('试一下(被截断): 「' + t2 + '」' + (/被截断/.test(t2) ? ' ✔' : ' ✘'));
+    D.querySelector('[data-act="api-cfg"]').click();
+    await slp(120);
+
+    w.location.hash = '#/daily/read/en-last-train';
+    await waitFor(function () { return D.querySelector('[data-act="read-next"]'); }, 8000);
+    await slp(120);
+    D.querySelector('[data-act="read-next"]').click();
+    await waitFor(function () { return D.getElementById('readDirInput'); }, 5000);
+    D.querySelector('[data-act="read-gen-go"]').click();
+    var errEl = await waitFor(function () { return D.querySelector('.read-gen-err'); }, 10000);
+    await slp(150);
+    say('截断报错: 「' + errEl.textContent + '」' +
+      (/最大 token/.test(errEl.textContent) && !/返回不是 JSON/.test(errEl.textContent) ? ' ✔' : ' ✘'));
+    say('报错后仍在方向面板: ' + (D.getElementById('readDirInput') ? '是 ✔' : '否 ✘'));
+
+    msMode = 'stop';
+    D.querySelector('[data-act="read-gen-go"]').click();
+    await waitFor(function () { return D.getElementById('readCh6'); }, 10000);
+    await slp(150);
+    say('reasoning 里的正文解析: ' + (D.querySelector('#readCh6 .read-p')
+      ? D.querySelector('#readCh6 .read-p').textContent + ' ✔' : '缺 ✘'));
+    w.fetch = realFetch;
+
     w.location.hash = '#/';
     await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
     D.querySelector('[data-act="api-cfg"]').click();
