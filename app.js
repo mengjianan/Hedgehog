@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-27.2'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-11-30.1'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -548,7 +548,7 @@
     return null; // 没有匹配语言的语音：交给系统默认（可能无声，见说明）
   }
 
-  var YOUDAO_LE = { en: 'en', ja: 'jap', ko: 'ko' };
+  var YOUDAO_LE = { en: 'en', ja: 'jap', ko: 'ko', zh: 'zh' };
 
   function toast(msg) {
     var t = $('toast');
@@ -1662,6 +1662,7 @@
   var KINDER = null; // {cats:[{id,title,img,words:[...]}]}
   var DIALOGUES = null; // {dialogues:[{id,grp,title,en,lines:[{who,en,zh,ja,ko}]}]}
   var READING = null; // {books:[{id,lang,title,titleZh,cast,beats,chapters:[{n,title,passages:[{text,zh}]}]}]}
+  var ZHBOOKS = []; // 用户导入的中文书：只存本机 IDB（read-books），不进仓库
   var KMAP = null; // 词库英文头词 → 词条（懒建一次）
   fetch('data/kinder.json').then(function (r) { return r.json(); })
     .then(function (d) { KINDER = d; route(); }).catch(function () {});
@@ -1669,6 +1670,9 @@
     .then(function (d) { DIALOGUES = d; route(); }).catch(function () {});
   fetch('data/reading.json').then(function (r) { return r.json(); })
     .then(function (d) { READING = d; route(); }).catch(function () {});
+  idbGet('read-books').then(function (l) {
+    if (l && l.length) { ZHBOOKS = l; route(); }
+  }).catch(function () {});
 
   function kmap() {
     if (!KMAP) {
@@ -2114,7 +2118,7 @@
   }
 
   // ---------- 视图：日用角·阅读 ----------
-  var READ_LANG = { en: '英', ja: '日', ko: '韩' };
+  var READ_LANG = { en: '英', ja: '日', ko: '韩', zh: '中' };
 
   function readDoneMap() { return lsGet('hedgehog:kinder-read', {}); }
   function readGenMap() { return lsGet('hedgehog:kinder-read-gen', {}); }
@@ -2128,14 +2132,15 @@
   function findBook(id) {
     var found = null;
     if (READING) READING.books.forEach(function (b) { if (b.id === id) found = b; });
+    if (!found) ZHBOOKS.forEach(function (b) { if (b.id === id) found = b; });
     return found;
   }
 
   // 逐段朗读：整段原文走有道，失败转系统 TTS（长句只能靠 TTS 兜底）
   function readSay(text, lang) {
-    var l = lang === 'ja' || lang === 'ko' ? lang : 'en';
+    var l = lang === 'ja' || lang === 'ko' || lang === 'zh' ? lang : 'en';
     if (!text) return;
-    var sp = l === 'ja' ? 'ja-JP' : l === 'ko' ? 'ko-KR' : 'en-US';
+    var sp = l === 'ja' ? 'ja-JP' : l === 'ko' ? 'ko-KR' : l === 'zh' ? 'zh-CN' : 'en-US';
     playAudio(text, YOUDAO_LE[l], text.trim().slice(0, 12) + '…',
       { x: { w: text }, l: { speech: sp, lang: l } });
   }
@@ -2166,8 +2171,8 @@
 
   function viewDailyRead(bookId) {
     var back0 = '<a class="back-link" href="#/study">← 巡游</a>';
-    if (!READING) return back0 + '<h2>日用角 · 阅读</h2><p class="sub">书架读取中…</p>';
-    var books = READING.books || [];
+    if (!READING && !ZHBOOKS.length) return back0 + '<h2>日用角 · 阅读</h2><p class="sub">书架读取中…</p>';
+    var books = (READING && READING.books) || [];
     if (!bookId) {
       var done0 = readDoneMap();
       var card = function (b) {
@@ -2189,10 +2194,29 @@
         return '<p class="picker-h">' + label + ' · ' + g.length + ' 本</p>' +
           '<div class="wordlist">' + g.map(card).join('') + '</div>';
       };
+      var zhSec = '';
+      if (ZHBOOKS.length) {
+        zhSec = '<p class="picker-h">中文导入 · ' + ZHBOOKS.length + ' 本</p>' +
+          '<div class="wordlist">' + ZHBOOKS.map(function (b) {
+            var t = trTotal(b);
+            var d = done0[b.id] || {};
+            var readN = (b.chapters || []).filter(function (c) { return d[c.n]; }).length;
+            return '<a class="mini-card read-card" href="#/daily/read/' + b.id + '">' +
+              '<span class="en">中文 · ' + (b.chapters || []).length + ' 章</span>' +
+              '<b>' + esc(b.title) + '</b>' +
+              '<small>' + (t.done >= t.total ? '三语已齐' : '已译 ' + t.done + '/' + t.total) +
+              (readN ? ' · 已读 ' + readN + '/' + (b.chapters || []).length : '') +
+              '</small></a>';
+          }).join('') + '</div>';
+      }
       return back0 +
         '<h2>日用角 · 阅读</h2>' +
         '<p class="sub">逐段读 · 点原文朗读 · 一段一章地攒</p>' +
-        sec('en', '英语') + sec('ja', '日语') + sec('ko', '韩语');
+        sec('en', '英语') + sec('ja', '日语') + sec('ko', '韩语') + zhSec +
+        '<button class="mini-card read-card read-add" data-act="read-import">' +
+        '<span class="en">＋ 中→英日韩</span><b>导入中文书</b>' +
+        '<small>.txt / .md · 只留本机 · 自动翻译</small></button>' +
+        impHTML();
     }
     var b = findBook(bookId);
     if (!b) return back0 + '<h2>日用角 · 阅读</h2><p class="sub">没有这本书</p>';
@@ -2203,12 +2227,17 @@
       return '<span class="read-cast">' + esc(p.name) + ' · ' + esc(p.zh) +
         (p.age ? ' · ' + p.age : '') + '</span>';
     }).join('');
+    var lang = b.imported ? readLang(b) : b.lang;
     var chHtml = chs.map(function (c) {
       var isRead = !!done[c.n];
       var ps = (c.passages || []).map(function (p) {
-        return '<p class="read-p" data-act="read-say" data-lang="' + b.lang + '" ' +
-          'title="点一下朗读">' + esc(p.text) + '</p>' +
-          '<p class="read-zh">' + esc(p.zh || '') + '</p>';
+        var tr = b.imported ? (p.tr || {})[lang] : '';
+        var txt = b.imported ? (tr || p.text) : p.text;
+        var pl = b.imported ? (tr ? lang : 'zh') : b.lang;
+        var zh = b.imported ? (tr ? p.text : '未译 · 点下面「继续翻译」') : (p.zh || '');
+        return '<p class="read-p" data-act="read-say" data-lang="' + pl + '" ' +
+          'title="点一下朗读">' + esc(txt) + '</p>' +
+          (zh ? '<p class="read-zh">' + esc(zh) + '</p>' : '');
       }).join('');
       return '<section class="read-ch" id="readCh' + c.n + '">' +
         '<h3>第 ' + c.n + ' 章 · ' + esc(c.title) + (isRead ? ' <span class="read-ok">✓</span>' : '') + '</h3>' +
@@ -2218,17 +2247,31 @@
         '" data-ch="' + c.n + '">' + (isRead ? '再读一遍记 ✓' : '✓ 本章读完') + '</button>' +
         '</div></section>';
     }).join('');
+    var head = b.imported
+      ? '<p class="sub">中文 · 已译 ' + trTotal(b).done + '/' + trTotal(b).total +
+        ' · ' + chs.length + ' 章 · 已读 ' + readN + '/' + chs.length + '</p>' +
+        '<div class="seg-ctl read-langs">' + (b.langs || ['en', 'ja', 'ko']).map(function (l) {
+          return '<button type="button" class="seg' + (l === lang ? ' on' : '') +
+            '" data-act="read-lang" data-id="' + b.id + '" data-lang="' + l + '">' +
+            READ_LANG[l] + '译</button>';
+        }).join('') + '</div>'
+      : '<p class="sub">' + esc(b.titleZh || '') + ' · ' + (READ_LANG[b.lang] || '') +
+        ' · ' + chs.length + ' 章 · 已读 ' + readN + '/' + chs.length + '</p>';
     return '<a class="back-link" href="#/daily/read">← 书架</a>' +
       '<h2>' + esc(b.title) + '</h2>' +
-      '<p class="sub">' + esc(b.titleZh || '') + ' · ' + (READ_LANG[b.lang] || '') +
-      ' · ' + chs.length + ' 章 · 已读 ' + readN + '/' + chs.length + '</p>' +
+      head +
       (b.blurb ? '<p class="read-lead">' + esc(b.blurb) + '</p>' : '') +
       (cast ? '<div class="read-casts">' + cast + '</div>' : '') +
+      (b.imported ? trPanel(b) : '') +
       '<div class="read-box">' + chHtml + '</div>' +
-      '<div class="study-actions">' +
-      '<button class="btn ghost" data-act="read-next" data-id="' + b.id + '">✎ 续一章</button>' +
-      '</div>' +
-      readGenHTML(b);
+      (b.imported
+        ? '<div class="study-actions">' +
+          '<button class="btn" data-act="tr-run" data-id="' + b.id + '">↔ 继续翻译</button>' +
+          '<button class="btn ghost" data-act="imp-del" data-id="' + b.id + '">删除这本书</button>' +
+          '</div>'
+        : '<div class="study-actions">' +
+          '<button class="btn ghost" data-act="read-next" data-id="' + b.id + '">✎ 续一章</button>' +
+          '</div>' + readGenHTML(b));
   }
 
   // ---------- 阅读续章：浏览器直连中转站生成，只存本机 ----------
@@ -2342,6 +2385,313 @@
       READ_GEN.err = '续写失败：' + ((e && e.message) || e);
       route();
     });
+  }
+
+  // ---------- 中文书导入 + 自动翻译（Chrome 内置 → 中转站 → MyMemory）----------
+  // 导入的书只进 IDB `read-books`；译文逐段挂在段落上，再读不重译
+  var IMP = { open: false, name: '', title: '', chapters: null, langs: { en: 1, ja: 1, ko: 1 }, err: '' };
+  var TRJ = { id: '', busy: false, done: 0, total: 0, err: '', engine: '' };
+  var TR_ENGINE = {}, TR_CH = {};
+
+  function saveBooks() { return idbSet('read-books', ZHBOOKS); }
+
+  function trTotal(b) {
+    var total = 0, done = 0;
+    var langs = b.langs || ['en', 'ja', 'ko'];
+    (b.chapters || []).forEach(function (c) {
+      (c.passages || []).forEach(function (p) {
+        langs.forEach(function (l) { total++; if (p.tr && p.tr[l]) done++; });
+      });
+    });
+    return { done: done, total: total };
+  }
+
+  function readLang(b) {
+    var av = b.langs || ['en', 'ja', 'ko'];
+    var l = lsGet('hedgehog:read-lang:' + b.id, av[0]);
+    return av.indexOf(l) >= 0 ? l : av[0];
+  }
+
+  // 章节头：第X章 / Chapter N / markdown 标题
+  var IMP_HEAD = /^\s*(第\s*[一二三四五六七八九十百千零〇0-9]{1,6}\s*[章节回卷部篇]|Chapter\s+\d+|[#＃]{1,3}\s*\S)/i;
+
+  function impParse(text, name) {
+    var lines = String(text).replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
+    var chs = [], cur = null, n = 0;
+    lines.forEach(function (raw) {
+      var t = raw.trim();
+      if (!t) return;
+      if (IMP_HEAD.test(t)) {
+        cur = { n: chs.length + 1, title: t.replace(/^[#＃]{1,3}\s*/, '').slice(0, 30), passages: [] };
+        chs.push(cur);
+        return;
+      }
+      if (!cur) { cur = { n: 1, title: '开头', passages: [] }; chs.push(cur); }
+      while (t.length > 800) { cur.passages.push({ text: t.slice(0, 400), tr: {} }); t = t.slice(400); }
+      cur.passages.push({ text: t, tr: {} });
+      n++;
+    });
+    chs = chs.filter(function (c) { return c.passages.length; });
+    if (!chs.length) throw new Error('没读到正文');
+    if (chs.length === 1 && chs[0].passages.length > 12) {
+      var all = chs[0].passages, out = [];
+      for (var i = 0; i < all.length; i += 8) {
+        out.push({ n: out.length + 1, title: '第 ' + (out.length + 1) + ' 部分', passages: all.slice(i, i + 8) });
+      }
+      chs = out;
+    }
+    chs.forEach(function (c, i) { c.n = i + 1; });
+    return { chapters: chs, paras: n };
+  }
+
+  function impHTML() {
+    if (!IMP.open && !IMP.chapters) return '';
+    var h = '<div class="read-gen read-imp">';
+    if (!IMP.chapters) {
+      h += '<p class="read-gen-tip">选一个中文 .txt / .md 文件（只留本机，不上传）</p>' +
+        '<input id="readImportFile" type="file" accept=".txt,.md,.markdown,text/plain" />';
+    } else {
+      h += '<p class="read-gen-tip">' + esc(IMP.name) + '</p>' +
+        '<div class="spell-row"><input id="impTitle" type="text" value="' + esc(IMP.title) +
+        '" placeholder="书名" /></div>' +
+        '<div class="seg-ctl imp-langs">' + ['en', 'ja', 'ko'].map(function (l) {
+          return '<button type="button" class="seg' + (IMP.langs[l] ? ' on' : '') +
+            '" data-act="imp-lang" data-lang="' + l + '">' + READ_LANG[l] + '译</button>';
+        }).join('') + '</div>' +
+        '<div class="spell-row">' +
+        '<button class="btn" data-act="imp-go">开始翻译并导入</button>' +
+        '<button class="btn ghost" data-act="imp-cancel">取消</button></div>';
+    }
+    if (IMP.err) h += '<p class="read-gen-err">' + esc(IMP.err) + '</p>';
+    return h + '</div>';
+  }
+
+  function trPanel(b) {
+    var t = trTotal(b);
+    var h = '<div class="read-gen">';
+    if (TRJ.id === b.id && TRJ.busy) {
+      h += '<p class="read-gen-tip">翻译中 <b id="trProgN">' + TRJ.done + '/' + TRJ.total + '</b>' +
+        ' · 引擎 ' + TRJ.engine + '</p>' +
+        '<div class="tr-bar"><i id="trBar" style="width:' +
+        Math.round(TRJ.done * 100 / Math.max(1, TRJ.total)) + '%"></i></div>';
+    } else if (t.done >= t.total) {
+      h += '<p class="read-gen-tip">三语都齐了 · 点句朗读、上面切换语种看对照</p>';
+    } else if (t.done) {
+      h += '<p class="read-gen-tip">还有 ' + (t.total - t.done) + ' 段没译 · 点下面接着译</p>';
+    } else {
+      h += '<p class="read-gen-tip">还没译 · 点下面开始（先本机，失败走中转站，再退免费接口）</p>';
+    }
+    if (TRJ.id === b.id && TRJ.err) h += '<p class="read-gen-err">' + esc(TRJ.err) + '</p>';
+    return h + '</div>';
+  }
+
+  function trProg() {
+    var n = $('trProgN'), bar = $('trBar');
+    if (n) n.textContent = TRJ.done + '/' + TRJ.total;
+    if (bar) bar.style.width = Math.round(TRJ.done * 100 / Math.max(1, TRJ.total)) + '%';
+  }
+
+  function withTimeout(p, ms, fallback) {
+    return Promise.race([Promise.resolve(p), new Promise(function (r) {
+      setTimeout(function () { r(fallback); }, ms);
+    })]);
+  }
+
+  function trEngine(lang) {
+    if (TR_ENGINE[lang]) return Promise.resolve(TR_ENGINE[lang]);
+    var fb = relayKey() ? 'relay' : 'mm';
+    var T = self.Translator;
+    if (!T || !T.create) { TR_ENGINE[lang] = fb; return Promise.resolve(fb); }
+    var q = T.availability
+      ? T.availability({ sourceLanguage: 'zh', targetLanguage: lang })
+      : T.available ? T.available({ sourceLanguage: 'zh', targetLanguage: lang })
+      : Promise.resolve('unavailable');
+    var chain = Promise.resolve(q).then(function (a) {
+      if (a === 'unavailable') return null;
+      return T.create({ sourceLanguage: 'zh', targetLanguage: lang });
+    }).then(function (t) {
+      if (!t || !t.translate) return fb;
+      TR_CH[lang] = t;
+      return 'chrome';
+    });
+    return withTimeout(chain, 15000, null).then(function (r) {
+      TR_ENGINE[lang] = r || fb;
+      return TR_ENGINE[lang];
+    }).catch(function () { TR_ENGINE[lang] = fb; return fb; });
+  }
+
+  function trMm(text, lang) {
+    var lp = 'zh-CN|' + lang;
+    return fetch('https://api.mymemory.translated.net/get?q=' +
+      encodeURIComponent(text.slice(0, 480)) + '&langpair=' + encodeURIComponent(lp))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var s = j && j.responseData && j.responseData.translatedText;
+        if (!s || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(s)) throw new Error('免费接口被限流了');
+        return String(s).trim();
+      });
+  }
+
+  function trRelay(list, lang) {
+    var name = READ_LANG_NAME[lang] || '英语';
+    return fetch('https://eazydata.org/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': relayKey(),
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'glm-5',
+        max_tokens: 3000,
+        messages: [{
+          role: 'user',
+          content: '把下面 ' + list.length + ' 个中文段落逐段译成' + name +
+            '，保持文学语气与段落边界，不要合并、不要加解释。只输出 JSON 字符串数组，元素个数与输入完全一致：\n' +
+            JSON.stringify(list)
+        }]
+      })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error('接口 ' + r.status + ' · ' + t.replace(/\s+/g, ' ').slice(0, 80));
+        return t;
+      });
+    }).then(function (t) {
+      var j = JSON.parse(t);
+      var s = (j.content || []).map(function (c) { return c.text || ''; }).join('')
+        .replace(/```[a-z]*/gi, '');
+      var a = s.indexOf('['), z = s.lastIndexOf(']');
+      if (a < 0 || z <= a) throw new Error('返回不是数组');
+      var arr = JSON.parse(s.slice(a, z + 1));
+      if (!arr.length) throw new Error('返回是空的');
+      return list.map(function (x, i) {
+        return String(arr[i] == null ? '' : arr[i]).trim();
+      });
+    });
+  }
+
+  function trChunk(list, lang, eng) {
+    if (eng === 'chrome') {
+      return Promise.all(list.map(function (x) { return TR_CH[lang].translate(x); }))
+        .then(function (a) { return a.map(function (s) { return String(s || '').trim(); }); });
+    }
+    if (eng === 'mm') {
+      return list.reduce(function (p, x) {
+        return p.then(function (acc) {
+          return trMm(x, lang).then(function (s) { acc.push(s); return acc; });
+        });
+      }, Promise.resolve([]));
+    }
+    return trRelay(list, lang);
+  }
+
+  function trRun(b) {
+    if (TRJ.busy) return;
+    var langs = b.langs || ['en', 'ja', 'ko'];
+    var groups = [];
+    langs.forEach(function (l) {
+      var items = [];
+      (b.chapters || []).forEach(function (c) {
+        (c.passages || []).forEach(function (p) {
+          if (!(p.tr || {})[l]) items.push(p);
+        });
+      });
+      if (items.length) groups.push({ lang: l, items: items });
+    });
+    if (!groups.length) { toast('选中的语种都译完了'); return; }
+    var total = 0;
+    groups.forEach(function (g) { total += g.items.length; });
+    TRJ = { id: b.id, busy: true, done: 0, total: total, err: '', engine: '' };
+    route();
+    var gi = 0;
+    function nextGroup() {
+      if (gi >= groups.length) {
+        TRJ.busy = false;
+        TRJ.engine = '';
+        saveBooks().then(function () {
+          route();
+          toast('✓ 全书译完 · 三语对照已就绪');
+        });
+        return;
+      }
+      var g = groups[gi++];
+      trEngine(g.lang).then(function (eng) {
+        TRJ.engine = eng === 'chrome' ? '本机' : eng === 'relay' ? '中转站' : '免费';
+        route();
+        var i = 0;
+        function nextChunk() {
+          if (!TRJ.busy || TRJ.id !== b.id) return;
+          var chunk = g.items.slice(i, i + (eng === 'relay' ? 6 : 1));
+          if (!chunk.length) return nextGroup();
+          i += chunk.length;
+          trChunk(chunk.map(function (p) { return p.text; }), g.lang, eng).then(function (outs) {
+            chunk.forEach(function (p, k) {
+              if (outs[k]) { p.tr = p.tr || {}; p.tr[g.lang] = outs[k]; }
+              TRJ.done++;
+            });
+            trProg();
+            if (TRJ.done % 12 === 0) return saveBooks().then(nextChunk);
+            nextChunk();
+          }).catch(function (e) {
+            TRJ.busy = false;
+            TRJ.err = '翻译中断：' + ((e && e.message) || e) + '（已译的留着，再点「继续翻译」接着来）';
+            saveBooks().then(route);
+          });
+        }
+        nextChunk();
+      });
+    }
+    nextGroup();
+  }
+
+  function impGo() {
+    var ti = $('impTitle');
+    var title = ((ti && ti.value) || IMP.title || '').trim().slice(0, 40) || '未命名';
+    var langs = ['en', 'ja', 'ko'].filter(function (l) { return IMP.langs[l]; });
+    if (!langs.length) { IMP.err = '至少选一个语种'; route(); return; }
+    var b = {
+      id: 'zh-' + Date.now().toString(36),
+      imported: true,
+      lang: 'zh',
+      langs: langs,
+      title: title,
+      titleZh: title,
+      chapters: IMP.chapters
+    };
+    ZHBOOKS.push(b);
+    IMP = { open: false, name: '', title: '', chapters: null, langs: { en: 1, ja: 1, ko: 1 }, err: '' };
+    saveBooks().then(function () {
+      location.hash = '#/daily/read/' + b.id;
+      trRun(b);
+    }).catch(function () { toast('保存失败：本机存储满了？'); });
+  }
+
+  function impFile(file) {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) { IMP.err = '文件太大（上限 4MB）'; route(); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var txt;
+      try {
+        txt = new TextDecoder('utf-8', { fatal: true }).decode(rd.result); // 繁体/简体 txt 多是 UTF-8
+      } catch (e1) {
+        txt = new TextDecoder('gb18030').decode(rd.result); // 老 GBK 文件兜底
+      }
+      try {
+        var got = impParse(txt, file.name);
+        IMP.chapters = got.chapters;
+        IMP.name = file.name + ' · ' + got.paras + ' 段 · ' + got.chapters.length + ' 章';
+        IMP.title = file.name.replace(/\.[^.]+$/, '').slice(0, 40);
+        IMP.err = '';
+        route();
+      } catch (err3) {
+        IMP.err = '读不了：' + ((err3 && err3.message) || err3);
+        route();
+      }
+    };
+    rd.onerror = function () { IMP.err = '文件读不出来'; route(); };
+    rd.readAsArrayBuffer(file);
   }
 
   // ---------- 视图：收藏 ----------
@@ -4756,6 +5106,38 @@
       lsSet('hedgehog:relay', rk);
       var rbk = findBook(el.getAttribute('data-id'));
       if (rbk) genChapter(rbk);
+    } else if (act === 'read-import') { // 中文书导入：先出选文件，选完再确认语种
+      IMP = { open: true, name: '', title: '', chapters: null, langs: IMP.langs || { en: 1, ja: 1, ko: 1 }, err: '' };
+      route();
+      var rfi = $('readImportFile');
+      if (rfi) rfi.click();
+    } else if (act === 'imp-lang') { // 目标语种开关
+      var ilg = el.getAttribute('data-lang');
+      IMP.langs = IMP.langs || {};
+      IMP.langs[ilg] = IMP.langs[ilg] ? 0 : 1;
+      route();
+    } else if (act === 'imp-go') {
+      impGo();
+    } else if (act === 'imp-cancel') {
+      IMP = { open: false, name: '', title: '', chapters: null, langs: IMP.langs || { en: 1, ja: 1, ko: 1 }, err: '' };
+      route();
+    } else if (act === 'tr-run') { // 继续翻译（断点续译）
+      var trb = findBook(el.getAttribute('data-id'));
+      if (trb) trRun(trb);
+    } else if (act === 'imp-del') {
+      var dbk = findBook(el.getAttribute('data-id'));
+      if (!dbk || !confirm('删掉《' + dbk.title + '》？译文也会一起删')) return;
+      ZHBOOKS = ZHBOOKS.filter(function (x) { return x.id !== dbk.id; });
+      saveBooks().then(function () {
+        location.hash = '#/daily/read';
+        route();
+        toast('已删除');
+      });
+    } else if (act === 'read-lang') { // 中文书切语种看译文
+      lsSet('hedgehog:read-lang:' + el.getAttribute('data-id'), el.getAttribute('data-lang'));
+      route();
+      var rl1 = $('readCh1');
+      if (rl1) rl1.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (act === 'study-home') {
       session = null;
       route();
@@ -4907,6 +5289,10 @@
 
   // 每轮站数设置（#4）：背词页输入框改完即生效并记住
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'readImportFile') {
+      impFile(e.target.files && e.target.files[0]);
+      return;
+    }
     if (e.target && e.target.id === 'examImportFile') {
       var file = e.target.files && e.target.files[0];
       if (!file) return;

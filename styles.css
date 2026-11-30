@@ -1959,3 +1959,18 @@ body.exam-focus .view { padding-top: 8px; }
 .read-gen { margin-top: 10px; }
 .read-gen-tip { margin: 0 0 8px; font-size: 12px; color: var(--mut); }
 .read-gen-err { margin: 8px 0 0; font-size: 12px; color: #a05a52; line-height: 1.5; }
+
+/* 中文书导入与翻译进度 */
+.read-add {
+  margin-top: 10px; width: 100%; text-align: left;
+  border-style: dashed; background: transparent;
+  font: inherit; color: inherit; cursor: pointer;
+}
+.read-imp { padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; background: #fcfbf7; }
+.read-imp input[type="file"] { font-size: 12px; color: var(--mut); max-width: 100%; }
+.read-langs, .imp-langs { margin-bottom: 10px; }
+.tr-bar {
+  height: 5px; margin: 0 0 8px; border-radius: 999px;
+  background: #eeece5; overflow: hidden;
+}
+.tr-bar i { display: block; height: 100%; background: var(--sage); transition: width 0.25s; }

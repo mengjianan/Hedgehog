@@ -1,0 +1,289 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>zh import test</title>
+<style>
+  pre { position: absolute; top: 0; right: 0; width: 320px; margin: 0; padding: 4px;
+        font: 10px/1.35 monospace; background: #ffffffe8; z-index: 9; max-height: 100%; overflow: auto; }
+  iframe { margin: 0; }
+</style>
+<pre id="out">boot…</pre>
+<script>
+/* 中文书导入测试：解析章节/段落、选语种、免费接口兜底译完、切语种对照；重载后验持久化，再走中转站批量译。 */
+var LOG = [];
+function say(s) {
+  LOG.push(s);
+  document.getElementById('out').textContent = LOG.join('\n');
+  try {
+    fetch('/__report', { method: 'POST', headers: { 'x-append': '1' }, body: s }).catch(function () {});
+  } catch (e) {}
+}
+if (/nolog/.test(location.search)) document.getElementById('out').style.display = 'none';
+function slp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function waitFor(fn, ms) {
+  var t0 = Date.now();
+  return new Promise(function (res, rej) {
+    (function loop() {
+      var v = null;
+      try { v = fn(); } catch (e) {}
+      if (v) return res(v);
+      if (Date.now() - t0 > (ms || 10000)) return rej(new Error('timeout'));
+      setTimeout(loop, 60);
+    })();
+  });
+}
+function seed() {
+  return fetch('data/words.enc.gz', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    var t = r.headers.get('ETag') || r.headers.get('Last-Modified') || '';
+    if (t) { try { localStorage.setItem('hedgehog:etag', t); } catch (e) {} }
+    var fake = { version: 7, tables: [{ id: 't0', title: '空表', lang: 'en', sections: [] }],
+      lists: [{ id: 'lt', title: '测试厅', lang: 'en', words: [] }], tags: {} };
+    try { localStorage.setItem('hedgehog:data', JSON.stringify(fake)); } catch (e) {}
+  });
+}
+var BOOK_A = ['第一章 雨', '雨落在车站的玻璃顶上。', '他站在那里，手里攥着一张票。',
+  '第二章 灯', '灯亮起来的时候，她已经走了。'].join('\n');
+var BOOK_B = ['第一章 长夜',
+  '第一段：风从走廊尽头吹过来。', '第二段：他没有回头。', '第三段：杯子还在桌上。',
+  '第四段：门口的灯灭了。', '第五段：她数到第七个数。', '第六段：楼下有人在等。',
+  '第七段：雨停得很轻。', '第八段：他把话说了一半。'].join('\n');
+
+function openFrame() {
+  var old = document.querySelector('iframe');
+  if (old) old.remove();
+  var fr = document.createElement('iframe');
+  fr.style.cssText = 'width:390px;height:844px;border:0;display:block';
+  fr.src = 'index.html#/study';
+  fr.addEventListener('load', function () {
+    try {
+      var ww = fr.contentWindow;
+      ww.addEventListener('error', function (ev) {
+        say('页面抛错: ' + ev.message + ' @' + String(ev.filename || '').split('/').pop() + ':' + ev.lineno);
+      });
+      ww.addEventListener('unhandledrejection', function (ev) {
+        say('未处理拒绝: ' + (ev.reason && (ev.reason.stack || ev.reason.message || ev.reason)));
+      });
+    } catch (e) {}
+  });
+  document.body.appendChild(fr);
+  return fr;
+}
+function putFile(w, D, txt, name) {
+  var inp = D.getElementById('readImportFile');
+  if (!inp) return '没有选文件框 ✘';
+  var dt = new DataTransfer();
+  dt.items.add(new w.File([txt], name, { type: 'text/plain' }));
+  inp.files = dt.files;
+  inp.dispatchEvent(new w.Event('change', { bubbles: true }));
+  return 'ok';
+}
+function idbBooks(w) {
+  return new Promise(function (res) {
+    var rq = w.indexedDB.open('hedgehog', 1);
+    rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+    rq.onsuccess = function () {
+      var g = rq.result.transaction('kv').objectStore('kv').get('read-books');
+      g.onsuccess = function () { res(g.result || []); };
+      g.onerror = function () { res([]); };
+    };
+    rq.onerror = function () { res([]); };
+  });
+}
+// 整库删掉：不能只开 version 1 —— 那会建出没有 kv 表的空库，App 自己也开不进去
+function clearIDB() {
+  return new Promise(function (res) {
+    var rq = indexedDB.deleteDatabase('hedgehog');
+    rq.onsuccess = res; rq.onerror = res; rq.onblocked = res;
+  });
+}
+
+(async function () {
+  try {
+    var keep = 0;
+    await slp(30);
+    await seed();
+    localStorage.removeItem('hedgehog:relay');
+    await clearIDB();
+
+    // ---------- A：无 relay key → 免费接口兜底 ----------
+    var fr = openFrame();
+    await waitFor(function () { var d = fr.contentDocument; return d && d.querySelector('.entry-row.three'); }, 15000);
+    await slp(300);
+    var w = fr.contentWindow, D = fr.contentDocument;
+    var mmCalls = [], relayCalls = [];
+    var realFetch = w.fetch.bind(w);
+    w.fetch = function (u, o) {
+      u = String(u);
+      if (u.indexOf('api.mymemory') >= 0) {
+        var q = decodeURIComponent((u.match(/q=([^&]*)/) || [])[1] || '');
+        var lp = (u.match(/langpair=([^&]*)/) || [])[1] || '';
+        mmCalls.push(lp);
+        var pre = lp.indexOf('ja') >= 0 ? 'JA:' : lp.indexOf('ko') >= 0 ? 'KO:' : 'EN:';
+        return Promise.resolve(new Response(JSON.stringify({ responseData: { translatedText: pre + q } }),
+          { status: 200, headers: { 'content-type': 'application/json' } }));
+      }
+      if (u.indexOf('eazydata.org') >= 0) {
+        var body = JSON.parse(o.body);
+        var c = body.messages[0].content;
+        var src = JSON.parse(c.slice(c.indexOf('[')));
+        relayCalls.push(src.length);
+        var out = src.map(function (s) { return 'RELAY:' + s; });
+        return Promise.resolve(new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(out) }] }),
+          { status: 200, headers: { 'content-type': 'application/json' } }));
+      }
+      return realFetch(u, o);
+    };
+
+    w.location.hash = '#/daily/read';
+    await waitFor(function () { return D.querySelector('[data-act="read-import"]'); }, 8000);
+    say('导入卡: 「' + D.querySelector('[data-act="read-import"] b').textContent + '」✔');
+    D.querySelector('[data-act="read-import"]').click();
+    await slp(200);
+    say('选文件框: ' + (D.getElementById('readImportFile') ? '有 ✔' : '缺 ✘'));
+
+    say('喂文件: ' + putFile(w, D, BOOK_A, '雨夜手记.txt'));
+    await waitFor(function () { return D.getElementById('impTitle'); }, 6000);
+    await slp(120);
+    say('确认行: 「' + D.querySelector('.read-gen-tip').textContent + '」');
+    say('书名预填: 「' + D.getElementById('impTitle').value + '」');
+    var onLangs = D.querySelectorAll('.imp-langs .seg.on').length;
+    say('默认语种: ' + onLangs + ' 个开' + (onLangs === 3 ? ' ✔' : ' ✘'));
+    D.querySelector('.imp-langs [data-lang="ko"]').click();
+    await slp(150);
+    say('关掉韩语后: ' + D.querySelectorAll('.imp-langs .seg.on').length + ' 个开' +
+      (D.querySelectorAll('.imp-langs .seg.on').length === 2 ? ' ✔' : ' ✘'));
+    D.querySelector('.imp-langs [data-lang="ko"]').click(); // 再打开
+    await slp(150);
+
+    D.querySelector('[data-act="imp-go"]').click();
+    await waitFor(function () { return D.querySelector('.read-ch'); }, 8000);
+    await slp(200);
+    say('书页章数: ' + D.querySelectorAll('.read-ch').length);
+    say('书页段落: ' + D.querySelectorAll('.read-p').length);
+
+    await waitFor(function () {
+      var t = D.querySelector('.read-gen-tip');
+      return t && /三语都齐了/.test(t.textContent);
+    }, 20000);
+    say('译完提示: 「' + D.querySelector('.read-gen .read-gen-tip').textContent + '」');
+    say('免费接口调用: ' + mmCalls.length + ' 次 · 语种 ' + mmCalls.filter(function (x) { return /en/.test(x); }).length + 'en/' +
+      mmCalls.filter(function (x) { return /ja/.test(x); }).length + 'ja/' +
+      mmCalls.filter(function (x) { return /ko/.test(x); }).length + 'ko');
+    say('中转站调用: ' + relayCalls.length + ' 次' + (relayCalls.length === 0 ? '（无 key 不走）✔' : ' ✘'));
+
+    var p1 = D.querySelector('.read-p');
+    var z1 = D.querySelector('.read-zh');
+    say('首段译文: 「' + p1.textContent.slice(0, 20) + '」' + (p1.textContent.indexOf('EN:') === 0 ? ' ✔' : ' ✘'));
+    say('首段中文: 「' + z1.textContent + '」' + (z1.textContent === '雨落在车站的玻璃顶上。' ? ' ✔' : ' ✘'));
+    say('语种标记: ' + p1.getAttribute('data-lang'));
+
+    D.querySelector('[data-act="read-lang"][data-lang="ja"]').click();
+    await slp(250);
+    var p2 = D.querySelector('.read-p');
+    say('切日语: 「' + p2.textContent.slice(0, 20) + '」' + (p2.textContent.indexOf('JA:') === 0 ? ' ✔' : ' ✘'));
+    say('切语种记住: ' + localStorage.getItem('hedgehog:read-lang:' + w.location.hash.split('/').pop()));
+
+    var bs = await idbBooks(w);
+    say('IDB read-books: ' + bs.length + ' 本');
+    var b0 = bs[0] || { chapters: [] };
+    var t0 = b0.chapters[0] && b0.chapters[0].passages[0] && b0.chapters[0].passages[0].tr;
+    say('首段三种译文: ' + (t0 ? Object.keys(t0).sort().join(',') : '无') +
+      (t0 && t0.en && t0.ja && t0.ko ? ' ✔' : ' ✘'));
+    say('章节标题: ' + b0.chapters.map(function (c) { return c.title; }).join(' / '));
+
+    w.location.hash = '#/daily/read';
+    await slp(250);
+    var zhHead = Array.prototype.map.call(D.querySelectorAll('.picker-h'), function (p) { return p.textContent; });
+    say('书架分组: ' + zhHead.join(' | ') + (zhHead.join('').indexOf('中文导入') >= 0 ? ' ✔' : ' ✘'));
+    var zhCard = D.querySelector('.read-card[href^="#/daily/read/zh-"] small');
+    say('书架中文书状态: 「' + (zhCard ? zhCard.textContent : '缺') + '」');
+
+    var de = D.documentElement;
+    say('横向溢出: ' + (de.scrollWidth > de.clientWidth ? 'YES ' + de.scrollWidth + '>' + de.clientWidth : 'no'));
+
+    // ---------- B：重载后仍在 → 设 key 走中转站批量译 ----------
+    localStorage.setItem('hedgehog:relay', JSON.stringify('sk-test-456')); // 应用按 JSON 读，裸串会被当成坏值
+    fr = openFrame();
+    await waitFor(function () { var d = fr.contentDocument; return d && d.querySelector('.entry-row.three'); }, 15000);
+    await slp(500);
+    w = fr.contentWindow; D = fr.contentDocument;
+    relayCalls = [];
+    mmCalls = [];
+    realFetch = w.fetch.bind(w);
+    w.fetch = function (u, o) {
+      u = String(u);
+      if (u.indexOf('eazydata.org') >= 0) {
+        var body = JSON.parse(o.body);
+        var c = body.messages[0].content;
+        var src = JSON.parse(c.slice(c.indexOf('[')));
+        relayCalls.push(src.length);
+        if (relayCalls.length === 1) {
+          say('中转站 key: ' + o.headers['x-api-key']);
+          say('中转站模型: ' + body.model + ' · 首批发 ' + src.length + ' 段');
+        }
+        var out = src.map(function (s) { return 'RELAY:' + s; });
+        return Promise.resolve(new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(out) }] }),
+          { status: 200, headers: { 'content-type': 'application/json' } }));
+      }
+      if (u.indexOf('api.mymemory') >= 0) { mmCalls.push(1); return realFetch(u, o); }
+      return realFetch(u, o);
+    };
+
+    w.location.hash = '#/daily/read';
+    await waitFor(function () { return D.querySelector('[data-act="read-import"]'); }, 8000);
+    say('重载后书架仍有中文书: ' + (D.querySelector('.read-card[href^="#/daily/read/zh-"]') ? '是 ✔' : '缺 ✘'));
+    D.querySelector('[data-act="read-import"]').click();
+    await slp(200);
+    say('喂第二本: ' + putFile(w, D, BOOK_B, '长夜.txt'));
+    await waitFor(function () { return D.getElementById('impTitle'); }, 6000);
+    D.querySelector('[data-act="imp-go"]').click();
+    await waitFor(function () { return D.querySelector('.read-ch'); }, 8000);
+    await waitFor(function () {
+      var t = D.querySelector('.read-gen .read-gen-tip');
+      return t && /三语都齐了/.test(t.textContent);
+    }, 25000);
+    say('中转站批次: ' + relayCalls.join(',') + (relayCalls.length && relayCalls[0] === 6 ? ' ✔（6 段一批）' : ' ✘'));
+    say('中转站走完免费接口没被用: ' + (mmCalls.length === 0 ? '是 ✔' : '否 ✘'));
+    var pr = D.querySelector('.read-p');
+    say('首段: 「' + pr.textContent.slice(0, 24) + '」' + (pr.textContent.indexOf('RELAY:') === 0 ? ' ✔' : ' ✘'));
+
+    // ---------- C：删除 ----------
+    w.confirm = function () { return true; };
+    var del = D.querySelector('[data-act="imp-del"]');
+    say('删除按钮: ' + (del ? '有 ✔' : '缺 ✘'));
+    del.click();
+    await slp(400);
+    var bs2 = await idbBooks(w);
+    say('删除后 IDB: ' + bs2.length + ' 本' + (bs2.length === 1 ? ' ✔' : ' ✘'));
+
+    say('DONE');
+    w.fetch = realFetch;
+    clearInterval(keep);
+    try {
+      localStorage.removeItem('hedgehog:data');
+      localStorage.removeItem('hedgehog:etag');
+      localStorage.removeItem('hedgehog:relay');
+      await clearIDB();
+    } catch (e) {}
+  } catch (e) {
+    say('ERROR: ' + (e && e.stack || e));
+    try {
+      var d0 = document.querySelector('iframe') && document.querySelector('iframe').contentDocument;
+      if (d0) {
+        say('iframe ready=' + d0.readyState);
+        var g0 = d0.getElementById('gate');
+        say('gate.hidden=' + (g0 ? g0.hidden : '无 gate'));
+        var h0 = d0.getElementById('gateHint');
+        say('gateHint=「' + (h0 ? h0.textContent : '无') + '」');
+        say('body.class=「' + d0.body.className + '」 · app.hidden=' +
+          (d0.getElementById('app') ? d0.getElementById('app').hidden : '无 app'));
+        try {
+          say('ls etag=' + String(d0.defaultView.localStorage.getItem('hedgehog:etag')).slice(0, 40) +
+            ' · data len=' + String(d0.defaultView.localStorage.getItem('hedgehog:data')).length);
+        } catch (e3) { say('ls: ' + e3); }
+        var v0 = d0.getElementById('view');
+        say('view=' + (v0 ? v0.textContent.replace(/\s+/g, ' ').slice(0, 220) : '无 view'));
+      } else say('无 iframe 文档');
+    } catch (e2) { say('diag: ' + e2); }
+  }
+})();
+</script>
