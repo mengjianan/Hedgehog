@@ -1,0 +1,180 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>daily news test</title>
+<style>
+  pre { position: absolute; top: 0; right: 0; width: 320px; margin: 0; padding: 4px;
+        font: 10px/1.35 monospace; background: #ffffffe8; z-index: 9; max-height: 100%; overflow: auto; }
+  iframe { margin: 0; }
+</style>
+<pre id="out">boot…</pre>
+<script>
+/* 日用角·新闻测试：入口卡、三语切换、10 条结构、朗读走有道、原站链接、缓存版本。
+   需要本地服务（/__hold 可选）。 */
+var LOG = [];
+function say(s) {
+  LOG.push(s);
+  document.getElementById('out').textContent = LOG.join('\n');
+  fetch('/__report', { method: 'POST', body: s }).catch(function () {});
+}
+if (/nolog/.test(location.search)) document.getElementById('out').style.display = 'none';
+function slp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+function seed() {
+  return fetch('data/words.enc.gz', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    var t = r.headers.get('ETag') || r.headers.get('Last-Modified') || '';
+    if (t) { try { localStorage.setItem('hedgehog:etag', t); } catch (e) {} }
+    var fake = {
+      version: 7,
+      tables: [{ id: 't0', title: '空表', lang: 'en', sections: [] }],
+      lists: [{
+        id: 'lt', title: '测试厅', lang: 'en', words: [
+          { w: 'apple', pron: '/ˈæpl/', pos: 'n.', zh: '苹果', sense: '一种水果',
+            trap: '别和 application 混', collo: ['an apple a day', 'apple pie'],
+            ex: [{ en: 'I ate an apple.', zh: '我吃了一个苹果。' }] },
+        ],
+      }],
+      tags: {},
+    };
+    try { localStorage.setItem('hedgehog:data', JSON.stringify(fake)); } catch (e) { say('seed fail ' + e); }
+  });
+}
+
+function waitFor(fn, ms) {
+  var t0 = Date.now();
+  return new Promise(function (res, rej) {
+    (function loop() {
+      var v = null;
+      try { v = fn(); } catch (e) {}
+      if (v) return res(v);
+      if (Date.now() - t0 > (ms || 10000)) return rej(new Error('timeout'));
+      setTimeout(loop, 60);
+    })();
+  });
+}
+
+(async function () {
+  try {
+    var keep = setInterval(function () { fetch('/__hold?ms=150').catch(function () {}); }, 20);
+    fetch('/__hold?ms=150').catch(function () {});
+    await slp(30);
+    await seed();
+    localStorage.removeItem('hedgehog:news-lang');
+
+    var raw = await (await fetch('data/news.json', { cache: 'no-store' })).json();
+    say('数据文件: updated=' + raw.updated + ' · en/ja/ko=' +
+      raw.langs.en.length + '/' + raw.langs.ja.length + '/' + raw.langs.ko.length);
+
+    var fr = document.createElement('iframe');
+    fr.style.cssText = 'width:390px;height:844px;border:0;display:block';
+    fr.src = 'index.html#/study';
+    document.body.appendChild(fr);
+    await waitFor(function () {
+      var dd = fr.contentDocument;
+      return dd && dd.querySelector('.entry-row.two');
+    }, 15000);
+    await slp(400);
+    var w = fr.contentWindow;
+    var D = fr.contentDocument;
+
+    // 入口卡
+    var row2 = D.querySelector('.entry-row.two');
+    var card = row2 && row2.querySelector('a[href="#/daily/news"]');
+    say('新闻入口卡: ' + (card ? '「' + card.querySelector('b').textContent + ' / ' +
+      card.querySelector('small').textContent + '」✔' : '缺失 ✘'));
+    var cw = card ? Math.round(card.getBoundingClientRect().width) : 0;
+    var rw = row2 ? Math.round(row2.getBoundingClientRect().width) : 0;
+    say('单卡占满一行: ' + cw + '/' + rw + (rw && cw / rw > 0.9 ? ' ✔' : ' ✘'));
+
+    card.click();
+    await waitFor(function () { return D.querySelector('.news-item'); }, 8000);
+    await slp(150);
+
+    say('标题: ' + D.querySelector('#view h2').textContent);
+    say('数据截至行: ' + D.querySelector('.news-date').textContent);
+    say('英语条数: ' + D.querySelectorAll('.news-item').length +
+      (D.querySelectorAll('.news-item').length === 10 ? ' ✔' : ' ✘'));
+
+    var langs = D.querySelectorAll('.news-langs .seg');
+    say('语种切换按钮: ' + Array.prototype.map.call(langs, function (b) {
+      return b.textContent + (b.className.indexOf('on') >= 0 ? '*' : '');
+    }).join(' / '));
+
+    var it0 = D.querySelectorAll('.news-item')[0];
+    say('序号/来源/时间: ' + it0.querySelector('.news-n').textContent + ' · ' +
+      it0.querySelector('.news-src').textContent + ' · ' +
+      it0.querySelector('.news-time').textContent +
+      (/\d\d-\d\d \d\d:\d\d/.test(it0.querySelector('.news-time').textContent) ? ' ✔' : ' ✘'));
+    var t0 = it0.querySelector('.news-t').textContent;
+    say('首条标题: ' + t0.slice(0, 50) + '…');
+    say('导语: ' + (it0.querySelector('.news-sum') ? '有 ✔' : '无'));
+    var a0 = it0.querySelector('a.news-b');
+    say('原站链接: ' + (a0 && a0.getAttribute('target') === '_blank' &&
+      a0.getAttribute('rel') === 'noopener' && /^https?:/.test(a0.href) ? '有 ✔' : '缺 ✘'));
+
+    // 朗读：拦 Audio 看有道 URL
+    var played = '';
+    var RealAudio = w.Audio;
+    w.Audio = function () {
+      var o = { preload: '', addEventListener: function () {},
+                play: function () { return Promise.resolve(); } };
+      Object.defineProperty(o, 'src', {
+        set: function (v) { played = v; }, get: function () { return played; } });
+      return o;
+    };
+    it0.querySelector('[data-act="news-say"]').click();
+    await slp(150);
+    var dec = '';
+    try { dec = decodeURIComponent((played.split('audio=')[1] || '').split('&')[0]); } catch (e) {}
+    say('朗读 URL 语种: ' + (/le=en/.test(played) ? 'en ✔' : 'en ✘') +
+      ' · 文本含标题: ' + (dec.indexOf(t0.slice(0, 8)) >= 0 ? '是 ✔' : '否 ✘'));
+    w.Audio = RealAudio;
+
+    // 切日语
+    D.querySelector('.news-langs [data-lang="ja"]').click();
+    await waitFor(function () { return D.querySelector('.news-item'); }, 5000);
+    await slp(150);
+    var jt = D.querySelectorAll('.news-t');
+    say('日语条数: ' + D.querySelectorAll('.news-item').length);
+    say('日语首条: ' + jt[0].textContent.slice(0, 40) + '…' +
+      (/[\u3040-\u30ff]/.test(jt[0].textContent) ? ' ✔' : ' ✘'));
+    say('语种已存: ' + localStorage.getItem('hedgehog:news-lang') +
+      (localStorage.getItem('hedgehog:news-lang') === '"ja"' ? ' ✔' : ' ✘'));
+    say('日语按钮高亮: ' +
+      (D.querySelector('.news-langs [data-lang="ja"]').className.indexOf('on') >= 0 ? '是 ✔' : '否 ✘'));
+
+    // 切韩语
+    D.querySelector('.news-langs [data-lang="ko"]').click();
+    await waitFor(function () { return D.querySelector('.news-item'); }, 5000);
+    await slp(150);
+    var kt = D.querySelectorAll('.news-t')[0].textContent;
+    say('韩语条数: ' + D.querySelectorAll('.news-item').length + ' · 首条: ' + kt.slice(0, 40) + '…' +
+      (/[\uac00-\ud7af]/.test(kt) ? ' ✔' : ' ✘'));
+
+    // 回英语确认列表没串
+    D.querySelector('.news-langs [data-lang="en"]').click();
+    await slp(250);
+    say('回英语首条一致: ' +
+      (D.querySelectorAll('.news-t')[0].textContent === t0 ? '是 ✔' : '否 ✘'));
+
+    // 回到日用角入口可见
+    w.location.hash = '#/study';
+    await slp(300);
+    say('返回后入口仍在: ' + (D.querySelector('a[href="#/daily/news"]') ? '是 ✔' : '否 ✘'));
+
+    var de = D.documentElement;
+    w.location.hash = '#/daily/news';
+    await slp(400);
+    say('横向溢出: ' + (de.scrollWidth > de.clientWidth ? 'YES ' + de.scrollWidth + '>' + de.clientWidth : 'no'));
+
+    say('DONE');
+    clearInterval(keep);
+    try {
+      localStorage.removeItem('hedgehog:data');
+      localStorage.removeItem('hedgehog:etag');
+      localStorage.removeItem('hedgehog:news-lang');
+    } catch (e) {}
+  } catch (e) {
+    say('ERROR: ' + (e && e.stack || e));
+  }
+})();
+</script>

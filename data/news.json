@@ -1,0 +1,231 @@
+{
+ "updated": "2026-11-30",
+ "note": "scripts/fetch_news.py 生成 · 三语各前 10 条",
+ "langs": {
+  "en": [
+   {
+    "t": "Spain’s right hails ‘sweeping change’ as Sanchez’s eight-year rule ends",
+    "src": "France24",
+    "url": "https://www.france24.com/en/europe/20261130-spain-snap-election-right-wing-win-pedro-sanchez",
+    "sum": "Spain’s conservative leader Alberto Nunez Feijoo hailed “sweeping change” on Sun",
+    "pub": "2026-11-30T02:13Z"
+   },
+   {
+    "t": "Live: Israel to grant Gaza access to international stabilisation force",
+    "src": "France24",
+    "url": "https://www.france24.com/en/middle-east/20261130-live-israel-gaza-access-international-stabilisation-force",
+    "sum": "Israel's caretaker government on Sunday approved the initial deployment of a mul",
+    "pub": "2026-11-30T01:34Z"
+   },
+   {
+    "t": "Pakistani astronaut returns to Earth after landmark mission to China’s space station",
+    "src": "France24",
+    "url": "https://www.france24.com/en/asia-pacific/20261130-pakistan-astronaut-earth-mission-china-space-station",
+    "sum": "Two Chinese astronauts and a Pakistani astronaut returned to Earth on Monday aft",
+    "pub": "2026-11-30T00:46Z"
+   },
+   {
+    "t": "Spain's conservative party wins, but will need far-right to govern",
+    "src": "NPR",
+    "url": "https://www.npr.org/2026/11/29/nx-s1-6054932/spains-far-right-to-form-a-coalition-with-conservatives",
+    "sum": "A far-right party is poised to play a key role in deciding who controls Spain's ",
+    "pub": "2026-11-29T22:23Z"
+   },
+   {
+    "t": "Storms expected to affect travel for some as millions head home after Thanksgiving",
+    "src": "NPR",
+    "url": "https://www.npr.org/2026/11/29/nx-s1-6057169/storms-post-thanksgiving-holiday-travel-weather",
+    "sum": "Stormy weather is forecast for one of the busiest periods of the year for travel",
+    "pub": "2026-11-29T18:18Z"
+   },
+   {
+    "t": "College Board says hackers likely used AI to access student accounts",
+    "src": "NPR",
+    "url": "https://www.npr.org/2026/11/29/nx-s1-6057155/college-board-hackers-ai-access-student-accounts",
+    "sum": "The SAT administrator said hackers likely used AI tools to get into systems stud",
+    "pub": "2026-11-29T16:32Z"
+   },
+   {
+    "t": "Carnie Wilson Pays Tribute to Beach Boys’ Mike Love, Her Cousin, Following His Death",
+    "src": "Hollywood Reporter",
+    "url": "https://www.hollywoodreporter.com/music/music-news/carnie-wilson-beach-boys-mike-love-tribute-death-1236764642/",
+    "sum": "“Daddy loved you and he cherished the songs you wrote together,” the Wilson Phil",
+    "pub": "2026-11-30T02:15Z",
+    "tag": "娱乐"
+   },
+   {
+    "t": "The Veronicas, Amy Shark and Violent Soho Lead BASSINTHEGRASS 2027 Lineup",
+    "src": "Billboard",
+    "url": "https://www.billboard.com/music/concerts/bassinthegrass-2027-lineup-veronicas-amy-shark-violent-soho-1236390715/",
+    "sum": "Australia’s northernmost major festival returns to Darwin’s Mindil Beach for a 2",
+    "pub": "2026-11-30T01:59Z",
+    "tag": "娱乐"
+   },
+   {
+    "t": "Jessie Ware Brings James Norton Onstage at Her Biggest-Ever Show to Recreate the ‘Ride’ Video",
+    "src": "Billboard",
+    "url": "https://www.billboard.com/music/pop/jessie-ware-james-norton-o2-arena-ride-superbloom-1236390710/",
+    "sum": "The actor reprised his cowboy role from the single’s video at London’s O2 Arena,",
+    "pub": "2026-11-30T01:34Z",
+    "tag": "娱乐"
+   },
+   {
+    "t": "Spain's Sanchez finally runs out of political lives as latest gamble fails to pay off",
+    "src": "France24",
+    "url": "https://www.france24.com/en/europe/20261130-spain-sanchez-finally-runs-out-of-political-lives-latest-gamble-fails-pay-off",
+    "sum": "After eight years at the helm of minority governments, Spain's great political s",
+    "pub": "2026-11-30T00:02Z"
+   }
+  ],
+  "ja": [
+   {
+    "t": "広末涼子 自問自答を続けた3年間",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604518?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T01:57Z"
+   },
+   {
+    "t": "金正恩氏が訪中へ 習近平氏が招待",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604516?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T01:38Z"
+   },
+   {
+    "t": "元ドイツ代表GK ノイアー引退へ",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604514?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T01:26Z"
+   },
+   {
+    "t": "無痛恋愛 川栄李奈主演でドラマ化",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604517?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T02:04Z",
+    "tag": "芸能"
+   },
+   {
+    "t": "あべこうじ自粛 妻の高橋愛が謝罪",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604520?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T01:59Z",
+    "tag": "芸能"
+   },
+   {
+    "t": "氷川きよし おじゃる丸で本人役",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604505?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T00:08Z",
+    "tag": "芸能"
+   },
+   {
+    "t": "飲食料品 春にかけ値上げラッシュ",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604515?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T01:19Z"
+   },
+   {
+    "t": "米大統領 スペイン政権敗北を歓迎",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604511?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T01:10Z"
+   },
+   {
+    "t": "ICC分担金前倒し拠出 欧州で拡大",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604506?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T00:23Z"
+   },
+   {
+    "t": "北條史也 現役引退し阪神復帰へ",
+    "src": "Yahoo!ニュース",
+    "url": "https://news.yahoo.co.jp/pickup/6604507?source=rss",
+    "sum": "",
+    "pub": "2026-11-30T00:23Z"
+   }
+  ],
+  "ko": [
+   {
+    "t": "쿠팡, 'AI 대리 쇼핑'에 빗장…외부 AI 사전 승인 의무화",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130074900030",
+    "sum": "(서울=연합뉴스) 조민정 기자 = 쿠팡이 최근 인공지능(AI) 이용정책을 개정해 사전 서면 승인 없이 AI 에이전트나 봇·크롤러 등 자동화된 수",
+    "pub": "2026-11-30T02:13Z"
+   },
+   {
+    "t": "국힘, 굿즈 스토어 '국힘굿힘' 개설…여성 정책 숏폼 공모전도",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130071100001",
+    "sum": "(서울=연합뉴스) 이율립 기자 = 국민의힘은 내달 1일 공식 굿즈 판매 홈페이지 '국힘굿힘'을 개설한다고 30일 밝혔다.",
+    "pub": "2026-11-30T02:13Z"
+   },
+   {
+    "t": "전남 서해 먼바다에 풍랑주의보 해제",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130073200527",
+    "sum": "(전남광주=연합뉴스) 기상청은 서해남부북쪽바깥먼바다·서해남부북쪽안쪽먼바다에 발령했던 풍랑주의보를 30일 오후 1시를 기해 해제한다고 밝혔다.",
+    "pub": "2026-11-30T02:13Z"
+   },
+   {
+    "t": "미국 여자프로야구 김라경·김현아·박주아, 일구상 특별공로상",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130071900007",
+    "sum": "(서울=연합뉴스) 이대호 기자 = 사단법인 일구회는 2026년 뉴트리디데이 일구상 특별공로상에 미국 여자프로야구리그(WPBL)에서 활약한 김라경",
+    "pub": "2026-11-30T01:59Z",
+    "tag": "스포츠"
+   },
+   {
+    "t": "올림픽 공동 개최 무산…전북지사 \"유치 위해 끝까지 뛰겠다\"",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130068900055",
+    "sum": "(전주=연합뉴스) 정경재 기자 = 이원택 전북특별자치도지사는 30일 \"2036 하계올림픽 유치 확정이라는 위대한 승리를 향해 끝까지 뛰겠다\"고 ",
+    "pub": "2026-11-30T01:56Z",
+    "tag": "스포츠"
+   },
+   {
+    "t": "[가요소식] 리치맨과 그루브나이스, 판소리 재해석 신곡",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130069900005",
+    "sum": "(서울=연합뉴스) 이태수 기자 = ▲ 리치맨과 그루브나이스 신곡 '브라더, 김미 섬 머니' = 블루스 밴드 리치맨과 그루브나이스가 30일 새 싱",
+    "pub": "2026-11-30T01:55Z",
+    "tag": "연예"
+   },
+   {
+    "t": "기본소득에 밀린 전남광주 농정 예산…통합시비 571억 감소",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130069200054",
+    "sum": "(전남광주=연합뉴스) 박철홍 기자 = 전남광주통합특별시의 내년도 농정예산 전체규모는 늘어났지만 농어촌기본소득사업 예산을 제외할 경우 실질적인 농",
+    "pub": "2026-11-30T02:12Z"
+   },
+   {
+    "t": "경기도 리스차량 취득세 올해 500억원 전망…채권 면제 2년 연장",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130075400061",
+    "sum": "(수원=연합뉴스) 최찬흥 기자 = 경기도는 리스 차량의 지역개발채권 매입 면제 기간을 2028년 말까지 2년 연장할 계획이라고 30일 밝혔다.",
+    "pub": "2026-11-30T02:12Z"
+   },
+   {
+    "t": "금융투자협회에도 해킹 시도 확인…피해 여부 점검중",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130075900008",
+    "sum": "(서울=연합뉴스) 정회인 기자 = 최근 금융권에서 잇따라 해킹 피해가 발생하는 가운데 금융투자협회도 외부 해킹 공격의 표적이 된 것으로 파악됐다",
+    "pub": "2026-11-30T02:12Z"
+   },
+   {
+    "t": "日기업 '운동부 학생 채용 우대' 내건 이유…\"AI시대 소통 중요\"",
+    "src": "연합뉴스",
+    "url": "https://www.yna.co.kr/view/AKR20261130071000009",
+    "sum": "(서울=연합뉴스) 김병규 기자 = 일본의 가전유통업체인 노지마가 학창 시절 운동부 활동을 활발히 한 학생을 신입사원 채용에서 우대하기로 했다. ",
+    "pub": "2026-11-30T02:12Z"
+   }
+  ]
+ }
+}

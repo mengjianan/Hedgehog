@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-30.1'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-11-30.2'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -1456,7 +1456,7 @@
         '</div>';
       // 日用角入口（#7）：物件闪卡 + 地道对话 + 阅读，数据没到先显示读取中
       var dailyRow =
-        '<p class="picker-h">日用角 · 物件 · 对话 · 阅读</p>' +
+        '<p class="picker-h">日用角 · 物件 · 对话 · 阅读 · 新闻</p>' +
         '<div class="entry-row three">' +
         '<a class="entry-card" href="#/daily/obj"><b>物件</b><small>' +
         (KINDER ? KINDER.cats.length + '类 ' +
@@ -1467,6 +1467,11 @@
         '</small></a>' +
         '<a class="entry-card" href="#/daily/read"><b>阅读</b><small>' +
         (READING ? READING.books.length + ' 本 · 英日韩' : '读取中…') +
+        '</small></a>' +
+        '</div>' +
+        '<div class="entry-row two">' +
+        '<a class="entry-card" href="#/daily/news"><b>新闻</b><small>' +
+        (NEWS && NEWS.langs && NEWS.langs.en ? '三语各 10 条 · 每日' : '读取中…') +
         '</small></a>' +
         '</div>';
       var scenes = sceneLists().filter(function (l) {
@@ -1663,6 +1668,7 @@
   var DIALOGUES = null; // {dialogues:[{id,grp,title,en,lines:[{who,en,zh,ja,ko}]}]}
   var READING = null; // {books:[{id,lang,title,titleZh,cast,beats,chapters:[{n,title,passages:[{text,zh}]}]}]}
   var ZHBOOKS = []; // 用户导入的中文书：只存本机 IDB（read-books），不进仓库
+  var NEWS = null; // {updated:'2026-11-30',langs:{en:[{t,src,url,sum,pub,tag}],ja:[],ko:[]}} 由 scripts/fetch_news.py 生成
   var KMAP = null; // 词库英文头词 → 词条（懒建一次）
   fetch('data/kinder.json').then(function (r) { return r.json(); })
     .then(function (d) { KINDER = d; route(); }).catch(function () {});
@@ -1670,6 +1676,8 @@
     .then(function (d) { DIALOGUES = d; route(); }).catch(function () {});
   fetch('data/reading.json').then(function (r) { return r.json(); })
     .then(function (d) { READING = d; route(); }).catch(function () {});
+  fetch('data/news.json').then(function (r) { return r.json(); })
+    .then(function (d) { NEWS = d; route(); }).catch(function () {});
   idbGet('read-books').then(function (l) {
     if (l && l.length) { ZHBOOKS = l; route(); }
   }).catch(function () {});
@@ -2272,6 +2280,58 @@
         : '<div class="study-actions">' +
           '<button class="btn ghost" data-act="read-next" data-id="' + b.id + '">✎ 续一章</button>' +
           '</div>' + readGenHTML(b));
+  }
+
+  // ---------- 视图：日用角 · 新闻 ----------
+  // 数据由 scripts/fetch_news.py 在本地抓（三语各 10 条，含娱乐），随推送发布；浏览器不直连外部源
+  function newsLang() {
+    var l = lsGet('hedgehog:news-lang', 'en');
+    return READ_LANG_NAME[l] ? l : 'en';
+  }
+
+  function newsTime(pub) {
+    var d = new Date(pub);
+    if (!pub || isNaN(d.getTime())) return '';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function viewDailyNews() {
+    var back0 = '<a class="back-link" href="#/study">← 巡游</a>';
+    var head = back0 + '<h2>日用角 · 新闻</h2>';
+    if (!NEWS) {
+      return head + '<p class="sub">新闻还没生成 · 跑一次 scripts/fetch_news.py 再推一次</p>';
+    }
+    var lang = newsLang();
+    var list = (NEWS.langs || {})[lang] || [];
+    var stale = 0;
+    if (NEWS.updated) {
+      var t0 = new Date(NEWS.updated + 'T00:00:00').getTime();
+      var now0 = new Date(); now0.setHours(0, 0, 0, 0);
+      stale = Math.round((now0.getTime() - t0) / 864e5);
+    }
+    return head +
+      '<p class="sub news-date">数据截至 ' + esc(NEWS.updated || '?') + ' · ' + list.length + ' 条 · 每日更新' +
+      (stale >= 2 ? ' · 已 ' + stale + ' 天没更新' : '') + '</p>' +
+      '<div class="seg-ctl news-langs">' + ['en', 'ja', 'ko'].map(function (l) {
+        return '<button type="button" class="seg' + (l === lang ? ' on' : '') +
+          '" data-act="news-lang" data-lang="' + l + '">' + READ_LANG_NAME[l] + '</button>';
+      }).join('') + '</div>' +
+      (list.length
+        ? '<div class="news-list">' + list.map(function (n, i) {
+          return '<section class="news-item">' +
+            '<p class="news-top"><span class="news-n">' + (i + 1) + '</span>' +
+            (n.tag ? '<span class="news-tag">' + esc(n.tag) + '</span>' : '') +
+            '<span class="news-src">' + esc(n.src || '') + '</span>' +
+            '<span class="news-time">' + newsTime(n.pub) + '</span></p>' +
+            '<h3 class="news-t">' + esc(n.t) + '</h3>' +
+            (n.sum ? '<p class="news-sum">' + esc(n.sum) + '</p>' : '') +
+            '<p class="news-act"><button class="news-b" data-act="news-say" data-i="' + i +
+            '">🔊 朗读</button>' +
+            '<a class="news-b" href="' + esc(n.url) + '" target="_blank" rel="noopener">原站 →</a></p>' +
+            '</section>';
+        }).join('') + '</div>'
+        : '<p class="sub">这个语种今天没拿到条目</p>');
   }
 
   // ---------- 阅读续章：浏览器直连中转站生成，只存本机 ----------
@@ -4593,6 +4653,7 @@
       nav = 'study'; // 日用角挂在背词标签下
       view.innerHTML = parts[1] === 'read'
         ? viewDailyRead(parts[2] ? decodeURIComponent(parts[2]) : '')
+        : parts[1] === 'news' ? viewDailyNews()
         : parts[1] === 'dlg' ? viewDailyDlg(parts[2] || '') : viewDailyObj(parts[2] || '');
     } else if (name === 'quiz') {
       view.innerHTML = viewQuiz();
@@ -5138,6 +5199,14 @@
       route();
       var rl1 = $('readCh1');
       if (rl1) rl1.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (act === 'news-lang') { // 新闻切语种
+      lsSet('hedgehog:news-lang', el.getAttribute('data-lang'));
+      route();
+    } else if (act === 'news-say') { // 新闻：标题 + 导语连读
+      var nl = newsLang();
+      var ni = ((NEWS || {}).langs || {})[nl] || [];
+      var nit = ni[parseInt(el.getAttribute('data-i'), 10) || 0];
+      if (nit) readSay(nit.t + (nl === 'ja' ? '。' : '. ') + (nit.sum || ''), nl);
     } else if (act === 'study-home') {
       session = null;
       route();
