@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-30.6'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-11-30.7'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -2504,6 +2504,14 @@
 
   function relayKey() { return relayCfg().key; }
 
+  // 填到 /v1 也能用：自动补 /chat/completions
+  function relayUrl(u) {
+    u = String(u || '').trim().replace(/\/+$/, '');
+    return /\/v1$/.test(u) ? u + '/chat/completions' : u;
+  }
+  // 以 /messages 结尾按 Anthropic 协议发，其余按 OpenAI 协议发
+  function relayFmt(u) { return /\/messages$/.test(u) ? 'anthropic' : 'openai'; }
+
   function apiField(id, label, type, val, ph) {
     return '<label class="api-f">' + label +
       '<input id="' + id + '" type="' + type + '" autocomplete="off" spellcheck="false" ' +
@@ -2514,11 +2522,13 @@
     var c = relayCfg();
     return '<div class="api-cfg">' +
       '<p class="read-gen-tip">生成接口 · 只存本机，只用于「✎ 续一章」</p>' +
-      apiField('apiUrl', '接口地址', 'url', c.url, 'https://…/v1/messages') +
+      apiField('apiUrl', '接口地址', 'url', c.url, 'https://api.moonshot.cn/v1') +
       apiField('apiKey', 'API Key', 'password', c.key, 'sk-…') +
-      apiField('apiModel', '模型', 'text', c.model, 'glm-5') +
+      apiField('apiModel', '模型', 'text', c.model, 'kimi-k3') +
       apiField('apiMax', '最大 token', 'number', c.max, '2500') +
-      '<div class="spell-row"><button class="btn" data-act="api-save">保存</button></div>' +
+      '<div class="spell-row"><button class="btn" data-act="api-save">保存</button>' +
+      '<button class="btn ghost" data-act="api-test">试一下</button></div>' +
+      '<p class="api-test" id="apiTestOut">只填到 /v1 也行，会自动补 /chat/completions</p>' +
       (c.key ? '<button class="mini-btn" data-act="api-clear">删掉配置</button>' : '') +
       '</div>';
   }
@@ -2528,6 +2538,41 @@
     ev.preventDefault();
     var sv = document.querySelector('[data-act="api-save"]');
     if (sv) sv.click();
+  }
+
+  function relayPost(cfg, body) {
+    var anthropic = cfg.fmt === 'anthropic';
+    // OpenAI 兼容站（Moonshot 等）的预检只放行单个自定义头：content-type 用 text/plain
+    // 就不进预检，只剩 authorization，才过得了 CORS
+    return fetch(cfg.url, {
+      method: 'POST',
+      headers: anthropic
+        ? {
+            'content-type': 'application/json',
+            'x-api-key': cfg.key,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          }
+        : { 'content-type': 'text/plain;charset=UTF-8', authorization: 'Bearer ' + cfg.key },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error('接口 ' + r.status + ' · ' + t.replace(/\s+/g, ' ').slice(0, 120));
+        try { return JSON.parse(t); } catch (e) { throw new Error('返回不是 JSON · ' + t.slice(0, 80)); }
+      });
+    });
+  }
+
+  function relayText(j, fmt) {
+    if (fmt === 'openai') return String((((j.choices || [])[0] || {}).message || {}).content || '');
+    return (j.content || []).map(function (c) { return c.text || ''; }).join('');
+  }
+
+  function relayErrMsg(e) {
+    var m = (e && e.message) || String(e);
+    return /Failed to fetch|NetworkError|Load failed/i.test(m)
+      ? '请求没发出去：接口地址不对，或被浏览器 CORS 拦了'
+      : m;
   }
 
   function readGenHTML(b) {
@@ -2610,28 +2655,14 @@
     READ_GEN.err = '';
     route();
     var cfg = relayCfg();
-    fetch(cfg.url, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': cfg.key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: cfg.model,
-        max_tokens: parseInt(cfg.max, 10) || 2500,
-        messages: [{ role: 'user', content: readGenPrompt(b, dir) }]
-      })
-    }).then(function (r) {
-      return r.text().then(function (t) {
-        if (!r.ok) throw new Error('接口 ' + r.status + ' · ' + t.replace(/\s+/g, ' ').slice(0, 100));
-        return t;
-      });
-    }).then(function (t) {
-      var j = JSON.parse(t);
-      var txt = (j.content || []).map(function (c) { return c.text || ''; }).join('');
-      var ch = readParseChapter(txt);
+    cfg.url = relayUrl(cfg.url);
+    cfg.fmt = relayFmt(cfg.url);
+    relayPost(cfg, {
+      model: cfg.model,
+      max_tokens: parseInt(cfg.max, 10) || 2500,
+      messages: [{ role: 'user', content: readGenPrompt(b, dir) }]
+    }).then(function (j) {
+      var ch = readParseChapter(relayText(j, cfg.fmt));
       var gen = readGenMap();
       var list = gen[b.id] || [];
       ch.n = bookChapters(b).length + 1;
@@ -2647,7 +2678,7 @@
     }).catch(function (e) {
       READ_GEN.busy = false;
       READ_GEN.ask = true; // 留在方向面板，改一句就能重试
-      READ_GEN.err = '续写失败：' + ((e && e.message) || e);
+      READ_GEN.err = '续写失败：' + relayErrMsg(e);
       route();
     });
   }
@@ -5376,10 +5407,29 @@
       if (!cu) { toast('接口地址不能为空'); return; }
       if (!ck) { toast('key 不能为空'); return; }
       if (!cm) { toast('模型名不能为空'); return; }
-      lsSet('hedgehog:relay', { url: cu, key: ck, model: cm, max: cx || '2500' });
+      lsSet('hedgehog:relay', { url: relayUrl(cu), key: ck, model: cm, max: cx || '2500' });
       API_OPEN = false;
       route();
       toast('✓ 已存本机');
+    } else if (act === 'api-test') { // 用面板里当前的值发一次最小请求
+      var out = $('apiTestOut');
+      var tcfg = {
+        url: relayUrl(($('apiUrl') || {}).value),
+        key: (($('apiKey') || {}).value || '').trim(),
+        model: (($('apiModel') || {}).value || '').trim()
+      };
+      tcfg.fmt = relayFmt(tcfg.url);
+      if (!tcfg.key) { if (out) out.textContent = '先填 key'; return; }
+      if (!tcfg.model) { if (out) out.textContent = '先填模型'; return; }
+      if (out) out.textContent = '试 ' + tcfg.url + ' …';
+      relayPost(tcfg, {
+        model: tcfg.model, max_tokens: 32,
+        messages: [{ role: 'user', content: '只回两个字：可用' }]
+      }).then(function (j) {
+        if (out) out.textContent = '✓ 通了 · 回：' + relayText(j, tcfg.fmt).trim().slice(0, 40);
+      }).catch(function (e) {
+        if (out) out.textContent = '✘ ' + relayErrMsg(e);
+      });
     } else if (act === 'api-clear') {
       localStorage.removeItem('hedgehog:relay');
       route();

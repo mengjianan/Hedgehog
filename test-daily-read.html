@@ -251,6 +251,65 @@ function waitFor(fn, ms) {
     say('留空时无方向行: ' + (/这一章的方向/.test(sentPrompt) ? '有 ✘' : '无 ✔'));
     w.fetch = realFetch;
 
+    // OpenAI 兼容站（Moonshot 这类）：地址填到 /v1 自动补 /chat/completions；
+    // content-type 用 text/plain 不进预检，只剩 authorization 一个自定义头，才过得了 CORS
+    var seen = [];
+    w.fetch = function (u, o) {
+      if (String(u).indexOf('relay.test') < 0) return realFetch(u, o);
+      var h = (o && o.headers) || {};
+      var b = {};
+      try { b = JSON.parse(o.body); } catch (e) {}
+      seen.push({ url: String(u), headers: h, body: b });
+      var ok = /^Bearer /.test(h.authorization || '') && /^text\/plain/.test(h['content-type'] || '');
+      var txt = ok
+        ? '```json\n' + JSON.stringify({
+            title: 'The Night Ferry',
+            passages: [{ text: 'A ferry slid out under the rain.', zh: '雨里有一艘渡轮滑出去。' }]
+          }) + '\n```'
+        : 'HEADERS_WRONG';
+      return Promise.resolve(new Response(JSON.stringify({
+        choices: [{ message: { role: 'assistant', content: txt } }]
+      }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    };
+
+    w.location.hash = '#/';
+    await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
+    D.querySelector('[data-act="api-cfg"]').click();
+    await slp(150);
+    D.getElementById('apiUrl').value = 'https://relay.test/v1';
+    D.getElementById('apiKey').value = 'kimi-key-123';
+    D.getElementById('apiModel').value = 'kimi-k3';
+    D.getElementById('apiMax').value = '800';
+    D.querySelector('[data-act="api-test"]').click();
+    await slp(500);
+    var tOut = (D.getElementById('apiTestOut') || {}).textContent || '';
+    say('试一下(OpenAI): 「' + tOut + '」' + (/✓ 通了/.test(tOut) ? ' ✔' : ' ✘'));
+    D.querySelector('[data-act="api-save"]').click();
+    await slp(250);
+    var st2 = JSON.parse(localStorage.getItem('hedgehog:relay') || '{}');
+    say('存成: ' + st2.url + (st2.url === 'https://relay.test/v1/chat/completions' ? ' ✔' : ' ✘'));
+    say('保存后面板: ' + (D.getElementById('apiKey') ? '还开着 ✘' : '收起 ✔'));
+
+    w.location.hash = '#/daily/read/en-last-train';
+    await waitFor(function () { return D.querySelector('[data-act="read-next"]'); }, 8000);
+    await slp(120);
+    D.querySelector('[data-act="read-next"]').click();
+    await waitFor(function () { return D.getElementById('readDirInput'); }, 5000);
+    D.querySelector('[data-act="read-gen-go"]').click();
+    await waitFor(function () { return D.getElementById('readCh5'); }, 10000);
+    await slp(200);
+    var last = seen[seen.length - 1] || { headers: {}, body: {} };
+    say('OpenAI 路径出第5章: ' + (D.querySelector('#readCh5 .read-p')
+      ? D.querySelector('#readCh5 .read-p').textContent + ' ✔' : '缺 ✘'));
+    say('生成请求打到: ' + last.url + (last.url === 'https://relay.test/v1/chat/completions' ? ' ✔' : ' ✘'));
+    say('头: authorization=' + (/^Bearer /.test(last.headers.authorization || '') ? 'Bearer ✔' : '无 ✘') +
+      ' · content-type=' + (last.headers['content-type'] || '无') +
+      (/^text\/plain/.test(last.headers['content-type'] || '') ? ' ✔' : ' ✘') +
+      ' · x-api-key=' + (last.headers['x-api-key'] ? '有 ✘' : '无 ✔'));
+    say('请求体: model=' + last.body.model + ' · max_tokens=' + last.body.max_tokens +
+      (last.body.model === 'kimi-k3' && last.body.max_tokens === 800 ? ' ✔' : ' ✘'));
+    w.fetch = realFetch;
+
     w.location.hash = '#/';
     await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
     D.querySelector('[data-act="api-cfg"]').click();
