@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-30.4'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-11-30.5'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -696,8 +696,18 @@
       '<button class="mini-btn" data-act="export-data">导出进度</button>' +
       '<button class="mini-btn" data-act="import-data">导入进度</button>' +
       '<button class="mini-btn" data-act="refresh-words">刷新词库</button>' +
+      '<button class="mini-btn" data-act="api-cfg">API 配置' + (relayKey() ? ' · 已填' : '') + '</button>' +
       '<input type="file" id="importFile" accept=".json,application/json" hidden />' +
       '</div>' +
+      (API_OPEN
+        ? '<div class="api-cfg">' +
+          '<p class="read-gen-tip">中转站 key · 只存本机，只用于「✎ 续一章」</p>' +
+          '<div class="spell-row"><input id="apiKey" type="password" autocomplete="off" ' +
+          'placeholder="ANTHROPIC_AUTH_TOKEN" value="' + esc(relayKey()) + '" />' +
+          '<button class="btn" data-act="api-save">保存</button></div>' +
+          (relayKey() ? '<button class="mini-btn" data-act="api-clear">删掉 key</button>' : '') +
+          '</div>'
+        : '') +
       '<div class="home-stat">场景厅 <b>' + litCount + '/' + scenes.length + '</b> 已点亮' +
       (dueAll ? ' · ↻ <b>' + dueAll + '</b> 待复习' : '') + '</div>' +
       '<p class="footnote">Hedgehog · 语感宫殿 · ' + APP_VER + '</p>'
@@ -2482,7 +2492,8 @@
   }
 
   // ---------- 阅读续章：浏览器直连中转站生成，只存本机 ----------
-  var READ_GEN = { book: '', busy: false, err: '' };
+  var READ_GEN = { book: '', busy: false, ask: false, dir: '', err: '' };
+  var API_OPEN = false;
   var READ_LANG_NAME = { en: '英语', ja: '日语', ko: '韩语' };
 
   function relayKey() { return lsGet('hedgehog:relay', ''); }
@@ -2492,17 +2503,22 @@
     var h = '<div class="read-gen">';
     if (READ_GEN.busy) {
       h += '<p class="read-gen-tip">生成中… 约 20 秒，先别离开这一页</p>';
-    } else if (!relayKey()) {
-      h += '<p class="read-gen-tip">填一次中转站 key（存本机，只用于续写）</p>' +
-        '<div class="spell-row"><input id="readKeyInput" type="password" autocomplete="off" ' +
-        'placeholder="ANTHROPIC_AUTH_TOKEN" />' +
-        '<button class="btn" data-act="read-key-save" data-id="' + b.id + '">保存并生成</button></div>';
+    } else if (READ_GEN.ask) {
+      if (!relayKey()) {
+        h += '<p class="read-gen-tip">还没配 API key · 去首页「API 配置」填一次（只存本机）</p>';
+      } else {
+        h += '<p class="read-gen-tip">接下来想看什么方向？（留空就顺着原文写）</p>' +
+          '<div class="spell-row"><input id="readDirInput" type="text" autocomplete="off" ' +
+          'placeholder="例：雨夜重逢，谁都没先开口" value="' + esc(READ_GEN.dir) + '" />' +
+          '<button class="btn" data-act="read-gen-go" data-id="' + b.id + '">生成</button></div>';
+      }
+      h += '<button class="mini-btn" data-act="read-gen-off">取消</button>';
     }
     if (READ_GEN.err) h += '<p class="read-gen-err">' + esc(READ_GEN.err) + '</p>';
     return h + '</div>';
   }
 
-  function readGenPrompt(b) {
+  function readGenPrompt(b, dir) {
     var chs = bookChapters(b);
     var last = chs[chs.length - 1];
     var tail = last ? last.passages.map(function (p) { return p.text; }).join(' ') : '';
@@ -2516,6 +2532,7 @@
       '人物：\n' + cast + '\n' +
       '全书情感线：' + (b.beats || []).join('；') + '\n' +
       '上一章内容（截尾）：' + tail.slice(-1200) + '\n' +
+      (dir ? '这一章的方向（读者指定，必须照着写）：' + dir + '\n' : '') +
       '要求：写第 ' + (chs.length + 1) + ' 章，3 段，每段 90–130 个' + unit + '；' +
       '两个人都在场，情绪克制、酸涩，亲密动作多但尺度止于暗示；延续同一叙述腔调，不要总结前情。\n' +
       '只输出 JSON，不要解释、不要代码块：' +
@@ -2537,19 +2554,26 @@
     if (READ_GEN.busy) return;
     var b = findBook(id);
     if (!b) return;
-    if (!relayKey()) { // 首次：先要 key
-      READ_GEN.book = id;
-      READ_GEN.err = '';
-      route();
-      var inp = $('readKeyInput');
-      if (inp) inp.focus();
-      return;
+    READ_GEN.book = id;
+    READ_GEN.ask = true;
+    READ_GEN.dir = '';
+    READ_GEN.err = '';
+    route();
+    var inp = $('readDirInput');
+    if (inp) {
+      inp.focus();
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        var go = $('readDirInput') && document.querySelector('[data-act="read-gen-go"]');
+        if (go) go.click();
+      });
     }
-    genChapter(b);
   }
 
-  function genChapter(b) {
+  function genChapter(b, dir) {
     READ_GEN.book = b.id;
+    READ_GEN.ask = false;
     READ_GEN.busy = true;
     READ_GEN.err = '';
     route();
@@ -2564,7 +2588,7 @@
       body: JSON.stringify({
         model: 'glm-5',
         max_tokens: 2500,
-        messages: [{ role: 'user', content: readGenPrompt(b) }]
+        messages: [{ role: 'user', content: readGenPrompt(b, dir) }]
       })
     }).then(function (r) {
       return r.text().then(function (t) {
@@ -2589,6 +2613,7 @@
       toast('✓ 第 ' + ch.n + ' 章已续上 · 只存本机');
     }).catch(function (e) {
       READ_GEN.busy = false;
+      READ_GEN.ask = true; // 留在方向面板，改一句就能重试
       READ_GEN.err = '续写失败：' + ((e && e.message) || e);
       route();
     });
@@ -4801,7 +4826,8 @@
     if (name !== 'exam') document.body.classList.remove('exam-focus');
     // 首页标记（手机端固定一屏压缩的 CSS 作用域）
     document.body.classList.toggle('home-view', name === 'home');
-    if (name !== 'home') document.body.classList.remove('has-results');
+    document.body.classList.toggle('api-open', name === 'home' && API_OPEN);
+    if (name !== 'home') { document.body.classList.remove('has-results'); API_OPEN = false; }
 
     document.querySelectorAll('#nav a').forEach(function (a) {
       a.classList.toggle('active', a.getAttribute('data-nav') === nav);
@@ -5288,14 +5314,40 @@
       readSay(el.textContent, el.getAttribute('data-lang'));
     } else if (act === 'read-done') { // 阅读：读完一章打卡
       readDone(el.getAttribute('data-id'), parseInt(el.getAttribute('data-ch'), 10) || 1);
-    } else if (act === 'read-next') { // 阅读：续一章（首次先要中转站 key）
+    } else if (act === 'read-next') { // 阅读：续一章 —— 先问方向，收到再生成
       readNext(el.getAttribute('data-id'));
-    } else if (act === 'read-key-save') {
-      var rk = (($('readKeyInput') || {}).value || '').trim();
-      if (!rk) { READ_GEN.err = 'key 不能为空'; route(); return; }
-      lsSet('hedgehog:relay', rk);
-      var rbk = findBook(el.getAttribute('data-id'));
-      if (rbk) genChapter(rbk);
+    } else if (act === 'read-gen-go') {
+      var gb = findBook(el.getAttribute('data-id'));
+      if (!gb) return;
+      READ_GEN.dir = (($('readDirInput') || {}).value || '').trim();
+      genChapter(gb, READ_GEN.dir);
+    } else if (act === 'read-gen-off') {
+      READ_GEN = { book: '', busy: false, ask: false, dir: '', err: '' };
+      route();
+    } else if (act === 'api-cfg') { // 首页：API 配置（只服务续一章）
+      API_OPEN = !API_OPEN;
+      route();
+      var ak = $('apiKey');
+      if (ak && API_OPEN) {
+        ak.focus();
+        ak.addEventListener('keydown', function (ev) {
+          if (ev.key !== 'Enter') return;
+          ev.preventDefault();
+          var sv = document.querySelector('[data-act="api-save"]');
+          if (sv) sv.click();
+        });
+      }
+    } else if (act === 'api-save') {
+      var kv = (($('apiKey') || {}).value || '').trim();
+      if (!kv) { toast('key 不能为空'); return; }
+      lsSet('hedgehog:relay', kv);
+      API_OPEN = false;
+      route();
+      toast('✓ 已存本机');
+    } else if (act === 'api-clear') {
+      localStorage.removeItem('hedgehog:relay');
+      route();
+      toast('已删掉 key');
     } else if (act === 'read-import') { // 中文书导入：先出选文件，选完再确认语种
       IMP = { open: true, name: '', title: '', chapters: null, langs: IMP.langs || { en: 1, ja: 1, ko: 1 }, err: '' };
       route();

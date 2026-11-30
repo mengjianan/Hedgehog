@@ -11,7 +11,11 @@
 /* 日用角·阅读测试：三入口并排、书架分组、章节正文与点读、读完打卡；顺带核对听认第0步三语自动读。
    需要本地服务（有 /__hold 更好），跑完清掉假缓存。 */
 var LOG = [];
-function say(s) { LOG.push(s); document.getElementById('out').textContent = LOG.join('\n'); }
+function say(s) {
+  LOG.push(s);
+  document.getElementById('out').textContent = LOG.join('\n');
+  try { fetch('/__report', { method: 'POST', body: s }).catch(function () {}); } catch (e) {}
+}
 if (/nolog/.test(location.search)) document.getElementById('out').style.display = 'none';
 function slp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -145,7 +149,7 @@ function waitFor(fn, ms) {
     say('韩语中文行: ' + (D.querySelectorAll('.read-zh').length >= 6 ? '齐 ✔' : '缺 ✘'));
     say('横向溢出(韩): ' + (de.scrollWidth > de.clientWidth ? 'YES ' + de.scrollWidth + '>' + de.clientWidth : 'no'));
 
-    // 续一章：无 key 先出输入框；空 key 报错；填 key 后打桩接口，章节要落盘并渲染
+    // 续一章：先问方向 → 收到再生成；key 统一在首页「API 配置」填
     localStorage.removeItem('hedgehog:relay');
     localStorage.removeItem('hedgehog:kinder-read-gen');
     w.location.hash = '#/daily/read/en-last-train';
@@ -154,20 +158,43 @@ function waitFor(fn, ms) {
     var nextBtn = D.querySelector('[data-act="read-next"]');
     say('续一章按钮: ' + (nextBtn ? '「' + nextBtn.textContent.trim() + '」✔' : '缺失 ✘'));
     nextBtn.click();
-    await waitFor(function () { return D.getElementById('readKeyInput'); }, 5000);
-    say('无 key 出输入框: 有 ✔ · 提示「' + D.querySelector('.read-gen-tip').textContent + '」');
-    D.querySelector('[data-act="read-key-save"]').click();
     await slp(200);
-    say('空 key 报错: 「' + (D.querySelector('.read-gen-err') || {}).textContent + '」');
+    say('无 key 点续章: 「' + (D.querySelector('.read-gen-tip') || {}).textContent + '」' +
+      (D.getElementById('readKeyInput') ? '（还有 key 框 ✘）' : '（无 key 框 ✔）'));
+    D.querySelector('[data-act="read-gen-off"]').click();
+    await slp(150);
+    say('取消后面板: ' + (D.querySelector('.read-gen') ? '还在 ✘' : '收起 ✔'));
+
+    w.location.hash = '#/';
+    await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
+    var cfgBtn = D.querySelector('[data-act="api-cfg"]');
+    say('首页 API 配置按钮: ' + (cfgBtn ? '「' + cfgBtn.textContent.trim() + '」✔' : '缺失 ✘'));
+    say('刷新词库后紧邻: ' + (cfgBtn && cfgBtn.previousElementSibling &&
+      cfgBtn.previousElementSibling.getAttribute('data-act') === 'refresh-words' ? '是 ✔' : '否 ✘'));
+    cfgBtn.click();
+    await slp(200);
+    say('展开出 key 框: ' + (D.getElementById('apiKey') ? '有 ✔' : '缺 ✘'));
+    D.querySelector('[data-act="api-save"]').click();
+    await slp(200);
+    say('空 key 保存: 「' + (D.getElementById('toast') || {}).textContent + '」');
+    D.getElementById('apiKey').value = 'sk-test-123';
+    D.querySelector('[data-act="api-save"]').click();
+    await slp(250);
+    say('保存后本机值: ' + localStorage.getItem('hedgehog:relay'));
+    say('按钮标记: 「' + D.querySelector('[data-act="api-cfg"]').textContent.trim() + '」' +
+      (/已填/.test(D.querySelector('[data-act="api-cfg"]').textContent) ? ' ✔' : ' ✘'));
+    say('保存后面板: ' + (D.getElementById('apiKey') ? '还开着 ✘' : '收起 ✔'));
 
     var realFetch = w.fetch.bind(w);
+    var sentPrompt = '';
     w.fetch = function (u, o) {
       if (String(u).indexOf('eazydata.org') >= 0) {
         say('  接口收到: ' + (o && o.method) + ' key=' +
           ((o && o.headers && (o.headers['x-api-key'] || '无')) || '无'));
         var body = JSON.parse(o.body);
-        say('  请求体: model=' + body.model + ' · 提示 ' + body.messages[0].content.length + ' 字');
-        say('  提示含书名: ' + (/After the Last Train/.test(body.messages[0].content) ? '是 ✔' : '否 ✘'));
+        sentPrompt = body.messages[0].content;
+        say('  请求体: model=' + body.model + ' · 提示 ' + sentPrompt.length + ' 字');
+        say('  提示含书名: ' + (/After the Last Train/.test(sentPrompt) ? '是 ✔' : '否 ✘'));
         return Promise.resolve(new Response(JSON.stringify({
           content: [{ type: 'text', text: '```json\n' + JSON.stringify({
             title: 'The Third Platform',
@@ -178,11 +205,18 @@ function waitFor(fn, ms) {
       return realFetch(u, o);
     };
 
-    D.getElementById('readKeyInput').value = 'sk-test-123';
-    D.querySelector('[data-act="read-key-save"]').click();
+    w.location.hash = '#/daily/read/en-last-train';
+    await waitFor(function () { return D.querySelector('[data-act="read-next"]'); }, 8000);
+    await slp(120);
+    D.querySelector('[data-act="read-next"]').click();
+    await waitFor(function () { return D.getElementById('readDirInput'); }, 5000);
+    say('有 key 点续章出方向框: 有 ✔ · 提示「' + D.querySelector('.read-gen-tip').textContent + '」');
+    D.getElementById('readDirInput').value = '两人在雨夜重逢，谁都没先开口';
+    D.querySelector('[data-act="read-gen-go"]').click();
     await waitFor(function () { return D.getElementById('readCh3'); }, 10000);
     await slp(250);
-    say('保存的 key: ' + localStorage.getItem('hedgehog:relay'));
+    say('方向进了提示: ' + (sentPrompt.indexOf('两人在雨夜重逢，谁都没先开口') >= 0 ? '是 ✔' : '否 ✘'));
+    say('提示方向行: ' + (/这一章的方向/.test(sentPrompt) ? '有 ✔' : '缺 ✘'));
     say('章数变为: ' + D.querySelectorAll('.read-ch').length + (D.querySelectorAll('.read-ch').length === 3 ? ' ✔' : ' ✘'));
     var c3 = D.getElementById('readCh3');
     say('第3章标题: ' + c3.querySelector('h3').textContent.trim());
@@ -191,7 +225,18 @@ function waitFor(fn, ms) {
     var gm = JSON.parse(localStorage.getItem('hedgehog:kinder-read-gen') || '{}');
     say('续章记录: ' + JSON.stringify(gm).slice(0, 80) +
       (gm['en-last-train'] && gm['en-last-train'][0].n === 3 ? ' ✔' : ' ✘'));
-    say('续章重绘后输入框已收: ' + (D.getElementById('readKeyInput') ? '还在 ✘' : '收起 ✔'));
+    say('生成后面板: ' + (D.querySelector('.read-gen .read-gen-tip') ? '还开着 ✘' : '收起 ✔'));
+
+    // 留空也要能直接生成（方向行只在有内容时出现）
+    D.querySelector('[data-act="read-next"]').click();
+    await waitFor(function () { return D.getElementById('readDirInput'); }, 5000);
+    D.getElementById('readDirInput').value = '';
+    sentPrompt = '';
+    D.querySelector('[data-act="read-gen-go"]').click();
+    await waitFor(function () { return D.getElementById('readCh4'); }, 10000);
+    await slp(200);
+    say('留空生成第4章: ' + (D.getElementById('readCh4') ? '有 ✔' : '缺 ✘'));
+    say('留空时无方向行: ' + (/这一章的方向/.test(sentPrompt) ? '有 ✘' : '无 ✔'));
     w.fetch = realFetch;
 
     // 听认第0步：三语自动读（回到背词页 → 进第一类）

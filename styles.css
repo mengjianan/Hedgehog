@@ -1724,6 +1724,13 @@ body.home-view .footnote { margin-top: 0; font-size: 11px; }
 body.home-view.has-results .page { overflow-y: auto; }
 body.home-view.has-results .view { justify-content: flex-start; }
 
+/* 首页展开 API 配置时同样解除一屏约束，否则面板被裁 */
+body.home-view.api-open .page { overflow-y: auto; }
+body.home-view.api-open .view { justify-content: flex-start; }
+.api-cfg { margin: 10px 0 0; text-align: center; }
+.api-cfg .read-gen-tip { text-align: center; }
+.api-cfg .mini-btn { margin-top: 8px; }
+
 /* ---------- 考场（仿真卷 + 本机真题卷） ---------- */
 .exam-type.on, .exam-sec.on { outline: 2px solid var(--accent, #4a7); outline-offset: -2px; }
 .exam-passage {
