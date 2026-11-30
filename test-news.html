@@ -83,7 +83,10 @@ function waitFor(fn, ms) {
       card.querySelector('small').textContent + '」✔' : '缺失 ✘'));
     var cw = card ? Math.round(card.getBoundingClientRect().width) : 0;
     var rw = row2 ? Math.round(row2.getBoundingClientRect().width) : 0;
-    say('单卡占满一行: ' + cw + '/' + rw + (rw && cw / rw > 0.9 ? ' ✔' : ' ✘'));
+    var nc = row2 ? row2.querySelector('a[href="#/daily/recite"]') : null;
+    var nw = nc ? Math.round(nc.getBoundingClientRect().width) : 0;
+    say('与背诵卡各半行: ' + cw + '/' + nw + (cw && nw && Math.abs(cw - nw) <= 1 &&
+      cw / rw < 0.6 ? ' ✔' : ' ✘') + ' · 背诵卡: ' + (nc ? '有 ✔' : '缺 ✘'));
 
     card.click();
     await waitFor(function () { return D.querySelector('.news-item'); }, 8000);
