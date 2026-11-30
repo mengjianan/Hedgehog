@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-30.5'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-11-30.6'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -699,15 +699,7 @@
       '<button class="mini-btn" data-act="api-cfg">API 配置' + (relayKey() ? ' · 已填' : '') + '</button>' +
       '<input type="file" id="importFile" accept=".json,application/json" hidden />' +
       '</div>' +
-      (API_OPEN
-        ? '<div class="api-cfg">' +
-          '<p class="read-gen-tip">中转站 key · 只存本机，只用于「✎ 续一章」</p>' +
-          '<div class="spell-row"><input id="apiKey" type="password" autocomplete="off" ' +
-          'placeholder="ANTHROPIC_AUTH_TOKEN" value="' + esc(relayKey()) + '" />' +
-          '<button class="btn" data-act="api-save">保存</button></div>' +
-          (relayKey() ? '<button class="mini-btn" data-act="api-clear">删掉 key</button>' : '') +
-          '</div>'
-        : '') +
+      (API_OPEN ? apiCfgHTML() : '') +
       '<div class="home-stat">场景厅 <b>' + litCount + '/' + scenes.length + '</b> 已点亮' +
       (dueAll ? ' · ↻ <b>' + dueAll + '</b> 待复习' : '') + '</div>' +
       '<p class="footnote">Hedgehog · 语感宫殿 · ' + APP_VER + '</p>'
@@ -2496,7 +2488,47 @@
   var API_OPEN = false;
   var READ_LANG_NAME = { en: '英语', ja: '日语', ko: '韩语' };
 
-  function relayKey() { return lsGet('hedgehog:relay', ''); }
+  // 接口配置：一条 JSON 存本机，旧的「只存 key 裸串」自动当 key 用
+  var RELAY_DEF = { url: 'https://eazydata.org/v1/messages', key: '', model: 'glm-5', max: '2500' };
+
+  function relayCfg() {
+    var v = lsGet('hedgehog:relay', '');
+    var o = v && typeof v === 'object' ? v : { key: v || '' };
+    return {
+      url: o.url || RELAY_DEF.url,
+      key: o.key || '',
+      model: o.model || RELAY_DEF.model,
+      max: o.max || RELAY_DEF.max
+    };
+  }
+
+  function relayKey() { return relayCfg().key; }
+
+  function apiField(id, label, type, val, ph) {
+    return '<label class="api-f">' + label +
+      '<input id="' + id + '" type="' + type + '" autocomplete="off" spellcheck="false" ' +
+      'placeholder="' + ph + '" value="' + esc(val) + '" /></label>';
+  }
+
+  function apiCfgHTML() {
+    var c = relayCfg();
+    return '<div class="api-cfg">' +
+      '<p class="read-gen-tip">生成接口 · 只存本机，只用于「✎ 续一章」</p>' +
+      apiField('apiUrl', '接口地址', 'url', c.url, 'https://…/v1/messages') +
+      apiField('apiKey', 'API Key', 'password', c.key, 'sk-…') +
+      apiField('apiModel', '模型', 'text', c.model, 'glm-5') +
+      apiField('apiMax', '最大 token', 'number', c.max, '2500') +
+      '<div class="spell-row"><button class="btn" data-act="api-save">保存</button></div>' +
+      (c.key ? '<button class="mini-btn" data-act="api-clear">删掉配置</button>' : '') +
+      '</div>';
+  }
+
+  function apiEnterSave(ev) {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    var sv = document.querySelector('[data-act="api-save"]');
+    if (sv) sv.click();
+  }
 
   function readGenHTML(b) {
     if (READ_GEN.book !== b.id) return '';
@@ -2577,17 +2609,18 @@
     READ_GEN.busy = true;
     READ_GEN.err = '';
     route();
-    fetch('https://eazydata.org/v1/messages', {
+    var cfg = relayCfg();
+    fetch(cfg.url, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-api-key': relayKey(),
+        'x-api-key': cfg.key,
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({
-        model: 'glm-5',
-        max_tokens: 2500,
+        model: cfg.model,
+        max_tokens: parseInt(cfg.max, 10) || 2500,
         messages: [{ role: 'user', content: readGenPrompt(b, dir) }]
       })
     }).then(function (r) {
@@ -5324,30 +5357,33 @@
     } else if (act === 'read-gen-off') {
       READ_GEN = { book: '', busy: false, ask: false, dir: '', err: '' };
       route();
-    } else if (act === 'api-cfg') { // 首页：API 配置（只服务续一章）
+    } else if (act === 'api-cfg') { // 首页：接口配置（只服务续一章）
       API_OPEN = !API_OPEN;
       route();
-      var ak = $('apiKey');
+      var ak = $('apiUrl');
       if (ak && API_OPEN) {
-        ak.focus();
-        ak.addEventListener('keydown', function (ev) {
-          if (ev.key !== 'Enter') return;
-          ev.preventDefault();
-          var sv = document.querySelector('[data-act="api-save"]');
-          if (sv) sv.click();
-        });
+        ak.addEventListener('keydown', apiEnterSave);
+        $('apiKey').addEventListener('keydown', apiEnterSave);
+        $('apiModel').addEventListener('keydown', apiEnterSave);
+        var mc = $('apiMax');
+        if (mc) mc.addEventListener('keydown', apiEnterSave);
       }
     } else if (act === 'api-save') {
-      var kv = (($('apiKey') || {}).value || '').trim();
-      if (!kv) { toast('key 不能为空'); return; }
-      lsSet('hedgehog:relay', kv);
+      var cu = (($('apiUrl') || {}).value || '').trim();
+      var ck = (($('apiKey') || {}).value || '').trim();
+      var cm = (($('apiModel') || {}).value || '').trim();
+      var cx = (($('apiMax') || {}).value || '').trim();
+      if (!cu) { toast('接口地址不能为空'); return; }
+      if (!ck) { toast('key 不能为空'); return; }
+      if (!cm) { toast('模型名不能为空'); return; }
+      lsSet('hedgehog:relay', { url: cu, key: ck, model: cm, max: cx || '2500' });
       API_OPEN = false;
       route();
       toast('✓ 已存本机');
     } else if (act === 'api-clear') {
       localStorage.removeItem('hedgehog:relay');
       route();
-      toast('已删掉 key');
+      toast('已删掉配置');
     } else if (act === 'read-import') { // 中文书导入：先出选文件，选完再确认语种
       IMP = { open: true, name: '', title: '', chapters: null, langs: IMP.langs || { en: 1, ja: 1, ko: 1 }, err: '' };
       route();

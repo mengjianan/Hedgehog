@@ -173,11 +173,21 @@ function waitFor(fn, ms) {
       cfgBtn.previousElementSibling.getAttribute('data-act') === 'refresh-words' ? '是 ✔' : '否 ✘'));
     cfgBtn.click();
     await slp(200);
-    say('展开出 key 框: ' + (D.getElementById('apiKey') ? '有 ✔' : '缺 ✘'));
+    var FIDS = ['apiUrl', 'apiKey', 'apiModel', 'apiMax'];
+    say('四个填写项: ' + FIDS.map(function (id) {
+      return id + (D.getElementById(id) ? '' : '(缺)');
+    }).join(' / ') + (FIDS.every(function (id) { return D.getElementById(id); }) ? ' ✔' : ' ✘'));
+    say('默认值: url=' + D.getElementById('apiUrl').value +
+      ' · model=' + D.getElementById('apiModel').value +
+      ' · max=' + D.getElementById('apiMax').value);
     D.querySelector('[data-act="api-save"]').click();
     await slp(200);
-    say('空 key 保存: 「' + (D.getElementById('toast') || {}).textContent + '」');
+    say('空 key 保存: 「' + (D.getElementById('toast') || {}).textContent + '」' +
+      (D.getElementById('apiUrl') ? '（面板还在 ✔）' : '（面板没了 ✘）'));
+    D.getElementById('apiUrl').value = 'https://relay.test/v1/messages';
     D.getElementById('apiKey').value = 'sk-test-123';
+    D.getElementById('apiModel').value = 'glm-4-plus';
+    D.getElementById('apiMax').value = '1200';
     D.querySelector('[data-act="api-save"]').click();
     await slp(250);
     say('保存后本机值: ' + localStorage.getItem('hedgehog:relay'));
@@ -188,12 +198,14 @@ function waitFor(fn, ms) {
     var realFetch = w.fetch.bind(w);
     var sentPrompt = '';
     w.fetch = function (u, o) {
-      if (String(u).indexOf('eazydata.org') >= 0) {
-        say('  接口收到: ' + (o && o.method) + ' key=' +
+      if (String(u).indexOf('relay.test') >= 0) {
+        say('  接口收到: ' + (o && o.method) + ' ' + u + ' key=' +
           ((o && o.headers && (o.headers['x-api-key'] || '无')) || '无'));
         var body = JSON.parse(o.body);
         sentPrompt = body.messages[0].content;
-        say('  请求体: model=' + body.model + ' · 提示 ' + sentPrompt.length + ' 字');
+        say('  请求体: model=' + body.model + ' · max_tokens=' + body.max_tokens +
+          ' · 提示 ' + sentPrompt.length + ' 字' +
+          (body.model === 'glm-4-plus' && body.max_tokens === 1200 ? ' ✔' : ' ✘'));
         say('  提示含书名: ' + (/After the Last Train/.test(sentPrompt) ? '是 ✔' : '否 ✘'));
         return Promise.resolve(new Response(JSON.stringify({
           content: [{ type: 'text', text: '```json\n' + JSON.stringify({
@@ -238,6 +250,26 @@ function waitFor(fn, ms) {
     say('留空生成第4章: ' + (D.getElementById('readCh4') ? '有 ✔' : '缺 ✘'));
     say('留空时无方向行: ' + (/这一章的方向/.test(sentPrompt) ? '有 ✘' : '无 ✔'));
     w.fetch = realFetch;
+
+    w.location.hash = '#/';
+    await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
+    D.querySelector('[data-act="api-cfg"]').click();
+    await slp(150);
+    D.querySelector('[data-act="api-clear"]').click();
+    await slp(200);
+    say('删掉配置后本机值: ' + localStorage.getItem('hedgehog:relay'));
+    say('删后按钮: 「' + D.querySelector('[data-act="api-cfg"]').textContent.trim() + '」' +
+      (/已填/.test(D.querySelector('[data-act="api-cfg"]').textContent) ? ' ✘' : ' ✔'));
+
+    // 旧版本只存过 key 裸串，读出来也要当 key 用
+    localStorage.setItem('hedgehog:relay', JSON.stringify('sk-old-123'));
+    w.location.hash = '#/daily/read/en-last-train';
+    await waitFor(function () { return D.querySelector('[data-act="read-next"]'); }, 8000);
+    D.querySelector('[data-act="read-next"]').click();
+    await slp(200);
+    say('旧裸串当 key: ' + (D.getElementById('readDirInput') ? '出方向框 ✔' : '仍说没 key ✘'));
+    D.querySelector('[data-act="read-gen-off"]').click();
+    localStorage.removeItem('hedgehog:relay');
 
     // 听认第0步：三语自动读（回到背词页 → 进第一类）
     w.location.hash = '#/study';

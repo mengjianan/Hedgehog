@@ -1730,6 +1730,20 @@ body.home-view.api-open .view { justify-content: flex-start; }
 .api-cfg { margin: 10px 0 0; text-align: center; }
 .api-cfg .read-gen-tip { text-align: center; }
 .api-cfg .mini-btn { margin-top: 8px; }
+.api-f { display: block; max-width: 400px; margin: 8px auto 0; text-align: left; font-size: 14px; }
+.api-f input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-d);
+  border-radius: 8px;
+  font-size: 16px; /* 防 iOS 聚焦缩放 */
+  background: #fff;
+  color: var(--ink);
+}
+.api-f input:focus { outline: 2px solid rgba(143, 160, 136, 0.45); }
 
 /* ---------- 考场（仿真卷 + 本机真题卷） ---------- */
 .exam-type.on, .exam-sec.on { outline: 2px solid var(--accent, #4a7); outline-offset: -2px; }
