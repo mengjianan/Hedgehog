@@ -8,7 +8,7 @@
 </style>
 <pre id="out">boot…</pre>
 <script>
-/* 中文书导入测试：解析章节/段落、选语种、免费接口兜底译完、切语种对照；重载后验持久化，再走中转站批量译。 */
+/* 中文书导入测试：解析章节/段落、选语种、免费接口兜底译完、切语种对照；重载后验持久化，带 key 也不走中转站、长段按句拆分。 */
 var LOG = [];
 function say(s) {
   LOG.push(s);
@@ -43,7 +43,7 @@ function seed() {
 var BOOK_A = ['第一章 雨', '雨落在车站的玻璃顶上。', '他站在那里，手里攥着一张票。',
   '第二章 灯', '灯亮起来的时候，她已经走了。'].join('\n');
 var BOOK_B = ['第一章 长夜',
-  '第一段：风从走廊尽头吹过来。', '第二段：他没有回头。', '第三段：杯子还在桌上。',
+  new Array(41).join('风从走廊尽头吹过来，带着雨的气味。'), '第二段：他没有回头。', '第三段：杯子还在桌上。',
   '第四段：门口的灯灭了。', '第五段：她数到第七个数。', '第六段：楼下有人在等。',
   '第七段：雨停得很轻。', '第八段：他把话说了一半。'].join('\n');
 
@@ -104,11 +104,12 @@ function clearIDB() {
     localStorage.removeItem('hedgehog:relay');
     await clearIDB();
 
-    // ---------- A：无 relay key → 免费接口兜底 ----------
+    // ---------- A：本机引擎不在 → 免费接口兜底 ----------
     var fr = openFrame();
     await waitFor(function () { var d = fr.contentDocument; return d && d.querySelector('.entry-row.three'); }, 15000);
     await slp(300);
     var w = fr.contentWindow, D = fr.contentDocument;
+    w.Translator = undefined; // headless 下模型下不完，摘掉内置引擎逼它走免费接口
     var mmCalls = [], relayCalls = [];
     var realFetch = w.fetch.bind(w);
     w.fetch = function (u, o) {
@@ -116,7 +117,7 @@ function clearIDB() {
       if (u.indexOf('api.mymemory') >= 0) {
         var q = decodeURIComponent((u.match(/q=([^&]*)/) || [])[1] || '');
         var lp = (u.match(/langpair=([^&]*)/) || [])[1] || '';
-        mmCalls.push(lp);
+        mmCalls.push({ q: q, lp: lp });
         var pre = lp.indexOf('ja') >= 0 ? 'JA:' : lp.indexOf('ko') >= 0 ? 'KO:' : 'EN:';
         return Promise.resolve(new Response(JSON.stringify({ responseData: { translatedText: pre + q } }),
           { status: 200, headers: { 'content-type': 'application/json' } }));
@@ -159,15 +160,18 @@ function clearIDB() {
     await slp(200);
     say('书页章数: ' + D.querySelectorAll('.read-ch').length);
     say('书页段落: ' + D.querySelectorAll('.read-p').length);
+    say('未译提示: 「' + D.querySelector('.read-gen .read-gen-tip').textContent + '」');
 
     await waitFor(function () {
       var t = D.querySelector('.read-gen-tip');
       return t && /三语都齐了/.test(t.textContent);
     }, 20000);
     say('译完提示: 「' + D.querySelector('.read-gen .read-gen-tip').textContent + '」');
-    say('免费接口调用: ' + mmCalls.length + ' 次 · 语种 ' + mmCalls.filter(function (x) { return /en/.test(x); }).length + 'en/' +
-      mmCalls.filter(function (x) { return /ja/.test(x); }).length + 'ja/' +
-      mmCalls.filter(function (x) { return /ko/.test(x); }).length + 'ko');
+    say('免费接口调用: ' + mmCalls.length + ' 次 · 语种 ' +
+      mmCalls.filter(function (x) { return /en/.test(x.lp); }).length + 'en/' +
+      mmCalls.filter(function (x) { return /ja/.test(x.lp); }).length + 'ja/' +
+      mmCalls.filter(function (x) { return /ko/.test(x.lp); }).length + 'ko' +
+      (mmCalls.length === 9 ? ' ✔（3 段 × 3 语种）' : ' ✘'));
     say('中转站调用: ' + relayCalls.length + ' 次' + (relayCalls.length === 0 ? '（无 key 不走）✔' : ' ✘'));
 
     var p1 = D.querySelector('.read-p');
@@ -200,31 +204,27 @@ function clearIDB() {
     var de = D.documentElement;
     say('横向溢出: ' + (de.scrollWidth > de.clientWidth ? 'YES ' + de.scrollWidth + '>' + de.clientWidth : 'no'));
 
-    // ---------- B：重载后仍在 → 设 key 走中转站批量译 ----------
+    // ---------- B：重载后仍在 → 带 key 也只走免费接口，长段按句拆 ----------
     localStorage.setItem('hedgehog:relay', JSON.stringify('sk-test-456')); // 应用按 JSON 读，裸串会被当成坏值
     fr = openFrame();
     await waitFor(function () { var d = fr.contentDocument; return d && d.querySelector('.entry-row.three'); }, 15000);
     await slp(500);
     w = fr.contentWindow; D = fr.contentDocument;
+    w.Translator = undefined;
     relayCalls = [];
     mmCalls = [];
     realFetch = w.fetch.bind(w);
     w.fetch = function (u, o) {
       u = String(u);
-      if (u.indexOf('eazydata.org') >= 0) {
-        var body = JSON.parse(o.body);
-        var c = body.messages[0].content;
-        var src = JSON.parse(c.slice(c.indexOf('[')));
-        relayCalls.push(src.length);
-        if (relayCalls.length === 1) {
-          say('中转站 key: ' + o.headers['x-api-key']);
-          say('中转站模型: ' + body.model + ' · 首批发 ' + src.length + ' 段');
-        }
-        var out = src.map(function (s) { return 'RELAY:' + s; });
-        return Promise.resolve(new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(out) }] }),
+      if (u.indexOf('api.mymemory') >= 0) {
+        var q = decodeURIComponent((u.match(/q=([^&]*)/) || [])[1] || '');
+        var lp = (u.match(/langpair=([^&]*)/) || [])[1] || '';
+        mmCalls.push({ q: q, lp: lp });
+        var pre = lp.indexOf('ja') >= 0 ? 'JA:' : lp.indexOf('ko') >= 0 ? 'KO:' : 'EN:';
+        return Promise.resolve(new Response(JSON.stringify({ responseData: { translatedText: pre + q } }),
           { status: 200, headers: { 'content-type': 'application/json' } }));
       }
-      if (u.indexOf('api.mymemory') >= 0) { mmCalls.push(1); return realFetch(u, o); }
+      if (u.indexOf('eazydata.org') >= 0) { relayCalls.push(1); }
       return realFetch(u, o);
     };
 
@@ -239,12 +239,33 @@ function clearIDB() {
     await waitFor(function () { return D.querySelector('.read-ch'); }, 8000);
     await waitFor(function () {
       var t = D.querySelector('.read-gen .read-gen-tip');
+      return t && /准备中|翻译中/.test(t.textContent);
+    }, 8000).catch(function () {});
+    var busyTip = D.querySelector('.read-gen .read-gen-tip');
+    say('译中提示: 「' + (busyTip ? busyTip.textContent : '缺') + '」');
+    await waitFor(function () {
+      var t = D.querySelector('.read-gen .read-gen-tip');
       return t && /三语都齐了/.test(t.textContent);
-    }, 25000);
-    say('中转站批次: ' + relayCalls.join(',') + (relayCalls.length && relayCalls[0] === 6 ? ' ✔（6 段一批）' : ' ✘'));
-    say('中转站走完免费接口没被用: ' + (mmCalls.length === 0 ? '是 ✔' : '否 ✘'));
+    }, 40000);
+    say('中转站调用: ' + relayCalls.length + ' 次' + (relayCalls.length === 0 ? ' ✔（带 key 也不走）' : ' ✘'));
+    say('免费接口调用: ' + mmCalls.length + ' 次（全部绕开中转站）' + (mmCalls.length > 0 ? ' ✔' : ' ✘'));
+
     var pr = D.querySelector('.read-p');
-    say('首段: 「' + pr.textContent.slice(0, 24) + '」' + (pr.textContent.indexOf('RELAY:') === 0 ? ' ✔' : ' ✘'));
+    var pz = D.querySelector('.read-zh');
+    var src = pz.textContent;
+    // 首段是唯一的长段，拆出来的每一片都 >100 字，其余段落都不到 60 字
+    var mine = mmCalls.filter(function (x) { return x.q.length > 100; });
+    var maxQ = 0;
+    mmCalls.forEach(function (x) { if (x.q.length > maxQ) maxQ = x.q.length; });
+    var need = Math.ceil(src.length / 480);
+    say('首段源长: ' + src.length + ' 字（应拆 ' + need + ' 次/语种）');
+    say('首段请求数: ' + mine.length + (mine.length === need * 3 ? ' ✔' : ' ✘'));
+    say('单请求最长: ' + maxQ + ' 字' + (maxQ <= 480 ? ' ✔（≤480）' : ' ✘（超限）'));
+    var enCnt = D.querySelectorAll('.read-p')[0].textContent.match(/EN:/g);
+    say('首段译文拼回段数: ' + (enCnt ? enCnt.length : 0) + (enCnt && enCnt.length === need ? ' ✔' : ' ✘'));
+    say('首段源结尾在译文里: ' + (pr.textContent.indexOf(src.slice(-8)) >= 0 ? '是 ✔' : '否 ✘'));
+    say('首段原文完整: ' + (src === new Array(41).join('风从走廊尽头吹过来，带着雨的气味。') ? '是 ✔' : '否 ✘'));
+    say('原文未带 RELAY 前缀: ' + (pr.textContent.indexOf('RELAY:') < 0 ? '是 ✔' : '否 ✘'));
 
     // ---------- C：删除 ----------
     w.confirm = function () { return true; };

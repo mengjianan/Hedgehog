@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-30.3'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-11-30.4'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -2594,11 +2594,11 @@
     });
   }
 
-  // ---------- 中文书导入 + 自动翻译（Chrome 内置 → 中转站 → MyMemory）----------
+  // ---------- 中文书导入 + 自动翻译（浏览器内置 Translator → MyMemory 免费接口）----------
   // 导入的书只进 IDB `read-books`；译文逐段挂在段落上，再读不重译
   var IMP = { open: false, name: '', title: '', chapters: null, langs: { en: 1, ja: 1, ko: 1 }, err: '' };
   var TRJ = { id: '', busy: false, done: 0, total: 0, err: '', engine: '' };
-  var TR_ENGINE = {}, TR_CH = {};
+  var TR_ENGINE = {}, TR_CH = {}, TR_P = {};
 
   function saveBooks() { return idbSet('read-books', ZHBOOKS); }
 
@@ -2686,7 +2686,7 @@
     } else if (t.done) {
       h += '<p class="read-gen-tip">还有 ' + (t.total - t.done) + ' 段没译 · 点下面接着译</p>';
     } else {
-      h += '<p class="read-gen-tip">还没译 · 点下面开始（先本机，失败走中转站，再退免费接口）</p>';
+      h += '<p class="read-gen-tip">还没译 · 点下面开始（先本机内置引擎，不行退免费接口）</p>';
     }
     if (TRJ.id === b.id && TRJ.err) h += '<p class="read-gen-err">' + esc(TRJ.err) + '</p>';
     return h + '</div>';
@@ -2706,76 +2706,57 @@
 
   function trEngine(lang) {
     if (TR_ENGINE[lang]) return Promise.resolve(TR_ENGINE[lang]);
-    var fb = relayKey() ? 'relay' : 'mm';
+    if (TR_P[lang]) return TR_P[lang];
     var T = self.Translator;
-    if (!T || !T.create) { TR_ENGINE[lang] = fb; return Promise.resolve(fb); }
+    if (!T || !T.create) { TR_ENGINE[lang] = 'mm'; return Promise.resolve('mm'); }
     var q = T.availability
       ? T.availability({ sourceLanguage: 'zh', targetLanguage: lang })
       : T.available ? T.available({ sourceLanguage: 'zh', targetLanguage: lang })
       : Promise.resolve('unavailable');
     var chain = Promise.resolve(q).then(function (a) {
-      if (a === 'unavailable') return null;
+      if (a === 'unavailable') return 'mm';
       return T.create({ sourceLanguage: 'zh', targetLanguage: lang });
     }).then(function (t) {
-      if (!t || !t.translate) return fb;
+      if (!t || !t.translate) return 'mm';
       TR_CH[lang] = t;
       return 'chrome';
+    }).catch(function () { return 'mm'; });
+    // 模型首次下载要几十秒，超时给到 60s；同一语种共用一个在途 Promise
+    TR_P[lang] = withTimeout(chain, 60000, 'mm').then(function (eng) {
+      TR_ENGINE[lang] = eng;
+      return eng;
     });
-    return withTimeout(chain, 15000, null).then(function (r) {
-      TR_ENGINE[lang] = r || fb;
-      return TR_ENGINE[lang];
-    }).catch(function () { TR_ENGINE[lang] = fb; return fb; });
+    return TR_P[lang];
   }
 
+  // MyMemory 单条上限 500 字符，按句拼到 480 以内，长段不再被腰斩
   function trMm(text, lang) {
     var lp = 'zh-CN|' + lang;
-    return fetch('https://api.mymemory.translated.net/get?q=' +
-      encodeURIComponent(text.slice(0, 480)) + '&langpair=' + encodeURIComponent(lp))
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        var s = j && j.responseData && j.responseData.translatedText;
-        if (!s || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(s)) throw new Error('免费接口被限流了');
-        return String(s).trim();
-      });
-  }
-
-  function trRelay(list, lang) {
-    var name = READ_LANG_NAME[lang] || '英语';
-    return fetch('https://eazydata.org/v1/messages', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': relayKey(),
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'glm-5',
-        max_tokens: 3000,
-        messages: [{
-          role: 'user',
-          content: '把下面 ' + list.length + ' 个中文段落逐段译成' + name +
-            '，保持文学语气与段落边界，不要合并、不要加解释。只输出 JSON 字符串数组，元素个数与输入完全一致：\n' +
-            JSON.stringify(list)
-        }]
-      })
-    }).then(function (r) {
-      return r.text().then(function (t) {
-        if (!r.ok) throw new Error('接口 ' + r.status + ' · ' + t.replace(/\s+/g, ' ').slice(0, 80));
-        return t;
-      });
-    }).then(function (t) {
-      var j = JSON.parse(t);
-      var s = (j.content || []).map(function (c) { return c.text || ''; }).join('')
-        .replace(/```[a-z]*/gi, '');
-      var a = s.indexOf('['), z = s.lastIndexOf(']');
-      if (a < 0 || z <= a) throw new Error('返回不是数组');
-      var arr = JSON.parse(s.slice(a, z + 1));
-      if (!arr.length) throw new Error('返回是空的');
-      return list.map(function (x, i) {
-        return String(arr[i] == null ? '' : arr[i]).trim();
-      });
+    var segs = text.match(/[^。！？!?；;\n]+[。！？!?；;\n]*/g) || [text];
+    var parts = [], cur = '';
+    segs.forEach(function (s) {
+      while (s.length > 480) {
+        if (cur) { parts.push(cur); cur = ''; }
+        parts.push(s.slice(0, 480));
+        s = s.slice(480);
+      }
+      if (cur.length + s.length > 480) { parts.push(cur); cur = s; }
+      else cur += s;
     });
+    if (cur) parts.push(cur);
+    return parts.reduce(function (p, x) {
+      return p.then(function (acc) {
+        return fetch('https://api.mymemory.translated.net/get?q=' +
+          encodeURIComponent(x) + '&langpair=' + encodeURIComponent(lp))
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var s = j && j.responseData && j.responseData.translatedText;
+            if (!s || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(s)) throw new Error('免费接口被限流了');
+            acc.push(String(s).trim());
+            return acc;
+          });
+      });
+    }, Promise.resolve([])).then(function (a) { return a.join(' '); });
   }
 
   function trChunk(list, lang, eng) {
@@ -2783,14 +2764,11 @@
       return Promise.all(list.map(function (x) { return TR_CH[lang].translate(x); }))
         .then(function (a) { return a.map(function (s) { return String(s || '').trim(); }); });
     }
-    if (eng === 'mm') {
-      return list.reduce(function (p, x) {
-        return p.then(function (acc) {
-          return trMm(x, lang).then(function (s) { acc.push(s); return acc; });
-        });
-      }, Promise.resolve([]));
-    }
-    return trRelay(list, lang);
+    return list.reduce(function (p, x) {
+      return p.then(function (acc) {
+        return trMm(x, lang).then(function (s) { acc.push(s); return acc; });
+      });
+    }, Promise.resolve([]));
   }
 
   function trRun(b) {
@@ -2809,7 +2787,9 @@
     if (!groups.length) { toast('选中的语种都译完了'); return; }
     var total = 0;
     groups.forEach(function (g) { total += g.items.length; });
-    TRJ = { id: b.id, busy: true, done: 0, total: total, err: '', engine: '' };
+    TRJ = { id: b.id, busy: true, done: 0, total: total, err: '', engine: '准备中' };
+    // 内置引擎要用户手势才肯下载模型，先把每个语种都叫起来（在途 Promise 共享）
+    groups.forEach(function (g) { trEngine(g.lang); });
     route();
     var gi = 0;
     function nextGroup() {
@@ -2824,12 +2804,12 @@
       }
       var g = groups[gi++];
       trEngine(g.lang).then(function (eng) {
-        TRJ.engine = eng === 'chrome' ? '本机' : eng === 'relay' ? '中转站' : '免费';
+        TRJ.engine = eng === 'chrome' ? '本机' : '免费';
         route();
         var i = 0;
         function nextChunk() {
           if (!TRJ.busy || TRJ.id !== b.id) return;
-          var chunk = g.items.slice(i, i + (eng === 'relay' ? 6 : 1));
+          var chunk = g.items.slice(i, i + 1);
           if (!chunk.length) return nextGroup();
           i += chunk.length;
           trChunk(chunk.map(function (p) { return p.text; }), g.lang, eng).then(function (outs) {
