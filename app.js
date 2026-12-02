@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-11-30.8'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-12-02.1'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -2543,20 +2543,28 @@
 
   function relayPost(cfg, body) {
     var anthropic = cfg.fmt === 'anthropic';
-    // OpenAI 兼容站（Moonshot 等）的预检只放行单个自定义头：content-type 用 text/plain
-    // 就不进预检，只剩 authorization，才过得了 CORS
-    return fetch(cfg.url, {
-      method: 'POST',
-      headers: anthropic
-        ? {
-            'content-type': 'application/json',
-            'x-api-key': cfg.key,
-            'anthropic-version': '2023-06-01',
-            'anthropic-dangerous-direct-browser-access': 'true'
-          }
-        : { 'content-type': 'text/plain;charset=UTF-8', authorization: 'Bearer ' + cfg.key },
-      body: JSON.stringify(body)
-    }).then(function (r) {
+    function send(ctype) {
+      return fetch(cfg.url, {
+        method: 'POST',
+        headers: anthropic
+          ? {
+              'content-type': 'application/json',
+              'x-api-key': cfg.key,
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            }
+          : { 'content-type': ctype, authorization: 'Bearer ' + cfg.key },
+        body: JSON.stringify(body)
+      });
+    }
+    // OpenAI 兼容站两头堵：Moonshot 的预检只放行单个自定义头，application/json 会连着
+    // content-type 一起进预检被掐断（fetch 直接 reject，请求没出去）；eazydata 这种 new-api
+    // 网关反过来只认 application/json，text/plain 会被当空 body、报「模型名称不能为空」。
+    // 所以先按 json 发，被掐断才退回 text/plain 重试一次。
+    var p = anthropic
+      ? send('application/json')
+      : send('application/json').catch(function () { return send('text/plain;charset=UTF-8'); });
+    return p.then(function (r) {
       return r.text().then(function (t) {
         if (!r.ok) throw new Error('接口 ' + r.status + ' · ' + t.replace(/\s+/g, ' ').slice(0, 120));
         try { return JSON.parse(t); } catch (e) { throw new Error('返回不是 JSON · ' + t.slice(0, 80)); }
@@ -5441,7 +5449,7 @@
       tcfg.fmt = relayFmt(tcfg.url);
       if (!tcfg.key) { if (out) out.textContent = '先填 key'; return; }
       if (!tcfg.model) { if (out) out.textContent = '先填模型'; return; }
-      if (out) out.textContent = '试 ' + tcfg.url + ' …';
+      if (out) out.textContent = '试 ' + tcfg.url + ' · model=' + tcfg.model + ' …';
       relayPost(tcfg, {
         model: tcfg.model, max_tokens: 32,
         messages: [{ role: 'user', content: '只回两个字：可用' }]

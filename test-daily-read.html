@@ -251,8 +251,8 @@ function waitFor(fn, ms) {
     say('留空时无方向行: ' + (/这一章的方向/.test(sentPrompt) ? '有 ✘' : '无 ✔'));
     w.fetch = realFetch;
 
-    // OpenAI 兼容站（Moonshot 这类）：地址填到 /v1 自动补 /chat/completions；
-    // content-type 用 text/plain 不进预检，只剩 authorization 一个自定义头，才过得了 CORS
+    // OpenAI 兼容站：地址填到 /v1 自动补 /chat/completions；默认按 application/json 发
+    // （new-api 这类网关只认 json，text/plain 会被当空 body）
     var seen = [];
     w.fetch = function (u, o) {
       if (String(u).indexOf('relay.test') < 0) return realFetch(u, o);
@@ -260,7 +260,7 @@ function waitFor(fn, ms) {
       var b = {};
       try { b = JSON.parse(o.body); } catch (e) {}
       seen.push({ url: String(u), headers: h, body: b });
-      var ok = /^Bearer /.test(h.authorization || '') && /^text\/plain/.test(h['content-type'] || '');
+      var ok = /^Bearer /.test(h.authorization || '') && /^application\/json/.test(h['content-type'] || '');
       var txt = ok
         ? '```json\n' + JSON.stringify({
             title: 'The Night Ferry',
@@ -304,7 +304,7 @@ function waitFor(fn, ms) {
     say('生成请求打到: ' + last.url + (last.url === 'https://relay.test/v1/chat/completions' ? ' ✔' : ' ✘'));
     say('头: authorization=' + (/^Bearer /.test(last.headers.authorization || '') ? 'Bearer ✔' : '无 ✘') +
       ' · content-type=' + (last.headers['content-type'] || '无') +
-      (/^text\/plain/.test(last.headers['content-type'] || '') ? ' ✔' : ' ✘') +
+      (/^application\/json/.test(last.headers['content-type'] || '') ? ' ✔' : ' ✘') +
       ' · x-api-key=' + (last.headers['x-api-key'] ? '有 ✘' : '无 ✔'));
     say('请求体: model=' + last.body.model + ' · max_tokens=' + last.body.max_tokens +
       (last.body.model === 'kimi-k3' && last.body.max_tokens === 800 ? ' ✔' : ' ✘'));
@@ -355,6 +355,34 @@ function waitFor(fn, ms) {
     await slp(150);
     say('reasoning 里的正文解析: ' + (D.querySelector('#readCh6 .read-p')
       ? D.querySelector('#readCh6 .read-p').textContent + ' ✔' : '缺 ✘'));
+
+    // Moonshot 那类站：application/json 会连着 content-type 一起进预检被掐断（fetch 直接
+    // reject，请求没出去），要自动退回 text/plain 重试，且只多试一次
+    var mosTries = [];
+    w.fetch = function (u, o) {
+      if (String(u).indexOf('relay.test') < 0) return realFetch(u, o);
+      var h = (o && o.headers) || {};
+      mosTries.push(h['content-type'] || '无');
+      if (!/^text\/plain/.test(h['content-type'] || '')) {
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      return Promise.resolve(new Response(JSON.stringify({
+        choices: [{
+          message: { content: '{"title":"Two Umbrellas","passages":[{"text":"One umbrella leaned on the wall.","zh":"一把伞靠在墙上。"}]}' },
+          finish_reason: 'stop'
+        }]
+      }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    };
+    D.querySelector('[data-act="read-next"]').click();
+    await waitFor(function () { return D.getElementById('readDirInput'); }, 5000);
+    D.getElementById('readDirInput').value = '';
+    D.querySelector('[data-act="read-gen-go"]').click();
+    await waitFor(function () { return D.getElementById('readCh7'); }, 10000);
+    await slp(150);
+    say('CORS 被掐后重试: ' + mosTries.length + ' 次 · ' + mosTries.join(' → ') +
+      (mosTries.length === 2 && /^application\/json/.test(mosTries[0]) && /^text\/plain/.test(mosTries[1])
+        ? ' ✔' : ' ✘'));
+    say('重试后仍出第7章: ' + (D.querySelector('#readCh7 .read-p') ? '✔' : '缺 ✘'));
     w.fetch = realFetch;
 
     w.location.hash = '#/';
