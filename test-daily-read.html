@@ -385,6 +385,94 @@ function waitFor(fn, ms) {
     say('重试后仍出第7章: ' + (D.querySelector('#readCh7 .read-p') ? '✔' : '缺 ✘'));
     w.fetch = realFetch;
 
+    // 续章多端同步：别端的章节要拉进来合并、按时间重排；写回是整份并集且带 sha；重复拉不重复
+    var gget = 0, gput = [], remoteGen = {
+      'en-last-train': [{
+        id: 'remote-1', t: 1600000000000, title: 'The Distant Pier',
+        passages: [{ text: 'A lamp burned at the far end of the pier.', zh: '码头尽头亮着一盏灯。' }]
+      }]
+    };
+    function unb64(s) {
+      var bin = atob(s), a = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(a);
+    }
+    w.fetch = function (u, o) {
+      var s = String(u);
+      // 先判 Gitee：它的 contents 路径也以 data/reading-gen.json 结尾
+      if (s.indexOf('gitee.com/api/v5') >= 0) {
+        if ((o && o.method) === 'PUT') {
+          var pb = JSON.parse(o.body);
+          gput.push({ sha: pb.sha || '', data: JSON.parse(unb64(pb.content)), msg: pb.message });
+          return Promise.resolve(new Response('{"content":{}}', {
+            status: 201, headers: { 'content-type': 'application/json' }
+          }));
+        }
+        gget++;
+        return Promise.resolve(new Response('{"sha":"sha-1"}', {
+          status: 200, headers: { 'content-type': 'application/json' }
+        }));
+      }
+      if (s.indexOf('data/reading-gen.json') >= 0) {
+        return Promise.resolve(new Response(JSON.stringify(remoteGen), {
+          status: 200, headers: { 'content-type': 'application/json' }
+        }));
+      }
+      return realFetch(u, o);
+    };
+
+    w.location.hash = '#/';
+    await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
+    D.querySelector('[data-act="api-cfg"]').click();
+    await slp(200);
+    say('Gitee 令牌输入框: ' + (D.getElementById('giteeTok') ? '有 ✔' : '缺 ✘'));
+    w.onerror = function (m) { say('JS错误: ' + m); };
+    D.getElementById('giteeTok').value = 'gitee-tok-1';
+    D.querySelector('[data-act="gitee-save"]').click();
+    await waitFor(function () { return gput.length; }, 8000);
+    await slp(200);
+    say('令牌已存本机: ' + localStorage.getItem('hedgehog:gitee'));
+    var gm2 = JSON.parse(localStorage.getItem('hedgehog:kinder-read-gen') || '{}');
+    say('远端章节已合并: ' + ((gm2['en-last-train'] || []).some(function (c) { return c.id === 'remote-1'; }) ? '是 ✔' : '否 ✘'));
+    var up = gput[0] || { data: {}, sha: '' };
+    var upList = up.data['en-last-train'] || [];
+    say('写回条数(远端+本机): ' + upList.length + (upList.length === 6 ? ' ✔' : ' ✘'));
+    say('写回含远端与本机章: ' + (upList.some(function (c) { return c.id === 'remote-1'; }) &&
+      upList.some(function (c) { return /Third Platform/.test(c.title); }) ? '是 ✔' : '否 ✘'));
+    say('写回带 sha: 「' + up.sha + '」' + (up.sha === 'sha-1' ? ' ✔' : ' ✘'));
+    say('PUT / GET 次数: ' + gput.length + ' / ' + gget);
+
+    w.location.hash = '#/daily/read/en-last-train';
+    await waitFor(function () { return D.querySelector('.read-ch'); }, 8000);
+    await slp(200);
+    say('合并后章数: ' + D.querySelectorAll('.read-ch').length +
+      (D.querySelectorAll('.read-ch').length === 8 ? ' ✔' : ' ✘'));
+    say('远端章排到第3章: ' + (D.getElementById('readCh3') && /Distant Pier/.test(D.getElementById('readCh3').textContent) ? '是 ✔' : '否 ✘'));
+    say('原第3章顺延到第4章: ' + (D.getElementById('readCh4') && /Third Platform/.test(D.getElementById('readCh4').textContent) ? '是 ✔' : '否 ✘'));
+
+    w.location.hash = '#/daily/read';
+    await waitFor(function () { return D.querySelector('[data-act="gen-sync"]'); }, 8000);
+    D.querySelector('[data-act="gen-sync"]').click();
+    await waitFor(function () { return gput.length >= 2; }, 8000);
+    await slp(200);
+    var up2 = gput[1] || { data: {} };
+    say('再同步不重复: ' + (up2.data['en-last-train'] || []).length +
+      ((up2.data['en-last-train'] || []).length === 6 ? ' ✔' : ' ✘'));
+
+    w.location.hash = '#/';
+    await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
+    D.querySelector('[data-act="api-cfg"]').click();
+    await slp(150);
+    D.querySelector('[data-act="gitee-clear"]').click();
+    await slp(150);
+    say('删令牌后本机值: ' + localStorage.getItem('hedgehog:gitee'));
+    var putN = gput.length;
+    w.location.hash = '#/daily/read';
+    await waitFor(function () { return D.querySelector('.read-card'); }, 8000);
+    say('无令牌书架无同步按钮: ' + (D.querySelector('[data-act="gen-sync"]') ? '有 ✘' : '无 ✔'));
+    say('无令牌不写回: ' + (gput.length === putN ? '是 ✔' : '否 ✘'));
+    w.fetch = realFetch;
+
     w.location.hash = '#/';
     await waitFor(function () { return D.querySelector('[data-act="api-cfg"]'); }, 8000);
     D.querySelector('[data-act="api-cfg"]').click();

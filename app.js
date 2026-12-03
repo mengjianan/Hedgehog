@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-12-02.1'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-12-03.1'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -98,6 +98,15 @@
     var a = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
     return a;
+  }
+
+  // 续章同步写 Gitee 时需要 base64(UTF-8)；按 32KB 分段，续章攒多了 apply 也不会爆栈
+  function b64U8(a) {
+    var s = '';
+    for (var i = 0; i < a.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+    }
+    return btoa(s);
   }
 
   function lsGet(key, fallback) {
@@ -1686,6 +1695,7 @@
     .then(function (d) { NEWS = d; route(); }).catch(function () {});
   fetch('data/recite.json').then(function (r) { return r.json(); })
     .then(function (d) { RECITE = d; route(); }).catch(function () {});
+  genPull().then(function (n) { if (n) route(); }).catch(function () {});
   idbGet('read-books').then(function (l) {
     if (l && l.length) { ZHBOOKS = l; route(); }
   }).catch(function () {});
@@ -2139,10 +2149,107 @@
   function readDoneMap() { return lsGet('hedgehog:kinder-read', {}); }
   function readGenMap() { return lsGet('hedgehog:kinder-read-gen', {}); }
 
-  // 静态章节 + 应用内续写的章节（续章只存本机，不入库）
+  // ---------- 续章多端同步 ----------
+  // 读走本站 data/reading-gen.json（随镜像发布，各端都能读）；写走 Gitee API（仓库私有，
+  // 本机存一个私人令牌）。合并只加不删，所以离线端/过期镜像都盖不掉别人的续章。
+  var SYNC = {
+    owner: 'wuxiejiameng123',
+    repo: 'hedgehog',
+    path: 'data/reading-gen.json',
+    branch: 'main',
+    api: 'https://gitee.com/api/v5/repos/'
+  };
+
+  function genToken() { return lsGet('hedgehog:gitee', ''); }
+
+  // 老续章没有 id，用标题+首段算个稳定键，避免同一章重复合并
+  function genKey(c) {
+    return c.id || (String(c.title || '') + '|' + String(((c.passages || [])[0] || {}).text || ''));
+  }
+
+  function genMerge(remote) {
+    if (!remote || typeof remote !== 'object') return 0;
+    var local = readGenMap(), added = 0;
+    Object.keys(remote).forEach(function (bid) {
+      if (!/^[a-z0-9-]+$/i.test(bid)) return;
+      var l = local[bid] || (local[bid] = []);
+      var seen = {};
+      l.forEach(function (c) { seen[genKey(c)] = 1; });
+      (remote[bid] || []).forEach(function (c) {
+        if (!c || !(c.passages || []).length) return;
+        var k = genKey(c);
+        if (seen[k]) return;
+        seen[k] = 1;
+        l.push({ id: c.id || '', t: c.t || 0, title: c.title, passages: c.passages });
+        added++;
+      });
+    });
+    if (added) lsSet('hedgehog:kinder-read-gen', local);
+    return added;
+  }
+
+  function genPull() {
+    return fetch('data/reading-gen.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 404) return 0;
+        if (!r.ok) throw new Error('拉取失败 ' + r.status);
+        return r.json().then(genMerge);
+      });
+  }
+
+  function giteeReq(url, opt) {
+    return fetch(url, opt).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) {
+          if (r.status === 401 || r.status === 403) throw new Error('Gitee 令牌无效或没有仓库写权限');
+          throw new Error('Gitee ' + r.status + ' · ' + t.replace(/\s+/g, ' ').slice(0, 100));
+        }
+        try { return JSON.parse(t); } catch (e) { return {}; }
+      });
+    });
+  }
+
+  function syncErrMsg(e) {
+    var m = (e && e.message) || String(e);
+    return /Failed to fetch|NetworkError|Load failed/i.test(m) ? '网络不通或被浏览器拦了' : m;
+  }
+
+  // 先拉并集再整份写回：别端刚续的章不会被盖掉
+  function syncPush() {
+    var tk = genToken();
+    if (!tk) return Promise.resolve('off');
+    var base = SYNC.api + SYNC.owner + '/' + SYNC.repo + '/contents/' + SYNC.path;
+    return Promise.resolve().then(function () {
+      return genPull().catch(function () {});
+    }).then(function () {
+      return giteeReq(base + '?ref=' + SYNC.branch + '&access_token=' + encodeURIComponent(tk))
+        .then(function (j) { return j.sha || ''; })
+        .catch(function () { return ''; });
+    }).then(function (sha) {
+      var payload = {
+        access_token: tk,
+        branch: SYNC.branch,
+        message: 'read: 续章同步 ' + new Date().toISOString().slice(0, 10),
+        content: b64U8(te.encode(JSON.stringify(readGenMap())))
+      };
+      if (sha) payload.sha = sha;
+      return giteeReq(base, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function () { return 'ok'; });
+    });
+  }
+
+  // 静态章节 + 续写章节（续章走 data/reading-gen.json 多端同步）
+  // 续章按生成时间排；编号每次读取时重排，合并进来的外部章节不会和静态章撞号
   function bookChapters(b) {
-    var gen = readGenMap()[b.id] || [];
-    return (b.chapters || []).concat(gen);
+    var gen = (readGenMap()[b.id] || []).slice().sort(function (x, y) {
+      return (x.t || 0) - (y.t || 0) || String(genKey(x)).localeCompare(String(genKey(y)));
+    });
+    var list = (b.chapters || []).concat(gen);
+    list.forEach(function (c, i) { c.n = i + 1; });
+    return list;
   }
 
   function findBook(id) {
@@ -2228,6 +2335,8 @@
       return back0 +
         '<h2>日用角 · 阅读</h2>' +
         '<p class="sub">逐段读 · 点原文朗读 · 一段一章地攒</p>' +
+        (genToken() ? '<div class="study-actions">' +
+          '<button class="btn ghost" data-act="gen-sync">☁ 同步续章</button></div>' : '') +
         sec('en', '英语') + sec('ja', '日语') + sec('ko', '韩语') + zhSec +
         '<button class="mini-card read-card read-add" data-act="read-import">' +
         '<span class="en">＋ 中→英日韩</span><b>导入中文书</b>' +
@@ -2287,7 +2396,7 @@
           '</div>'
         : '<div class="study-actions">' +
           '<button class="btn ghost" data-act="read-next" data-id="' + b.id + '">✎ 续一章</button>' +
-          '</div>' + readGenHTML(b));
+          '</div>' + readGenHTML(b) + genSyncNote(b));
   }
 
   // ---------- 视图：日用角 · 新闻 ----------
@@ -2531,6 +2640,10 @@
       '<button class="btn ghost" data-act="api-test">试一下</button></div>' +
       '<p class="api-test" id="apiTestOut">只填到 /v1 也行，会自动补 /chat/completions</p>' +
       (c.key ? '<button class="mini-btn" data-act="api-clear">删掉配置</button>' : '') +
+      '<p class="read-gen-tip">续章多端同步 · Gitee 私人令牌（只存本机 · 生成后自动写回，各端都能看到）</p>' +
+      apiField('giteeTok', 'Gitee 令牌', 'password', genToken(), 'Gitee → 设置 → 私人令牌') +
+      '<div class="spell-row"><button class="btn ghost" data-act="gitee-save">保存同步令牌</button>' +
+      (genToken() ? '<button class="mini-btn" data-act="gitee-clear">删掉令牌</button>' : '') + '</div>' +
       '</div>';
   }
 
@@ -2614,8 +2727,15 @@
     return h + '</div>';
   }
 
-  function readGenPrompt(b, dir) {
-    var chs = bookChapters(b);
+  function genSyncNote(b) {
+    var n = (readGenMap()[b.id] || []).length;
+    if (!n) return '';
+    return genToken()
+      ? '<p class="sub">续章 ' + n + ' 章 · 多端同步已开</p>'
+      : '<p class="sub">续章 ' + n + ' 章 · 只存本机（首页配 Gitee 令牌可多端同步）</p>';
+  }
+
+  function readGenPrompt(b, dir) {    var chs = bookChapters(b);
     var last = chs[chs.length - 1];
     var tail = last ? last.passages.map(function (p) { return p.text; }).join(' ') : '';
     var cast = (b.cast || []).map(function (p) {
@@ -2694,6 +2814,8 @@
       var gen = readGenMap();
       var list = gen[b.id] || [];
       ch.n = bookChapters(b).length + 1;
+      ch.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      ch.t = Date.now();
       list.push(ch);
       gen[b.id] = list;
       lsSet('hedgehog:kinder-read-gen', gen);
@@ -2702,7 +2824,13 @@
       route();
       var el = $('readCh' + ch.n);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast('✓ 第 ' + ch.n + ' 章已续上 · 只存本机');
+      syncPush().then(function (r) {
+        toast('✓ 第 ' + ch.n + ' 章已续上' +
+          (r === 'ok' ? ' · 已同步到云端' : ' · 仅本机（首页可配同步令牌）'));
+        if (r === 'ok') route();
+      }).catch(function (e) {
+        toast('✓ 第 ' + ch.n + ' 章已续上 · 同步失败：' + syncErrMsg(e));
+      });
     }).catch(function (e) {
       READ_GEN.busy = false;
       READ_GEN.ask = true; // 留在方向面板，改一句就能重试
@@ -5408,6 +5536,15 @@
       readDone(el.getAttribute('data-id'), parseInt(el.getAttribute('data-ch'), 10) || 1);
     } else if (act === 'read-next') { // 阅读：续一章 —— 先问方向，收到再生成
       readNext(el.getAttribute('data-id'));
+    } else if (act === 'gen-sync') { // 阅读：手动把本机续章与云端合并后写回
+      if (!genToken()) { toast('先在首页「API 配置」里填 Gitee 令牌'); return; }
+      toast('同步中…');
+      syncPush().then(function () {
+        toast('☁ 已与云端合并');
+        route();
+      }).catch(function (e) {
+        toast('同步失败：' + syncErrMsg(e));
+      });
     } else if (act === 'read-gen-go') {
       var gb = findBook(el.getAttribute('data-id'));
       if (!gb) return;
@@ -5426,6 +5563,13 @@
         $('apiModel').addEventListener('keydown', apiEnterSave);
         var mc = $('apiMax');
         if (mc) mc.addEventListener('keydown', apiEnterSave);
+        var gt = $('giteeTok');
+        if (gt) gt.addEventListener('keydown', function (ev) {
+          if (ev.key !== 'Enter') return;
+          ev.preventDefault();
+          var gb = document.querySelector('[data-act="gitee-save"]');
+          if (gb) gb.click();
+        });
       }
     } else if (act === 'api-save') {
       var cu = (($('apiUrl') || {}).value || '').trim();
@@ -5467,6 +5611,26 @@
       localStorage.removeItem('hedgehog:relay');
       route();
       toast('已删掉配置');
+    } else if (act === 'gitee-save') { // 续章同步令牌：存完先拉并集，再写回一次
+      var gt2 = (($('giteeTok') || {}).value || '').trim();
+      if (!gt2) {
+        var go2 = $('apiTestOut');
+        if (go2) go2.textContent = '先填 Gitee 令牌';
+        return;
+      }
+      lsSet('hedgehog:gitee', gt2);
+      API_OPEN = false;
+      route();
+      syncPush().then(function (r) {
+        toast(r === 'ok' ? '✓ 续章同步已开 · 本机续章已写回' : '✓ 已存本机');
+        route();
+      }).catch(function (e) {
+        toast('令牌已存，但写回失败：' + syncErrMsg(e));
+      });
+    } else if (act === 'gitee-clear') {
+      localStorage.removeItem('hedgehog:gitee');
+      route();
+      toast('已删掉同步令牌 · 续章回到仅本机');
     } else if (act === 'read-import') { // 中文书导入：先出选文件，选完再确认语种
       IMP = { open: true, name: '', title: '', chapters: null, langs: IMP.langs || { en: 1, ja: 1, ko: 1 }, err: '' };
       route();
