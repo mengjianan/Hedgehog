@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-12-04.2'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-12-04.3'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -4182,7 +4182,7 @@
           ? '<button class="icon-btn" data-say="' + esc(q.spoken) +
             '" data-le="' + esc(YOUDAO_LE[q.le] || 'en') + '">' + ICON.sound + '</button>'
           : '') +
-        '<div class="sw">' + esc(q.stem) + '</div>' +
+        '<div class="' + (q.kind === 'listen' ? 'spell-hint' : 'sw') + '">' + esc(q.stem) + '</div>' +
         '<div class="exam-opts">' + opts + '</div>' +
         (quiz.checked
           ? '<p class="lit-banner" style="text-align:center">' +

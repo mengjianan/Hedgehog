@@ -1,0 +1,100 @@
+<!doctype html>
+<!-- 运行：起一个支持 POST /__log 的本地静态服务（结果写到文件），
+     用常驻 headless Chrome 打开本页；本页自己注入假词库并报告字号。
+     不能配 --virtual-time-budget：测验页会让虚拟时钟卡住、dump 不出来。 -->
+<meta charset="utf-8" />
+<title>quiz font test</title>
+<style>
+  pre { position: absolute; top: 0; right: 0; width: 300px; margin: 0; padding: 4px;
+        font: 10px/1.35 monospace; background: #ffffffe8; z-index: 9; }
+</style>
+<pre id="out">boot…</pre>
+<script>
+var LOG = [];
+function say(s) { LOG.push(s); document.getElementById('out').textContent = LOG.join('\n'); }
+function report() { fetch('/__log', { method: 'POST', body: LOG.join('\n') }).catch(function () {}); }
+function slp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function waitFor(fn, ms) {
+  var t0 = Date.now();
+  return new Promise(function (res, rej) {
+    (function loop() {
+      var v = null;
+      try { v = fn(); } catch (e) {}
+      if (v) return res(v);
+      if (Date.now() - t0 > (ms || 10000)) return rej(new Error('timeout'));
+      setTimeout(loop, 60);
+    })();
+  });
+}
+var WORDS = [
+  ['apple', '苹果'], ['banana', '香蕉'], ['orange', '橙子'], ['grape', '葡萄'],
+  ['peach', '桃子'], ['lemon', '柠檬'], ['melon', '甜瓜'], ['cherry', '樱桃'],
+  ['pear', '梨'], ['plum', '李子'], ['fig', '无花果'], ['kiwi', '猕猴桃']
+];
+(async function () {
+  try {
+    var fake = { version: 7, tables: [{ id: 't0', rows: [] }], lists: [{
+      id: 'l0', lang: 'en', title: '水果',
+      words: WORDS.map(function (p) { return { w: p[0], zh: p[1], pos: 'n' }; })
+    }], tags: {} };
+    var hr = await fetch('data/words.enc.gz', { method: 'HEAD', cache: 'no-store' });
+    var et = hr.headers.get('ETag') || hr.headers.get('Last-Modified') || '';
+    if (et) localStorage.setItem('hedgehog:etag', et);
+    say('etag: ' + et);
+    localStorage.setItem('hedgehog:data', JSON.stringify(fake));
+    var fr = document.createElement('iframe');
+    fr.style.cssText = 'width:390px;height:844px;border:0;display:block';
+    fr.src = 'index.html#/quiz';
+    document.body.appendChild(fr);
+    await waitFor(function () {
+      var dd = fr.contentDocument;
+      return dd && dd.querySelector('[data-act="quiz-begin"]');
+    }, 15000);
+    var D = fr.contentDocument;
+    say('已进测验起始页');
+    say('gate.hidden=' + D.getElementById('gate').hidden + ' app.hidden=' + D.getElementById('app').hidden +
+        ' view=' + (D.getElementById('view').textContent || '').slice(0, 120));
+    await slp(300);
+    var w = fr.contentWindow;
+    function FakeAudio(src) { this._h = {}; this._src = src || ''; }
+    FakeAudio.prototype.addEventListener = function (t, f) { (this._h[t] = this._h[t] || []).push(f); };
+    FakeAudio.prototype.play = function () {
+      var self = this;
+      setTimeout(function () { (self._h.ended || []).forEach(function (f) { f({}); }); }, 0);
+      return Promise.resolve();
+    };
+    w.Audio = FakeAudio;
+    w.speechSynthesis = { speaking: false, cancel: function () {}, getVoices: function () { return []; }, speak: function () {} };
+    var beginBtn = await waitFor(function () {
+      return fr.contentDocument && fr.contentDocument.querySelector('[data-act="quiz-begin"]');
+    }, 8000);
+    beginBtn.click();
+    await slp(600);
+    say('点击后: hash=' + w.location.hash + ' view=' + (D.getElementById('view').textContent || '').slice(0, 160) +
+        ' study-card=' + !!D.querySelector('.study-card') + ' exam-opts=' + D.querySelectorAll('.exam-opt').length);
+    var hintSize = null, swSize = null, seen = [];
+    for (var i = 0; i < 16; i++) {
+      var hint = D.querySelector('.study-card .spell-hint');
+      var sw = D.querySelector('.study-card .sw');
+      seen.push(hint ? '[听 ' + getComputedStyle(hint).fontSize + ' `' + hint.textContent + '`]'
+                     : (sw ? '[义 ' + getComputedStyle(sw).fontSize + ']' : '[?]'));
+      if (hint && /听发音/.test(hint.textContent)) hintSize = getComputedStyle(hint).fontSize;
+      if (sw) swSize = getComputedStyle(sw).fontSize;
+      if (hintSize && swSize) break;
+      var o = D.querySelector('.exam-opt[data-act="quiz-pick"]');
+      if (o) o.click();
+      await slp(250);
+      var n = D.querySelector('[data-act="quiz-next"]');
+      if (n) n.click();
+      await slp(350);
+    }
+    say('逐题: ' + seen.join(' '));
+    say('听音提示字号 ' + hintSize + ' (应 ≤13) ' + (hintSize && parseFloat(hintSize) <= 13 ? '✔' : '✘'));
+    say('词义题干字号 ' + swSize + ' (应 ≥25) ' + (swSize && parseFloat(swSize) >= 25 ? '✔' : '✘'));
+    say('DONE');
+  } catch (e) {
+    say('ERROR: ' + (e && e.stack || e));
+  }
+  report();
+})();
+</script>
