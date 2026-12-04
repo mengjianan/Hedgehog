@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-12-03.1'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-12-04.1'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -1474,7 +1474,8 @@
           KINDER.cats.reduce(function (n, c) { return n + c.words.length; }, 0) + '词'
           : '读取中…') + '</small></a>' +
         '<a class="entry-card" href="#/daily/dlg"><b>对话</b><small>' +
-        (DIALOGUES ? DIALOGUES.dialogues.length + '段 · 职场+日常' : '读取中…') +
+        (DIALOGUES ? DIALOGUES.dialogues.length + '段 · 当地 ' +
+          DIALOGUES.dialogues.filter(function (x) { return x.region === 'jp'; }).length + ' 段带句式' : '读取中…') +
         '</small></a>' +
         '<a class="entry-card" href="#/daily/read"><b>阅读</b><small>' +
         (READING ? READING.books.length + ' 本 · 英日韩' : '读取中…') +
@@ -1781,13 +1782,17 @@
   }
 
   // 对话单句朗读：按语种取译文（en / ja / ko），有道优先，失败转系统 TTS
-  function dlgLineSay(ln, lang) {
-    if (!ln) return;
+  function sayDlgText(text, lang) {
     var l = lang === 'ja' || lang === 'ko' ? lang : 'en';
-    var text = ln[l] || ln.en;
     if (!text) return;
     var sp = l === 'ja' ? 'ja-JP' : l === 'ko' ? 'ko-KR' : 'en-US';
     playAudio(text, YOUDAO_LE[l], text, { x: { w: text }, l: { speech: sp, lang: l } });
+  }
+
+  function dlgLineSay(ln, lang) {
+    if (!ln) return;
+    var l = lang === 'ja' || lang === 'ko' ? lang : 'en';
+    sayDlgText(ln[l] || ln.en, l);
   }
 
   // 对话整段朗读：按语种顺序连播（有道），单条失败转系统 TTS 念完再走下一句
@@ -1851,6 +1856,35 @@
     if (i >= 0 && i + 1 < list.length) location.hash = '#/daily/dlg/' + list[i + 1].id;
     else location.hash = '#/daily/dlg';
     toast(first ? '✓ 已读 · 打卡 +1' : '✓ 已读');
+  }
+
+  // ---------- 固定句式：{id,cat,region,src:[对话id],en,zh,ja,ko,items:[{en,zh,ja,ko}]}，槽位写作 {0} ----------
+  function frameList() { return (DIALOGUES && DIALOGUES.frames) || []; }
+
+  function frameById(fid) {
+    var r = null;
+    frameList().forEach(function (f) { if (f.id === fid) r = f; });
+    return r;
+  }
+
+  function frameFill(tpl, w) {
+    return String(tpl || '').replace(/\{0\}/g, w == null ? '___' : w);
+  }
+
+  // 空槽显示为下划线；答对后填成高亮词
+  function frameHTML(tpl, w) {
+    return esc(tpl).replace(/\{0\}/g, w == null ? '<span class="slot">___</span>' : '<b class="fill">' + esc(String(w)) + '</b>');
+  }
+
+  function frameLog() { return lsGet('hedgehog:dlg-frame', {}); }
+
+  function frameDone(fid) {
+    var m = frameLog(), k = dateKey(new Date());
+    if (m[fid] === k) { toast('今天练过这句了 · 换一句吧'); return; }
+    m[fid] = k;
+    lsSet('hedgehog:dlg-frame', m);
+    logStamp();
+    toast('✓ 练完一句 · 打卡 +1');
   }
 
   // ---------- 视图：日用角·物件 ----------
@@ -2087,27 +2121,39 @@
   }
 
   // ---------- 视图：日用角·对话 ----------
+  function dlgCard(d, read) {
+    var tag = d.region === 'jp' ? 'JP' : d.grp === 'work' ? 'WORK' : 'DAILY';
+    return '<a class="mini-card dlg-card" href="#/daily/dlg/' + d.id + '">' +
+      '<span class="en">' + tag + '</span>' +
+      '<b>' + esc(d.title) + (read[d.id] ? ' ✓' : '') + '</b>' +
+      '<small>' + esc(d.en) + ' · ' + d.lines.length + ' 句</small></a>';
+  }
+
   function viewDailyDlg(id) {
     var back0 = '<a class="back-link" href="#/study">← 巡游</a>';
     if (!DIALOGUES) return back0 + '<h2>日用角 · 对话</h2><p class="sub">对话读取中…</p>';
     var list = DIALOGUES.dialogues;
     if (!id) {
       var read = dlgReadMap();
-      var card = function (d) {
-        return '<a class="mini-card dlg-card" href="#/daily/dlg/' + d.id + '">' +
-          '<span class="en">' + (d.grp === 'work' ? 'WORK' : 'DAILY') + '</span>' +
-          '<b>' + esc(d.title) + (read[d.id] ? ' ✓' : '') + '</b>' +
-          '<small>' + esc(d.en) + ' · ' + d.lines.length + ' 句</small></a>';
-      };
-      var work = list.filter(function (d) { return d.grp === 'work'; });
-      var life = list.filter(function (d) { return d.grp === 'life'; });
+      var groups = [
+        ['日本当地', function (d) { return d.region === 'jp'; }],
+        ['通用', function (d) { return d.region === 'any'; }],
+        ['职场（重点）', function (d) { return d.grp === 'work'; }]
+      ];
+      var body = groups.filter(function (g) {
+        return list.some(g[1]);
+      }).map(function (g) {
+        var arr = list.filter(g[1]);
+        return '<p class="picker-h">' + g[0] + ' · ' + arr.length + ' 段</p>' +
+          '<div class="wordlist">' + arr.map(function (d) { return dlgCard(d, read); }).join('') + '</div>';
+      }).join('');
       return back0 +
         '<h2>日用角 · 对话</h2>' +
-        '<p class="sub">点句子朗读 · 读完打卡 · 共 ' + list.length + ' 段</p>' +
-        '<p class="picker-h">职场（重点）· ' + work.length + ' 段</p>' +
-        '<div class="wordlist">' + work.map(card).join('') + '</div>' +
-        '<p class="picker-h">日常 · ' + life.length + ' 段</p>' +
-        '<div class="wordlist">' + life.map(card).join('') + '</div>';
+        '<p class="sub">当地真会撞上的场景，每段附固定句式。点句子朗读 · 读完打卡 · 共 ' + list.length + ' 段</p>' +
+        '<a class="mini-card dlg-card" href="#/daily/dlg/frames">' +
+        '<span class="en">FRAME</span><b>固定句式 · 换词跟读</b>' +
+        '<small>抽出来的句子骨架 + 3 个替换词 · ' + frameList().length + ' 组</small></a>' +
+        body;
     }
     var d = null;
     list.forEach(function (x) { if (x.id === id) d = x; });
@@ -2128,10 +2174,19 @@
         '<div class="dlg-says">' + say('en', '英') + say('ja', '日') + say('ko', '韩') + '</div>' +
         '</div>';
     }).join('');
+    var frames = (d.frames || []).map(function (fid) {
+      var f = frameById(fid);
+      if (!f) return '';
+      return '<a class="frame-row" href="#/daily/dlg/f/' + f.id + '">' +
+        '<b>' + esc(f.cat) + '</b>' +
+        '<span class="frame-tpl">' + frameHTML(f.ja) + '</span>' +
+        '<small>' + esc(frameFill(f.zh)) + '</small></a>';
+    }).join('');
     return '<a class="back-link" href="#/daily/dlg">← 对话</a>' +
       '<h2>' + esc(d.title) + '</h2>' +
       '<p class="sub">' + esc(d.en) + ' · ' + d.lines.length + ' 句' + (isRead ? ' · ✓ 已读' : '') + '</p>' +
       '<div class="dlg-box">' + lines + '</div>' +
+      (frames ? '<p class="picker-h">固定句式 · 换词跟读</p><div class="frame-list">' + frames + '</div>' : '') +
       '<div class="dlg-playall">听整段' +
       '<button class="mini-btn" data-act="dlg-say-all" data-lang="en" title="整段朗读英语">英</button>' +
       '<button class="mini-btn" data-act="dlg-say-all" data-lang="ja" title="整段朗读日语">日</button>' +
@@ -2141,6 +2196,64 @@
       '<button class="btn" data-act="dlg-done" data-id="' + d.id + '">' +
       (isRead ? '下一段 →' : '✓ 读完了') + '</button>' +
       '</div>';
+  }
+
+  function viewDlgFrames() {
+    var back0 = '<a class="back-link" href="#/daily/dlg">← 对话</a>';
+    var fs = frameList();
+    if (!fs.length) return back0 + '<h2>固定句式</h2><p class="sub">句式读取中…</p>';
+    var cats = {};
+    fs.forEach(function (f) { (cats[f.cat] = cats[f.cat] || []).push(f); });
+    return back0 + '<h2>固定句式 · 换词跟读</h2>' +
+      '<p class="sub">每句都有定死的骨架和可换的词。选词前先看中文想说什么，点对的那个。</p>' +
+      Object.keys(cats).map(function (c) {
+        return '<p class="picker-h">' + esc(c) + '</p><div class="frame-list">' +
+          cats[c].map(function (f) {
+            return '<a class="frame-row" href="#/daily/dlg/f/' + f.id + '">' +
+              '<span class="frame-tpl">' + frameHTML(f.ja) + '</span>' +
+              '<small>' + esc(frameFill(f.zh)) + '</small></a>';
+          }).join('') + '</div>';
+      }).join('');
+  }
+
+  var FRAME_RUN = { fid: '', idx: 0, lang: 'ja', ok: false };
+
+  function viewDlgFrame(fid) {
+    var f = frameById(fid);
+    if (!f) return '<a class="back-link" href="#/daily/dlg">← 对话</a><h2>固定句式</h2><p class="sub">没有这句</p>';
+    if (FRAME_RUN.fid !== fid) { FRAME_RUN.fid = fid; FRAME_RUN.idx = 0; FRAME_RUN.ok = false; }
+    var idx = FRAME_RUN.idx, lang = FRAME_RUN.lang;
+    var tgt = f.items[idx] || f.items[0];
+    var src = null;
+    (DIALOGUES.dialogues || []).forEach(function (d) { if (d.id === f.src[0]) src = d; });
+    var practiced = frameLog()[fid] === dateKey(new Date());
+    var langBtn = function (l, label) {
+      return '<button class="mini-btn' + (lang === l ? ' on' : '') +
+        '" data-act="dlg-frame-lang" data-lang="' + l + '">' + label + '</button>';
+    };
+    var start = (idx + 1) % f.items.length;
+    var order = f.items.map(function (x, i) { return (start + i) % f.items.length; });
+    var chips = order.map(function (i) {
+      var it = f.items[i];
+      return '<button class="frame-chip" data-act="dlg-chip" data-id="' + fid + '" data-i="' + i + '">' +
+        '<b>' + esc(it[lang] || it.en) + '</b><small>' + esc(it.zh) + '</small></button>';
+    }).join('');
+    var nextLabel = idx + 1 < f.items.length ? '换一个词 →' : '✓ 练完这句';
+    return '<a class="back-link" href="#/daily/dlg/' + (src ? src.id : '') + '">← ' +
+      esc(src ? src.title : '对话') + '</a>' +
+      '<h2>' + esc(f.cat) + ' · 固定句式</h2>' +
+      '<p class="sub">第 ' + (idx + 1) + ' / ' + f.items.length + ' 个词 · 想说：' + esc(tgt.zh) +
+      (practiced ? ' · 今天已练（不再打卡）' : '') + '</p>' +
+      '<div class="frame-card">' +
+      '<p class="frame-big">' + frameHTML(f[lang], FRAME_RUN.ok ? tgt[lang] : null) + '</p>' +
+      '<p class="frame-zh">' + frameHTML(f.zh, FRAME_RUN.ok ? tgt.zh : null) + '</p>' +
+      '<div class="frame-says"><span>听</span>' + langBtn('en', '英') + langBtn('ja', '日') + langBtn('ko', '韩') + '</div>' +
+      '</div>' +
+      '<p class="picker-h">选一个词填进去</p>' +
+      '<div class="frame-chips">' + chips + '</div>' +
+      (FRAME_RUN.ok
+        ? '<div class="study-actions"><button class="btn" data-act="dlg-frame-next" data-id="' + fid + '">' + nextLabel + '</button></div>'
+        : '<p class="sub frame-tip">点错不要紧，晃一下而已，再选。</p>');
   }
 
   // ---------- 视图：日用角·阅读 ----------
@@ -4971,6 +5084,12 @@
   }
 
   var lastRouteHash = null; // 区分「换页」与「页内重渲染」：后者不滚顶，防选卷/勾板块时页面颤动
+
+  function dlgRoute(parts) {
+    if (parts[2] === 'f') return parts[3] ? viewDlgFrame(parts[3]) : viewDlgFrames();
+    return parts[2] === 'frames' ? viewDlgFrames() : viewDailyDlg(parts[2] || '');
+  }
+
   function route() {
     if (!DATA) return;
     // 离开当前基础表（换页/换表/进练习）→ 顺序播放自动停
@@ -5028,7 +5147,7 @@
         : parts[1] === 'news' ? viewDailyNews()
         : parts[1] === 'recite'
           ? (parts[2] ? viewDailyReciteEssay(decodeURIComponent(parts[2])) : viewDailyRecite())
-        : parts[1] === 'dlg' ? viewDailyDlg(parts[2] || '') : viewDailyObj(parts[2] || '');
+        : parts[1] === 'dlg' ? dlgRoute(parts) : viewDailyObj(parts[2] || '');
     } else if (name === 'quiz') {
       view.innerHTML = viewQuiz();
       nav = 'study';
@@ -5530,6 +5649,45 @@
       dlgSayAll(curDlg(), el.getAttribute('data-lang'));
     } else if (act === 'dlg-done') { // 读完打卡 + 下一段
       dlgDone(el.getAttribute('data-id'));
+    } else if (act === 'dlg-chip') { // 换词跟读：选词填槽，点对发音，点错晃一下
+      var cf = frameById(el.getAttribute('data-id'));
+      var ci = parseInt(el.getAttribute('data-i'), 10) || 0;
+      if (cf && !FRAME_RUN.ok) {
+        if (ci !== FRAME_RUN.idx) {
+          el.classList.add('shake');
+          setTimeout(function () { el.classList.remove('shake'); }, 400);
+          toast('再想想 · 想说「' + cf.items[FRAME_RUN.idx].zh + '」');
+        } else {
+          FRAME_RUN.ok = true;
+          sayDlgText(frameFill(cf[FRAME_RUN.lang], cf.items[ci][FRAME_RUN.lang]), FRAME_RUN.lang);
+          route();
+        }
+      }
+    } else if (act === 'dlg-frame-lang') { // 句式视图切换练习语种（默认日语）并朗读当前句
+      var lf = frameById(FRAME_RUN.fid);
+      var ll = el.getAttribute('data-lang') || 'ja';
+      FRAME_RUN.lang = ll;
+      if (lf) sayDlgText(frameFill(lf[ll], lf.items[FRAME_RUN.idx][ll]), ll);
+      route();
+    } else if (act === 'dlg-frame-next') { // 下一个替换词 / 练完这句打卡
+      var nf = frameById(el.getAttribute('data-id'));
+      if (nf) {
+        if (FRAME_RUN.idx + 1 < nf.items.length) {
+          FRAME_RUN.idx++;
+          FRAME_RUN.ok = false;
+        } else {
+          frameDone(nf.id);
+          FRAME_RUN.idx = 0;
+          FRAME_RUN.ok = false;
+        }
+        route();
+      }
+    } else if (act === 'dlg-frame-say') { // 句式：朗读当前语种的完整句
+      var sf = frameById(el.getAttribute('data-id'));
+      if (sf) {
+        var sl = el.getAttribute('data-lang') || FRAME_RUN.lang;
+        sayDlgText(frameFill(sf[sl], sf.items[FRAME_RUN.idx][sl]), sl);
+      }
     } else if (act === 'read-say') { // 阅读：点原文段落朗读（语种取这本书）
       readSay(el.textContent, el.getAttribute('data-lang'));
     } else if (act === 'read-done') { // 阅读：读完一章打卡

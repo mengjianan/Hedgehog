@@ -118,6 +118,24 @@ function dec(src) {
     var w = fr.contentWindow;
     var D = fr.contentDocument;
 
+    // ---- 数据：韩语句号 / region / 句式 ----
+    var koBad = 0, koLines = 0;
+    dj.dialogues.forEach(function (dl) { dl.lines.forEach(function (ln) { koLines++; if (/。/.test(ln.ko)) koBad++; }); });
+    say('韩语行 ' + koLines + ' · 含中文句号 ' + koBad + ' ' + (koBad ? '✘' : '✔'));
+    var jpIds = dj.dialogues.filter(function (x) { return x.region === 'jp'; }).map(function (x) { return x.id; });
+    say('region=jp ' + jpIds.length + ' 段 · 无 region 的 ' + dj.dialogues.filter(function (x) { return !x.region; }).length +
+      ' ' + (jpIds.length && jpIds.every(function (i) { return /^d\d+$/.test(i); }) ? '✔' : '✘'));
+    var fw = dj.dialogues.filter(function (x) { return x.frames && x.frames.length; });
+    var badRef = [];
+    fw.forEach(function (x) { x.frames.forEach(function (f) { if (!dj.frames.some(function (y) { return y.id === f; })) badRef.push(x.id + '→' + f); }); });
+    say('挂句式的段 ' + fw.length + ' / 句式 ' + (dj.frames || []).length + ' · 坏引用 ' + (badRef.length ? badRef.join(',') : '无') + ' ' +
+      (!badRef.length && fw.length === jpIds.length ? '✔' : '✘'));
+    var fBad = (dj.frames || []).filter(function (f) {
+      return !/\{0\}/.test(f.en) || !/\{0\}/.test(f.zh) || !/\{0\}/.test(f.ja) || !/\{0\}/.test(f.ko) ||
+        f.items.length !== 3 || f.items.some(function (it) { return !it.en || !it.zh || !it.ja || !it.ko; });
+    }).map(function (f) { return f.id; });
+    say('句式槽位 / 3 词 / 四语齐全: 不合规 ' + (fBad.length ? fBad.join(',') : '无') + ' ' + (fBad.length ? '✘' : '✔'));
+
     // ---- 结构 ----
     var lines = D.querySelectorAll('.dlg-line');
     var perLine = [].map.call(lines, function (ln) {
@@ -195,6 +213,111 @@ function dec(src) {
     });
     say('兜底 整段 ko: TTS 条数 ' + tts.length + ' / ' + d0.lines.length + ' · lang/text 全对 ' + (ttOk ? '✔' : '✘'));
 
+    // ---- 列表分组 ----
+    w.location.hash = '#/daily/dlg';
+    await slp(400);
+    var heads = [].map.call(D.querySelectorAll('.picker-h'), function (p) { return p.textContent; });
+    say('列表分组: ' + heads.join(' | '));
+    var cards = D.querySelectorAll('.dlg-card').length;
+    say('列表卡片 ' + cards + ' (对话 ' + dj.dialogues.length + ' + 句式入口 1) ' + (cards === dj.dialogues.length + 1 ? '✔' : '✘'));
+    var frameEntry = D.querySelector('.dlg-card[href="#/daily/dlg/frames"]');
+    say('句式总览入口: ' + (frameEntry ? '有 ' + frameEntry.querySelector('small').textContent : '无 ✘'));
+
+    // ---- 总览 ----
+    w.location.hash = '#/daily/dlg/frames';
+    await slp(300);
+    say('总览 句数: ' + D.querySelectorAll('.frame-row').length + ' / ' + dj.frames.length + ' ' +
+      (D.querySelectorAll('.frame-row').length === dj.frames.length ? '✔' : '✘'));
+
+    // ---- 换词跟读 ----
+    var f0 = dj.frames.filter(function (f) { return f.id === 'f40'; })[0] || dj.frames[0];
+    var src0 = dj.dialogues.filter(function (x) { return x.id === f0.src[0]; })[0];
+    w.location.hash = '#/daily/dlg/' + src0.id;
+    await slp(300);
+    var frows = D.querySelectorAll('.frame-list .frame-row');
+    say('对话页句式块: ' + frows.length + ' 行 (该段挂 ' + src0.frames.length + ') ' + (frows.length === src0.frames.length ? '✔' : '✘') +
+      ' · 槽位显示 ' + D.querySelectorAll('.frame-list .slot').length);
+
+    w.location.hash = '#/daily/dlg/f/' + f0.id;
+    await slp(400);
+    var rec2 = stubAudio(w, 'ok');
+    var big0 = D.querySelector('.frame-big');
+    var chips0 = D.querySelectorAll('.frame-chip');
+    say('句式页: 大句含空槽 ' + (big0 && big0.querySelector('.slot') ? '✔' : '✘') + ' · 词块 ' + chips0.length + ' ' + (chips0.length === 3 ? '✔' : '✘'));
+    var sub0 = D.querySelector('.sub').textContent;
+    say('提示(默认日): ' + sub0);
+    var rightIdx = 0;
+    chips0[rightIdx].click();
+    await slp(150);
+    say('点错: 晃动 ' + (chips0[rightIdx].classList.contains('shake') ? '✔' : '✘') + ' · 仍在选词 ' +
+      (D.querySelector('.frame-chip') && !D.querySelector('.fill') ? '✔' : '✘'));
+    var target = f0.items[0];
+    var rightBtn = null;
+    [].forEach.call(D.querySelectorAll('.frame-chip'), function (c) { if (c.getAttribute('data-i') === '0') rightBtn = c; });
+    rec2.length = 0;
+    rightBtn.click();
+    await slp(250);
+    var pb = dec(rec2[0] && rec2[0]._src);
+    var wantJa = f0.ja.replace(/\{0\}/g, target.ja);
+    say('点对(日): 填槽 ' + (D.querySelector('.frame-big .fill') && D.querySelector('.frame-big .fill').textContent === target.ja ? '✔' : '✘') +
+      ' · 朗读 le=' + pb.le + ' 文本' + (pb.text === wantJa ? '✔' : '✘ 得[' + pb.text + '] 期[' + wantJa + ']') +
+      ' · 下一键 ' + (D.querySelector('[data-act="dlg-frame-next"]') ? '有 ✔' : '无 ✘'));
+
+    D.querySelector('[data-act="dlg-frame-lang"][data-lang="ko"]').click();
+    await slp(200);
+    var pk = dec(rec2[rec2.length - 1] && rec2[rec2.length - 1]._src);
+    say('切韩语: 朗读 le=' + pk.le + ' 文本' + (pk.text === f0.ko.replace(/\{0\}/g, target.ko) ? '✔' : '✘') +
+      ' · ko 键高亮 ' + (D.querySelector('.mini-btn.on[data-lang="ko"]') ? '✔' : '✘'));
+
+    var nextLbl = function () { var b = D.querySelector('[data-act="dlg-frame-next"]'); return b ? b.textContent : ''; };
+    D.querySelector('[data-act="dlg-frame-next"]').click();
+    await slp(300);
+    say('换词: ' + D.querySelector('.sub').textContent);
+    var stamps0 = JSON.parse(localStorage.getItem('hedgehog:stamps') || '{}');
+    var today0 = Object.keys(stamps0).length;
+    say('换词后不应打卡: stamps 天数 ' + today0 + ' · 今日轮数 ' + JSON.stringify(stamps0));
+    var rightBtn2 = null;
+    [].forEach.call(D.querySelectorAll('.frame-chip'), function (c) { if (c.getAttribute('data-i') === '1') rightBtn2 = c; });
+    rightBtn2.click();
+    await slp(200);
+    D.querySelector('[data-act="dlg-frame-next"]').click();
+    await slp(300);
+    rightBtn2 = null;
+    [].forEach.call(D.querySelectorAll('.frame-chip'), function (c) { if (c.getAttribute('data-i') === '2') rightBtn2 = c; });
+    rightBtn2.click();
+    await slp(200);
+    say('末词按钮: ' + nextLbl());
+    D.querySelector('[data-act="dlg-frame-next"]').click();
+    await slp(300);
+    var flog = JSON.parse(localStorage.getItem('hedgehog:dlg-frame') || '{}');
+    var stamps1 = JSON.parse(localStorage.getItem('hedgehog:stamps') || '{}');
+    var todayKey = Object.keys(stamps1).sort().pop();
+    say('练完: 记录 ' + flog[f0.id] + ' · 今日打卡轮数 ' + (stamps1[todayKey] || 0) +
+      ' · 回到第1词 ' + (/第 1 \/ 3/.test(D.querySelector('.sub').textContent) ? '✔' : '✘'));
+    var before = stamps1[todayKey] || 0;
+    rightBtn2 = null;
+    [].forEach.call(D.querySelectorAll('.frame-chip'), function (c) { if (c.getAttribute('data-i') === '0') rightBtn2 = c; });
+    rightBtn2.click();
+    await slp(200);
+    D.querySelector('[data-act="dlg-frame-next"]').click();
+    await slp(200);
+    rightBtn2 = null;
+    [].forEach.call(D.querySelectorAll('.frame-chip'), function (c) { if (c.getAttribute('data-i') === '1') rightBtn2 = c; });
+    rightBtn2.click();
+    await slp(200);
+    D.querySelector('[data-act="dlg-frame-next"]').click();
+    await slp(200);
+    rightBtn2 = null;
+    [].forEach.call(D.querySelectorAll('.frame-chip'), function (c) { if (c.getAttribute('data-i') === '2') rightBtn2 = c; });
+    rightBtn2.click();
+    await slp(200);
+    D.querySelector('[data-act="dlg-frame-next"]').click();
+    await slp(300);
+    var stamps2 = JSON.parse(localStorage.getItem('hedgehog:stamps') || '{}');
+    say('同日重练: 打卡轮数 ' + (stamps2[todayKey] || 0) + ' (之前 ' + before + ') ' +
+      ((stamps2[todayKey] || 0) === before ? '✔ 不重复' : '✘'));
+    say('句式页横向溢出: ' + (D.documentElement.scrollWidth > D.documentElement.clientWidth ? 'YES ✘' : 'no ✔'));
+
     // ---- 1440 宽（?shot 时留在 390 供截图）----
     if (/shot/.test(location.search)) {
       fr.style.width = '390px';
@@ -205,7 +328,8 @@ function dec(src) {
     } else {
       fr.style.width = '1200px';
       fr.style.height = '900px';
-      await slp(300);
+      w.location.hash = '#/daily/dlg/' + d0.id;
+      await slp(400);
       layout('1200w');
     }
 

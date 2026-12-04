@@ -1944,6 +1944,58 @@ body.exam-focus .view { padding-top: 8px; }
   margin-top: 10px; font-size: 12px; color: var(--mut);
 }
 
+/* 固定句式：骨架 + 空槽 + 换词 */
+.frame-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.frame-row {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+}
+.frame-row b { font-size: 12px; letter-spacing: 0.08em; color: var(--mut); font-weight: 400; }
+.frame-tpl { font-size: 14.5px; line-height: 1.5; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.frame-row small { font-size: 12px; color: var(--mut); line-height: 1.5; }
+.frame-card {
+  padding: 16px 16px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  margin-top: 10px;
+}
+.frame-big { margin: 0; font-size: 20px; line-height: 1.55; }
+.frame-zh { margin: 8px 0 0; font-size: 13px; color: var(--mut); line-height: 1.5; }
+.slot { color: var(--sage-d); border-bottom: 2px solid var(--sage); padding: 0 8px; }
+.fill { color: var(--sage-d); border-bottom: 2px solid var(--sage); padding: 0 2px; }
+.frame-says { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--mut); }
+.mini-btn.on { background: var(--sage); border: 1px solid var(--sage); color: #fff; }
+.frame-chips { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.frame-chip {
+  display: flex; align-items: baseline; gap: 10px;
+  text-align: left;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line-d);
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.frame-chip:hover { border-color: var(--sage); }
+.frame-chip b { font-size: 15px; font-weight: 500; }
+.frame-chip small { font-size: 12px; color: var(--mut); }
+.shake { animation: shake 0.35s; }
+.frame-tip { margin-top: 8px; }
+
 /* 阅读书架卡：语种 + 章数 + 书名 + 中文名 + 一句剧透 */
 .read-card { display: block; }
 .read-card em.read-blurb {
