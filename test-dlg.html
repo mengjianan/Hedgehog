@@ -217,7 +217,17 @@ function dec(src) {
     w.location.hash = '#/daily/dlg';
     await slp(400);
     var heads = [].map.call(D.querySelectorAll('.picker-h'), function (p) { return p.textContent; });
-    say('列表分组: ' + heads.join(' | '));
+    var wantCats = [];
+    dj.dialogues.forEach(function (x) {
+      var c = x.grp === 'work' ? '职场（重点）' : x.cat;
+      if (wantCats.indexOf(c) < 0) wantCats.push(c);
+    });
+    wantCats.sort(function (a, b) { return /^职场/.test(a) - /^职场/.test(b); });
+    var headsOk = heads.length === wantCats.length && wantCats.every(function (c, i) {
+      return heads[i].indexOf(c + ' · ') === 0;
+    });
+    say('列表按场景分组 ' + heads.length + ' / ' + wantCats.length + ' · 无地域组 ' +
+      (headsOk && !heads.some(function (h) { return /日本当地|通用/.test(h); }) ? '✔' : '✘ ' + heads.join(' | ')));
     var cards = D.querySelectorAll('.dlg-card').length;
     say('列表卡片 ' + cards + ' (对话 ' + dj.dialogues.length + ' + 句式入口 1) ' + (cards === dj.dialogues.length + 1 ? '✔' : '✘'));
     var frameEntry = D.querySelector('.dlg-card[href="#/daily/dlg/frames"]');

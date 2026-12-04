@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-12-04.1'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-12-04.2'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -2122,7 +2122,7 @@
 
   // ---------- 视图：日用角·对话 ----------
   function dlgCard(d, read) {
-    var tag = d.region === 'jp' ? 'JP' : d.grp === 'work' ? 'WORK' : 'DAILY';
+    var tag = d.grp === 'work' ? 'WORK' : 'DAILY';
     return '<a class="mini-card dlg-card" href="#/daily/dlg/' + d.id + '">' +
       '<span class="en">' + tag + '</span>' +
       '<b>' + esc(d.title) + (read[d.id] ? ' ✓' : '') + '</b>' +
@@ -2135,16 +2135,18 @@
     var list = DIALOGUES.dialogues;
     if (!id) {
       var read = dlgReadMap();
-      var groups = [
-        ['日本当地', function (d) { return d.region === 'jp'; }],
-        ['通用', function (d) { return d.region === 'any'; }],
-        ['职场（重点）', function (d) { return d.grp === 'work'; }]
-      ];
-      var body = groups.filter(function (g) {
-        return list.some(g[1]);
-      }).map(function (g) {
-        var arr = list.filter(g[1]);
-        return '<p class="picker-h">' + g[0] + ' · ' + arr.length + ' 段</p>' +
+      // 按场景归类，组序取首次出现顺序；职场固定压最后
+      var cats = [];
+      list.forEach(function (d) {
+        var c = d.grp === 'work' ? '职场（重点）' : (d.cat || '其他');
+        if (cats.indexOf(c) < 0) cats.push(c);
+      });
+      cats.sort(function (a, b) {
+        return /^职场/.test(a) - /^职场/.test(b);
+      });
+      var body = cats.map(function (c) {
+        var arr = list.filter(function (d) { return (d.grp === 'work' ? '职场（重点）' : (d.cat || '其他')) === c; });
+        return '<p class="picker-h">' + c + ' · ' + arr.length + ' 段</p>' +
           '<div class="wordlist">' + arr.map(function (d) { return dlgCard(d, read); }).join('') + '</div>';
       }).join('');
       return back0 +
