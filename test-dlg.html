@@ -239,8 +239,30 @@ function dec(src) {
     say('总览 句数: ' + D.querySelectorAll('.frame-row').length + ' / ' + dj.frames.length + ' ' +
       (D.querySelectorAll('.frame-row').length === dj.frames.length ? '✔' : '✘'));
 
-    // ---- 换词跟读 ----
+    // ---- 总览切语言：三语都要能切，不能只剩日语 ----
     var f0 = dj.frames.filter(function (f) { return f.id === 'f40'; })[0] || dj.frames[0];
+    function tplPart(lang) {
+      return String(f0[lang]).split('{0}').sort(function (a, b) { return b.length - a.length; })[0];
+    }
+    var rowSel = '.frame-row[href="#/daily/dlg/f/' + f0.id + '"] .frame-tpl';
+    function rowTpl() { var r = D.querySelector(rowSel); return r ? r.textContent : ''; }
+    var lb = D.querySelectorAll('.frame-says [data-act="dlg-frame-lang"]');
+    say('总览语言键: ' + lb.length + ' 个 · 默认日高亮 ' +
+      (D.querySelector('.frame-says .mini-btn.on[data-lang="ja"]') ? '✔' : '✘') + ' ' +
+      (lb.length === 3 ? '✔' : '✘'));
+    var rowJa0 = rowTpl();
+    var rowEn0 = '';
+    D.querySelector('.frame-says [data-lang="en"]').click();
+    await slp(300);
+    rowEn0 = rowTpl();
+    say('总览切英语: ' + (rowEn0.indexOf(tplPart('en')) >= 0 && rowJa0 !== rowEn0 ? '✔' : '✘ 得[' + rowEn0 + ']') +
+      ' · 英高亮 ' + (D.querySelector('.frame-says .mini-btn.on[data-lang="en"]') ? '✔' : '✘') +
+      ' · 记住 ' + (JSON.parse(localStorage.getItem('hedgehog:frame-lang')) === 'en' ? '✔' : '✘'));
+    D.querySelector('.frame-says [data-lang="ja"]').click();
+    await slp(300);
+    say('总览切回日语: ' + (rowTpl().indexOf(tplPart('ja')) >= 0 ? '✔' : '✘'));
+
+    // ---- 换词跟读 ----
     var src0 = dj.dialogues.filter(function (x) { return x.id === f0.src[0]; })[0];
     w.location.hash = '#/daily/dlg/' + src0.id;
     await slp(300);
@@ -278,6 +300,14 @@ function dec(src) {
     var pk = dec(rec2[rec2.length - 1] && rec2[rec2.length - 1]._src);
     say('切韩语: 朗读 le=' + pk.le + ' 文本' + (pk.text === f0.ko.replace(/\{0\}/g, target.ko) ? '✔' : '✘') +
       ' · ko 键高亮 ' + (D.querySelector('.mini-btn.on[data-lang="ko"]') ? '✔' : '✘'));
+
+    // 练习页选的语种要带到总览，之后点进来还是这个语种
+    w.location.hash = '#/daily/dlg/frames';
+    await slp(350);
+    say('总览跟着变韩语: ' + (rowTpl().indexOf(tplPart('ko')) >= 0 ? '✔' : '✘'));
+    w.location.hash = '#/daily/dlg/f/' + f0.id;
+    await slp(350);
+    say('从总览点进来仍是韩语: ' + (D.querySelector('.frame-big').textContent.indexOf(tplPart('ko')) >= 0 ? '✔' : '✘'));
 
     var nextLbl = function () { var b = D.querySelector('[data-act="dlg-frame-next"]'); return b ? b.textContent : ''; };
     D.querySelector('[data-act="dlg-frame-next"]').click();

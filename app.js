@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-12-05.1'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-12-05.2'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -2181,7 +2181,7 @@
       if (!f) return '';
       return '<a class="frame-row" href="#/daily/dlg/f/' + f.id + '">' +
         '<b>' + esc(f.cat) + '</b>' +
-        '<span class="frame-tpl">' + frameHTML(f.ja) + '</span>' +
+        '<span class="frame-tpl">' + frameHTML(f[frameLang()]) + '</span>' +
         '<small>' + esc(frameFill(f.zh)) + '</small></a>';
     }).join('');
     return '<a class="back-link" href="#/daily/dlg">← 对话</a>' +
@@ -2204,35 +2204,44 @@
     var back0 = '<a class="back-link" href="#/daily/dlg">← 对话</a>';
     var fs = frameList();
     if (!fs.length) return back0 + '<h2>固定句式</h2><p class="sub">句式读取中…</p>';
+    var lang = frameLang();
     var cats = {};
     fs.forEach(function (f) { (cats[f.cat] = cats[f.cat] || []).push(f); });
     return back0 + '<h2>固定句式 · 换词跟读</h2>' +
       '<p class="sub">每句都有定死的骨架和可换的词。选词前先看中文想说什么，点对的那个。</p>' +
+      '<div class="frame-says"><span>练习语言</span>' + frameLangBtns() + '</div>' +
       Object.keys(cats).map(function (c) {
         return '<p class="picker-h">' + esc(c) + '</p><div class="frame-list">' +
           cats[c].map(function (f) {
             return '<a class="frame-row" href="#/daily/dlg/f/' + f.id + '">' +
-              '<span class="frame-tpl">' + frameHTML(f.ja) + '</span>' +
+              '<span class="frame-tpl">' + frameHTML(f[lang]) + '</span>' +
               '<small>' + esc(frameFill(f.zh)) + '</small></a>';
           }).join('') + '</div>';
       }).join('');
   }
 
-  var FRAME_RUN = { fid: '', idx: 0, lang: 'ja', ok: false };
+  var FRAME_RUN = { fid: '', idx: 0, lang: '', ok: false };
+
+  // 跟读语言：选过就记住（总览和练习页共用），没选过默认日语
+  function frameLang() { return FRAME_RUN.lang || lsGet('hedgehog:frame-lang', '') || 'ja'; }
+
+  function frameLangBtns() {
+    var cur = frameLang(), fid = FRAME_RUN.fid || '';
+    return [['en', '英'], ['ja', '日'], ['ko', '韩']].map(function (p) {
+      return '<button class="mini-btn' + (cur === p[0] ? ' on' : '') +
+        '" data-act="dlg-frame-lang" data-lang="' + p[0] + '" data-fid="' + fid + '">' + p[1] + '</button>';
+    }).join('');
+  }
 
   function viewDlgFrame(fid) {
     var f = frameById(fid);
     if (!f) return '<a class="back-link" href="#/daily/dlg">← 对话</a><h2>固定句式</h2><p class="sub">没有这句</p>';
     if (FRAME_RUN.fid !== fid) { FRAME_RUN.fid = fid; FRAME_RUN.idx = 0; FRAME_RUN.ok = false; }
-    var idx = FRAME_RUN.idx, lang = FRAME_RUN.lang;
+    var idx = FRAME_RUN.idx, lang = frameLang();
     var tgt = f.items[idx] || f.items[0];
     var src = null;
     (DIALOGUES.dialogues || []).forEach(function (d) { if (d.id === f.src[0]) src = d; });
     var practiced = frameLog()[fid] === dateKey(new Date());
-    var langBtn = function (l, label) {
-      return '<button class="mini-btn' + (lang === l ? ' on' : '') +
-        '" data-act="dlg-frame-lang" data-lang="' + l + '">' + label + '</button>';
-    };
     var start = (idx + 1) % f.items.length;
     var order = f.items.map(function (x, i) { return (start + i) % f.items.length; });
     var chips = order.map(function (i) {
@@ -2249,7 +2258,7 @@
       '<div class="frame-card">' +
       '<p class="frame-big">' + frameHTML(f[lang], FRAME_RUN.ok ? tgt[lang] : null) + '</p>' +
       '<p class="frame-zh">' + frameHTML(f.zh, FRAME_RUN.ok ? tgt.zh : null) + '</p>' +
-      '<div class="frame-says"><span>听</span>' + langBtn('en', '英') + langBtn('ja', '日') + langBtn('ko', '韩') + '</div>' +
+      '<div class="frame-says"><span>听</span>' + frameLangBtns() + '</div>' +
       '</div>' +
       '<p class="picker-h">选一个词填进去</p>' +
       '<div class="frame-chips">' + chips + '</div>' +
@@ -5662,14 +5671,16 @@
           toast('再想想 · 想说「' + cf.items[FRAME_RUN.idx].zh + '」');
         } else {
           FRAME_RUN.ok = true;
-          sayDlgText(frameFill(cf[FRAME_RUN.lang], cf.items[ci][FRAME_RUN.lang]), FRAME_RUN.lang);
+          sayDlgText(frameFill(cf[frameLang()], cf.items[ci][frameLang()]), frameLang());
           route();
         }
       }
-    } else if (act === 'dlg-frame-lang') { // 句式视图切换练习语种（默认日语）并朗读当前句
-      var lf = frameById(FRAME_RUN.fid);
+    } else if (act === 'dlg-frame-lang') { // 句式：切换练习语种（总览/练习页共用，记住选择）
       var ll = el.getAttribute('data-lang') || 'ja';
+      var lfid = el.getAttribute('data-fid') || '';
       FRAME_RUN.lang = ll;
+      lsSet('hedgehog:frame-lang', ll);
+      var lf = lfid ? frameById(lfid) : null;
       if (lf) sayDlgText(frameFill(lf[ll], lf.items[FRAME_RUN.idx][ll]), ll);
       route();
     } else if (act === 'dlg-frame-next') { // 下一个替换词 / 练完这句打卡
@@ -5688,7 +5699,7 @@
     } else if (act === 'dlg-frame-say') { // 句式：朗读当前语种的完整句
       var sf = frameById(el.getAttribute('data-id'));
       if (sf) {
-        var sl = el.getAttribute('data-lang') || FRAME_RUN.lang;
+        var sl = el.getAttribute('data-lang') || frameLang();
         sayDlgText(frameFill(sf[sl], sf.items[FRAME_RUN.idx][sl]), sl);
       }
     } else if (act === 'read-say') { // 阅读：点原文段落朗读（语种取这本书）
