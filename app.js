@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-12-04.3'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-12-05.1'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -4153,13 +4153,14 @@
     var body;
     if (q.kind === 'spell') {
       var sv = quiz.checked ? esc(quiz.spellVal) : '';
+      var lname = LANG_NAME[q.le] || '英语';
       body =
         '<div class="card study-card">' +
-        '<div class="spell-hint">看中文，写出这个词</div>' +
+        '<div class="spell-hint">看中文，用' + lname + '写出这个词</div>' +
         '<div class="sw">' + esc(q.stem) + '</div>' +
         '<div class="spell-row">' +
         '<input id="quizSpell" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" ' +
-        'placeholder="输入单词" value="' + sv + '"' + (quiz.checked ? ' disabled' : '') + ' />' +
+        'placeholder="输入' + lname + '单词" value="' + sv + '"' + (quiz.checked ? ' disabled' : '') + ' />' +
         (quiz.checked ? '' : '<button class="btn" data-act="quiz-spell-check">检查</button>') +
         '</div>' +
         (quiz.checked

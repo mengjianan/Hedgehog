@@ -65,6 +65,10 @@ var WORDS = [
     };
     w.Audio = FakeAudio;
     w.speechSynthesis = { speaking: false, cancel: function () {}, getVoices: function () { return []; }, speak: function () {} };
+    var si = D.getElementById('quizSizeInput');
+    si.value = '30';
+    si.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await slp(400);
     var beginBtn = await waitFor(function () {
       return fr.contentDocument && fr.contentDocument.querySelector('[data-act="quiz-begin"]');
     }, 8000);
@@ -72,23 +76,34 @@ var WORDS = [
     await slp(600);
     say('点击后: hash=' + w.location.hash + ' view=' + (D.getElementById('view').textContent || '').slice(0, 160) +
         ' study-card=' + !!D.querySelector('.study-card') + ' exam-opts=' + D.querySelectorAll('.exam-opt').length);
+    var spellSeen = [];
     var hintSize = null, swSize = null, seen = [];
     for (var i = 0; i < 16; i++) {
       var hint = D.querySelector('.study-card .spell-hint');
       var sw = D.querySelector('.study-card .sw');
+      var sp = D.getElementById('quizSpell');
       seen.push(hint ? '[听 ' + getComputedStyle(hint).fontSize + ' `' + hint.textContent + '`]'
                      : (sw ? '[义 ' + getComputedStyle(sw).fontSize + ']' : '[?]'));
+      if (sp) spellSeen.push({ hint: hint.textContent, ph: sp.getAttribute('placeholder') });
       if (hint && /听发音/.test(hint.textContent)) hintSize = getComputedStyle(hint).fontSize;
       if (sw) swSize = getComputedStyle(sw).fontSize;
-      if (hintSize && swSize) break;
-      var o = D.querySelector('.exam-opt[data-act="quiz-pick"]');
-      if (o) o.click();
+      if (hintSize && swSize && spellSeen.length) break;
+      if (sp) { sp.focus(); } else {
+        var o = D.querySelector('.exam-opt[data-act="quiz-pick"]');
+        if (o) o.click();
+      }
       await slp(250);
       var n = D.querySelector('[data-act="quiz-next"]');
       if (n) n.click();
       await slp(350);
     }
     say('逐题: ' + seen.join(' '));
+    say('拼写题: ' + (spellSeen.map(function (x) { return '[' + x.hint + ' | ' + x.ph + ']'; }).join(' ') || '未出现 ✘'));
+    var langOk = spellSeen.length > 0 && spellSeen.every(function (x) {
+      var m = /用(英语|日语|韩语)写出这个词$/.exec(x.hint);
+      return m && x.ph === '输入' + m[1] + '单词';
+    });
+    say('拼写题说明语言与输入框一致 ' + (langOk ? '✔' : '✘'));
     say('听音提示字号 ' + hintSize + ' (应 ≤13) ' + (hintSize && parseFloat(hintSize) <= 13 ? '✔' : '✘'));
     say('词义题干字号 ' + swSize + ' (应 ≥25) ' + (swSize && parseFloat(swSize) >= 25 ? '✔' : '✘'));
     say('DONE');
