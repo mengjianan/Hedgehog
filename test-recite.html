@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8" />
-<title>daily recite test</title>
+<title>recite test</title>
 <style>
   pre { position: absolute; top: 0; right: 0; width: 320px; margin: 0; padding: 4px;
         font: 10px/1.35 monospace; background: #ffffffe8; z-index: 9; max-height: 100%; overflow: auto; }
@@ -8,13 +8,14 @@
 </style>
 <pre id="out">boot…</pre>
 <script>
-/* 日用角·背诵测试：入口卡、三语切换、范文遮原文三档、朗读走有道、背下来进度、溢出。
-   需要本地服务（/__report、/__hold）。 */
+/* 日用角·背诵测试：数据不变量（分级课文 / 逐级加词）、入口卡、三语分级列表、详情页新词/句式、
+   遮原文三档、朗读走有道、日语连读不加空格、背下来进度、缺篇兜底、TTS 兜底。
+   需要本地服务（/__hold、/__log）。 */
 var LOG = [];
 function say(s) {
   LOG.push(s);
   document.getElementById('out').textContent = LOG.join('\n');
-  fetch('/__report', { method: 'POST', body: s }).catch(function () {});
+  fetch('/__log', { method: 'POST', body: LOG.join('\n') }).catch(function () {});
 }
 if (/nolog/.test(location.search)) document.getElementById('out').style.display = 'none';
 function slp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -26,16 +27,12 @@ function seed() {
     var fake = {
       version: 7,
       tables: [{ id: 't0', title: '空表', lang: 'en', sections: [] }],
-      lists: [{
-        id: 'lt', title: '测试厅', lang: 'en', words: [
-          { w: 'apple', pron: '/ˈæpl/', pos: 'n.', zh: '苹果', sense: '一种水果',
-            trap: '别和 application 混', collo: ['an apple a day', 'apple pie'],
-            ex: [{ en: 'I ate an apple.', zh: '我吃了一个苹果。' }] },
-        ],
-      }],
-      tags: {},
+      lists: [], tags: {},
     };
     try { localStorage.setItem('hedgehog:data', JSON.stringify(fake)); } catch (e) { say('seed fail ' + e); }
+    localStorage.removeItem('hedgehog:recite');
+    localStorage.removeItem('hedgehog:recite-lang');
+    localStorage.removeItem('hedgehog:recite-mode');
   });
 }
 
@@ -52,184 +49,300 @@ function waitFor(fn, ms) {
   });
 }
 
+function stubAudio(w, mode) {
+  var rec = [];
+  function FakeAudio() {
+    var a = { _h: {}, _src: '', preload: '' };
+    Object.defineProperty(a, 'src', {
+      set: function (v) { a._src = v; }, get: function () { return a._src; },
+    });
+    a.addEventListener = function (t, f) { (a._h[t] = a._h[t] || []).push(f); };
+    a.play = function () {
+      setTimeout(function () {
+        var t = mode === 'error' ? 'error' : 'ended';
+        (a._h[t] || []).forEach(function (f) { f({}); });
+      }, 0);
+      return Promise.resolve();
+    };
+    rec.push(a);
+    return a;
+  }
+  w.Audio = FakeAudio;
+  return rec;
+}
+
+function stubTTS(w) {
+  var rec = [];
+  function U(text) { this.text = text; rec.push(this); }
+  Object.defineProperty(U.prototype, 'onend', { set: function (f) { this._e = f; } });
+  Object.defineProperty(U.prototype, 'onerror', { set: function (f) { this._r = f; } });
+  w.SpeechSynthesisUtterance = U;
+  w.speechSynthesis = {
+    speaking: false,
+    cancel: function () {},
+    resume: function () {},
+    getVoices: function () { return []; },
+    speak: function (u) { setTimeout(function () { if (u._e) u._e({}); }, 0); },
+  };
+  return rec;
+}
+
+function dec(src) {
+  var m = /[?&]audio=([^&]*)/.exec(src || '');
+  var le = /[?&]le=([^&]*)/.exec(src || '');
+  return { text: m ? decodeURIComponent(m[1]) : null, le: le ? le[1] : null };
+}
+
 (async function () {
   try {
     var keep = setInterval(function () { fetch('/__hold?ms=150').catch(function () {}); }, 20);
     fetch('/__hold?ms=150').catch(function () {});
     await slp(30);
     await seed();
-    localStorage.removeItem('hedgehog:recite');
-    localStorage.removeItem('hedgehog:recite-lang');
-    localStorage.removeItem('hedgehog:recite-mode');
+    var rc = await (await fetch('data/recite.json', { cache: 'no-store' })).json();
 
-    var raw = await (await fetch('data/recite.json', { cache: 'no-store' })).json();
-    say('数据文件: updated=' + raw.updated + ' · 每语 essay/pattern/chunk = ' +
-      raw.langs.en.essays.length + '/' + raw.langs.en.patterns.length + '/' +
-      raw.langs.en.chunks.length +
-      (raw.langs.en.essays.length === 4 && raw.langs.ja.essays.length === 4 &&
-        raw.langs.ko.essays.length === 4 ? ' ✔' : ' ✘'));
-    var enE1 = raw.langs.en.essays[0];
+    // ---- 数据：结构 + 逐级加词 ----
+    var LVS = (rc.levels || []).map(function (l) { return l.id; });
+    say('语种 ' + Object.keys(rc.langs || {}).join(',') + ' · 级别 ' +
+      (rc.levels || []).map(function (l) { return l.id + '=' + l.name; }).join(' ') + ' ' +
+      (LVS.join(',') === 'l1,l2,l3,l4' ? '✔' : '✘'));
 
+    var bad = [];
+    Object.keys(rc.langs || {}).forEach(function (lang) {
+      var box = rc.langs[lang];
+      var used = {}, seen = {}, chars = {}, wcount = {};
+      box.lessons.forEach(function (L) {
+        var tag = L.id;
+        if (seen[L.id]) bad.push(tag + ' 重复 id');
+        seen[L.id] = 1;
+        if (!/^(en|ja|ko)-l[1-4][1-9]$/.test(L.id)) bad.push(tag + ' id 格式');
+        if (LVS.indexOf(L.level) < 0) bad.push(tag + ' 坏级别 ' + L.level);
+        if (!L.title || !L.titleZh || !L.scene) bad.push(tag + ' 缺标题/场景');
+        if (!L.paras || !L.paras.length) bad.push(tag + ' 无段落');
+        (L.paras || []).forEach(function (p) { if (!p.t || !p.zh) bad.push(tag + ' 段落缺译文'); });
+        if (!L.words || L.words.length < 5 || L.words.length > 8) bad.push(tag + ' 新词数 ' + (L.words || []).length);
+        if (!L.exprs || !L.exprs.length) bad.push(tag + ' 无句式');
+        var body = (L.paras || []).map(function (p) { return p.t; }).join('\n').toLowerCase();
+        (L.words || []).forEach(function (x) {
+          var k = String(x.t || '').toLowerCase();
+          if (!k || !x.zh) bad.push(tag + ' 新词缺字/义');
+          if (used[k]) bad.push(tag + ' 新词重复 ' + x.t);
+          used[k] = 1;
+          if (body.indexOf(k) < 0) bad.push(tag + ' 新词不在正文 ' + x.t);
+        });
+        (L.exprs || []).forEach(function (x) { if (!x.t || !x.zh) bad.push(tag + ' 句式缺字/义'); });
+        chars[L.level] = (chars[L.level] || 0) + (L.paras || []).reduce(function (a, p) { return a + p.t.length; }, 0);
+        wcount[L.level] = (wcount[L.level] || 0) + (L.words || []).length;
+      });
+      var lvCounts = LVS.map(function (id) {
+        return box.lessons.filter(function (L) { return L.level === id; }).length;
+      });
+      if (lvCounts.some(function (n) { return n !== 4; })) bad.push(lang + ' 每级课数 ' + lvCounts.join('/'));
+      var seq = LVS.map(function (id) { return chars[id] || 0; });
+      if (!seq.every(function (v, i) { return i === 0 || v > seq[i - 1]; })) bad.push(lang + ' 篇幅未递增 ' + seq.join('/'));
+      var wc = LVS.map(function (id) { return wcount[id] || 0; });
+      if (wc.some(function (n) { return n < 20; })) bad.push(lang + ' 每级新词少于 20 ' + wc.join('/'));
+      (box.patterns || []).forEach(function (p) {
+        if (LVS.indexOf(p.level) < 0) bad.push(lang + ' 句组坏级别 ' + p.id);
+        if (!p.items.length || p.items.some(function (x) { return typeof x !== 'object' || !x.t || !x.zh; })) bad.push(lang + ' 句组条目坏 ' + p.id);
+      });
+      (box.chunks || []).forEach(function (c) {
+        if (LVS.indexOf(c.level) < 0) bad.push(lang + ' 词块坏级别 ' + c.id);
+        if (!c.items.length || c.items.some(function (x) { return typeof x !== 'object' || !x.t || !x.zh; })) bad.push(lang + ' 词块条目坏 ' + c.id);
+      });
+      say('数据 ' + lang + ': ' + box.lessons.length + ' 课 · 各级字数 ' + seq.join('·') +
+        ' · 各级新词 ' + wc.join('·') + ' · 句式 ' + (box.patterns || []).length +
+        ' · 词块 ' + (box.chunks || []).length +
+        (seq.every(function (v, i) { return i === 0 || v > seq[i - 1]; }) && lvCounts.join() === '4,4,4,4' ? ' ✔' : ' ✘'));
+    });
+    say('数据不变量（5–8词/全语唯一/逐级加词/递增/译文/级别）: ' +
+      (bad.length ? '✘ ' + bad.slice(0, 6).join(' | ') : '✔'));
+
+    // ---- 起页：入口卡 ----
     var fr = document.createElement('iframe');
     fr.style.cssText = 'width:390px;height:844px;border:0;display:block';
     fr.src = 'index.html#/study';
     document.body.appendChild(fr);
     await waitFor(function () {
       var dd = fr.contentDocument;
-      return dd && dd.querySelector('.entry-row.two');
+      return dd && dd.querySelector('.entry-card[href="#/daily/recite"]');
     }, 15000);
-    await slp(400);
+    await slp(300);
     var w = fr.contentWindow;
     var D = fr.contentDocument;
 
-    var row2 = D.querySelector('.entry-row.two');
-    var card = row2 && row2.querySelector('a[href="#/daily/recite"]');
-    say('背诵入口卡: ' + (card ? '「' + card.querySelector('b').textContent + ' / ' +
-      card.querySelector('small').textContent + '」✔' : '缺失 ✘'));
-    var cw = card ? Math.round(card.getBoundingClientRect().width) : 0;
-    var rw = row2 ? Math.round(row2.getBoundingClientRect().width) : 0;
-    var nw = row2 ? Math.round(row2.querySelector('a[href="#/daily/news"]').getBoundingClientRect().width) : 0;
-    say('与新闻卡各半行: ' + cw + '/' + nw + (cw && Math.abs(cw - nw) <= 1 && cw / rw < 0.6 ? ' ✔' : ' ✘'));
+    var ent = D.querySelector('.entry-card[href="#/daily/recite"]');
+    say('入口卡: 「' + ent.querySelector('b').textContent + ' / ' + ent.querySelector('small').textContent + '」 ' +
+      (ent.querySelector('small').textContent === '必修课文 · 三语四级' ? '✔' : '✘'));
+    var row2 = ent.parentElement;
+    var cw = Math.round(ent.getBoundingClientRect().width);
+    var nw = Math.round(D.querySelector('.entry-card[href="#/daily/news"]').getBoundingClientRect().width);
+    say('与新闻卡各半行: ' + cw + '/' + nw + (cw && Math.abs(cw - nw) <= 1 ? ' ✔' : ' ✘'));
 
-    card.click();
+    ent.click();
     await waitFor(function () { return D.querySelector('.recite-card'); }, 8000);
-    await slp(150);
+    await slp(200);
+    var rec = stubAudio(w);
 
-    say('标题: ' + D.querySelector('#view h2').textContent);
-    say('说明行: ' + D.querySelector('#view .sub').textContent);
-    var langs = D.querySelectorAll('.recite-langs .seg');
-    say('语种切换按钮: ' + Array.prototype.map.call(langs, function (b) {
-      return b.textContent + (b.className.indexOf('on') >= 0 ? '*' : '');
-    }).join(' / '));
+    // ---- 列表：三语各自的 4 级分组 ----
+    function langBtn(l) { return D.querySelector('.recite-langs [data-act="recite-lang"][data-lang="' + l + '"]'); }
+    var lvName = {};
+    rc.levels.forEach(function (l) { lvName[l.id] = l.name; });
 
-    var cards = D.querySelectorAll('.recite-card');
-    say('英语范文卡: ' + cards.length + (cards.length === 4 ? ' ✔' : ' ✘'));
-    say('首卡徽标/标题/状态: ' + cards[0].querySelector('.recite-badge').textContent + ' · ' +
-      cards[0].querySelector('b').textContent + ' · ' +
-      cards[0].querySelector('.recite-st').textContent +
-      (cards[0].querySelector('.recite-st').textContent === '未背' ? ' ✔' : ' ✘'));
-    say('句式块+词块: ' + D.querySelectorAll('.recite-block').length +
-      (D.querySelectorAll('.recite-block').length === 12 ? ' ✔' : ' ✘'));
-    var lines = D.querySelectorAll('.recite-line');
-    say('句式+词块行数: ' + lines.length + (lines.length === 6 * 3 + 6 * 4 ? ' ✔' : ' ✘'));
+    for (var lang of ['en', 'ja', 'ko']) {
+      langBtn(lang).click();
+      await waitFor(function () { return D.querySelector('.recite-card'); }, 5000);
+      await slp(200);
+      var box = rc.langs[lang];
+      var heads = [].map.call(D.querySelectorAll('.recite-lv'), function (p) {
+        return p.childNodes[0].textContent;
+      });
+      var wantHeads = rc.levels.filter(function (l) {
+        return box.lessons.some(function (L) { return L.level === l.id; });
+      }).map(function (l) { return l.name; });
+      var headsOk = heads.length === wantHeads.length && heads.every(function (h, i) { return h === wantHeads[i]; });
+      var cards = D.querySelectorAll('.recite-card');
+      var badges = [].map.call(cards, function (c) { return c.querySelector('.recite-badge').textContent; });
+      var wantBadge = box.lessons.map(function (L) { return lvName[L.level] + ' · 第' + L.no + '课'; });
+      var badgeOk = badges.length === wantBadge.length && badges.every(function (b, i) { return b === wantBadge[i]; });
+      var hrefsOk = [].every.call(cards, function (c, i) {
+        return c.getAttribute('href') === '#/daily/recite/' + box.lessons[i].id;
+      });
+      var subT = D.querySelector('#view .sub').textContent;
+      var subOk = subT.indexOf('分级课文 ' + box.lessons.length + ' 课') === 0 && /入门到进阶逐级加词/.test(subT);
+      say('列表 ' + lang + ': 级标题 ' + (headsOk ? '✔ ' + heads.join('/') : '✘ ' + heads.join('/')) +
+        ' · 卡片 ' + cards.length + '/' + box.lessons.length + (cards.length === box.lessons.length ? ' ✔' : ' ✘') +
+        ' · 徽标 ' + (badgeOk ? '✔' : '✘ ' + badges.slice(0, 3).join(' / ')) +
+        ' · 链接 ' + (hrefsOk ? '✔' : '✘') +
+        ' · 说明 ' + (subOk ? '✔' : '✘ ' + subT));
+      say('  ' + lang + ' 横向溢出: ' + (D.documentElement.scrollWidth > D.documentElement.clientWidth ? 'YES ✘' : 'no ✔'));
+    }
 
-    // 朗读：拦 Audio
-    var played = '';
-    var RealAudio = w.Audio;
-    w.Audio = function () {
-      var o = { preload: '', addEventListener: function () {},
-                play: function () { return Promise.resolve(); } };
-      Object.defineProperty(o, 'src', {
-        set: function (v) { played = v; }, get: function () { return played; } });
-      return o;
-    };
-    var pl0 = lines[0];
-    var pt0 = pl0.querySelector('.recite-t').textContent;
-    pl0.querySelector('.recite-b').click();
-    await slp(150);
-    var dec = '';
-    try { dec = decodeURIComponent((played.split('audio=')[1] || '').split('&')[0]); } catch (e) {}
-    say('句式朗读: ' + (/le=en/.test(played) ? 'le=en ✔' : 'le=en ✘') +
-      ' · 文本含句式: ' + (dec.indexOf(pt0.slice(0, 6)) >= 0 ? '是 ✔' : '否 ✘'));
-
-    // 切日语看范文与句式
-    D.querySelector('.recite-langs [data-lang="ja"]').click();
-    await waitFor(function () { return D.querySelector('.recite-card'); }, 5000);
-    await slp(150);
-    var jt = D.querySelectorAll('.recite-card b')[0].textContent;
-    say('日语范文首条: ' + jt.slice(0, 30) + (/[぀-ヿ]/.test(jt) ? ' ✔' : ' ✘'));
-    say('语种已存: ' + localStorage.getItem('hedgehog:recite-lang') +
-      (localStorage.getItem('hedgehog:recite-lang') === '"ja"' ? ' ✔' : ' ✘'));
-
-    // 回英语，进第一篇
-    D.querySelector('.recite-langs [data-lang="en"]').click();
-    await waitFor(function () { return D.querySelector('a[href="#/daily/recite/en-e1"]'); }, 5000);
-    D.querySelector('a[href="#/daily/recite/en-e1"]').click();
+    // ---- 详情：英语进阶第 1 课 ----
+    var L4 = rc.langs.en.lessons.filter(function (L) { return L.level === 'l4'; })[0];
+    w.location.hash = '#/daily/recite/' + L4.id;
     await waitFor(function () { return D.querySelector('.recite-para'); }, 5000);
-    await slp(150);
+    await slp(200);
 
-    say('范文标题: ' + D.querySelector('.recite-title').textContent +
-      (D.querySelector('.recite-title').textContent === enE1.title ? ' ✔' : ' ✘'));
-    say('范文说明: ' + D.querySelector('#view .sub').textContent);
-    var modes = D.querySelectorAll('.recite-modes .seg');
-    say('模式按钮: ' + Array.prototype.map.call(modes, function (b) {
-      return b.textContent + (b.className.indexOf('on') >= 0 ? '*' : '');
-    }).join(' / '));
-    say('段落数: ' + D.querySelectorAll('.recite-para').length +
-      (D.querySelectorAll('.recite-para').length === 4 ? ' ✔' : ' ✘'));
+    var subD = D.querySelector('#view .sub').textContent;
+    var subWant = '进阶 · 第' + L4.no + '课 · ' + L4.scene + ' · ' + L4.titleZh;
+    say('详情副标题: ' + (subD.indexOf(subWant) === 0 ? '✔ ' : '✘ ') + subD);
+    say('标题: ' + (D.querySelector('.recite-title').textContent === L4.title ? '✔' : '✘'));
+    var h3s = [].map.call(D.querySelectorAll('.picker-h'), function (p) { return p.textContent; });
+    say('块标题: ' + h3s.join(' / ') + ' ' +
+      (h3s.join('|') === '本课新词|课文 · 读出声音|本课句式|中文对照' ? '✔' : '✘'));
 
-    var p0 = D.querySelectorAll('.recite-p')[0].textContent;
-    say('遮原文: 起点「' + p0.slice(0, 12) + '」· 含圆点: ' + (/·/.test(p0) ? '是 ✔' : '否 ✘') +
-      ' · 长度一致: ' + (p0.length === enE1.paras[0].t.length ? '是 ✔' : '否 ✘'));
+    var wordsBox = D.querySelectorAll('.picker-h')[0].nextElementSibling;
+    var gotW = [];
+    while (wordsBox && wordsBox.classList.contains('recite-line')) {
+      gotW.push(wordsBox.querySelector('.recite-t').textContent);
+      wordsBox = wordsBox.nextElementSibling;
+    }
+    say('新词 ' + gotW.length + '/' + L4.words.length + ' · 一致 ' +
+      (gotW.join('|') === L4.words.map(function (x) { return x.t; }).join('|') ? '✔' : '✘ ' + gotW.join(',')));
 
+    var paras = D.querySelectorAll('.recite-para');
+    say('段落 ' + paras.length + '/' + L4.paras.length + ' ' + (paras.length === L4.paras.length ? '✔' : '✘') +
+      ' · 默认遮住 ' + (paras[0].querySelector('.recite-p').textContent.indexOf(L4.paras[0].t) < 0 ? '✔' : '✘ 原样显示'));
+    var zhAll = [].map.call(D.querySelectorAll('.recite-zh'), function (p) { return p.textContent; });
+    say('中文对照齐全: ' + (L4.paras.every(function (p) { return zhAll.indexOf(p.zh) >= 0; }) ? '✔' : '✘'));
+    var exprsLines = D.querySelectorAll('.recite-line');
+    say('本课句式 ' + L4.exprs.length + ' 条 · 行数 ' + exprsLines.length + '（新词 ' + L4.words.length +
+      ' + 句式 ' + L4.exprs.length + '） ' +
+      (exprsLines.length === L4.words.length + L4.exprs.length ? '✔' : '✘'));
+
+    // 遮原文三档
+    function curMode() {
+      var on = D.querySelector('.recite-modes .seg.on');
+      return on ? on.getAttribute('data-mode') : '';
+    }
+    say('默认模式: ' + curMode() + (curMode() === 'hide' ? ' ✔' : ' ✘'));
     D.querySelector('.recite-modes [data-mode="init"]').click();
-    await waitFor(function () { return D.querySelector('.recite-p'); }, 5000);
-    await slp(120);
-    var p1 = D.querySelectorAll('.recite-p')[0].textContent;
-    say('首字母: 「' + p1.slice(0, 14) + '」· 无圆点: ' + (!/·/.test(p1) ? '是 ✔' : '否 ✘') +
-      ' · 已存 ' + localStorage.getItem('hedgehog:recite-mode'));
-
+    await waitFor(function () { return curMode() === 'init'; }, 3000);
+    var p1 = D.querySelector('.recite-para .recite-p').textContent;
+    say('首字母: 无圆点 ' + (!/·/.test(p1) ? '✔' : '✘') + ' · 未露原文 ' +
+      (p1.indexOf(L4.paras[0].t) < 0 ? '✔' : '✘') + ' · 已存 ' + localStorage.getItem('hedgehog:recite-mode'));
     D.querySelector('.recite-modes [data-mode="full"]').click();
-    await waitFor(function () { return D.querySelector('.recite-p'); }, 5000);
-    await slp(120);
-    var p2 = D.querySelectorAll('.recite-p')[0].textContent;
-    say('全文一致: ' + (p2 === enE1.paras[0].t ? '是 ✔' : '否 ✘'));
+    await waitFor(function () { return curMode() === 'full'; }, 3000);
+    say('全文模式: ' + (D.querySelector('.recite-para .recite-p').textContent === L4.paras[0].t ? '✔ 原文' : '✘'));
 
-    var exprs = D.querySelectorAll('.recite-line').length;
-    say('得分表达: ' + exprs + (exprs === 2 ? ' ✔' : ' ✘'));
+    // 朗读：新词
+    rec.length = 0;
+    D.querySelector('[data-act="recite-say"]').click();
+    await slp(200);
+    var pw = dec(rec[0] && rec[0]._src);
+    say('读新词: le=' + pw.le + ' 文本' + (pw.text === L4.words[0].t ? '✔' : '✘ 得[' + pw.text + ']'));
 
-    // 听全文
-    played = '';
+    // 听全文：英语空格连读
+    rec.length = 0;
     D.querySelector('[data-act="recite-say-all"]').click();
-    await slp(150);
-    var all = '';
-    try { all = decodeURIComponent((played.split('audio=')[1] || '').split('&')[0]); } catch (e) {}
-    var hit = 0;
-    enE1.paras.forEach(function (p) {
-      if (all.indexOf(p.t.slice(0, 10)) >= 0) hit++;
-    });
-    say('听全文: le=en ' + (/le=en/.test(played) ? '✔' : '✘') + ' · 四段全在: ' + hit + '/4' +
-      (hit === 4 ? ' ✔' : ' ✘'));
+    await slp(400);
+    var pa = dec(rec[0] && rec[0]._src);
+    say('听全文 英语: le=' + pa.le + ' · 空格连读 ' +
+      (pa.text === L4.paras.map(function (p) { return p.t; }).join(' ') ? '✔' : '✘'));
 
-    // 背下来
+    // ---- 日语听全文：不加空格 + 按句遮、句号保留 ----
+    w.location.hash = '#/daily/recite';
+    await waitFor(function () { return D.querySelector('.recite-card'); }, 5000);
+    langBtn('ja').click();
+    await slp(250);
+    var J1 = rc.langs.ja.lessons[0];
+    w.location.hash = '#/daily/recite/' + J1.id;
+    await waitFor(function () { return D.querySelector('.recite-para'); }, 5000);
+    await slp(200);
+    D.querySelector('.recite-modes [data-mode="hide"]').click();
+    await waitFor(function () { return curMode() === 'hide'; }, 3000);
+    var jp = D.querySelector('.recite-para .recite-p').textContent;
+    say('日语句遮: 含圆点 ' + (/·/.test(jp) ? '✔' : '✘') + ' · 句号还在 ' + (/。/.test(jp) ? '✔' : '✘'));
+    rec.length = 0;
+    D.querySelector('[data-act="recite-say-all"]').click();
+    await slp(400);
+    var pj = dec(rec[0] && rec[0]._src);
+    say('听全文 日语: le=' + pj.le + ' · 无空格连读 ' +
+      (pj.text === J1.paras.map(function (p) { return p.t; }).join('') ? '✔' : '✘ 得[' + String(pj.text).slice(0, 60) + ']'));
+
+    // ---- 背下来：记次数 ----
     D.querySelector('[data-act="recite-mark"]').click();
-    await waitFor(function () {
-      return /背过 1 次/.test(D.querySelector('#view .sub').textContent) ? true : null;
-    }, 5000);
-    say('背下来后说明行: ' + D.querySelector('#view .sub').textContent);
-    var st = localStorage.getItem('hedgehog:recite');
-    say('进度已存: ' + st + (/en-e1/.test(st || '') ? ' ✔' : ' ✘'));
+    await waitFor(function () { return /背过 1 次/.test(D.querySelector('#view .sub').textContent); }, 5000);
+    var st = JSON.parse(localStorage.getItem('hedgehog:recite') || '{}');
+    say('背下来: ' + D.querySelector('#view .sub').textContent + ' · 记录 ' + JSON.stringify(st[J1.id]) +
+      (st[J1.id] && st[J1.id].n === 1 ? ' ✔' : ' ✘'));
 
     w.location.hash = '#/daily/recite';
     await waitFor(function () { return D.querySelector('.recite-card'); }, 5000);
     await slp(200);
-    var dc = D.querySelector('a[href="#/daily/recite/en-e1"]');
-    say('回架后首卡: ' + dc.querySelector('.recite-st').textContent +
-      (dc.className.indexOf('done') >= 0 ? ' · done ✔' : ' · done ✘'));
+    var doneCard = D.querySelector('.recite-card.done');
+    say('列表显示已背: ' + (doneCard ? (doneCard.getAttribute('href').indexOf(J1.id) >= 0 ? '✔ ' : '✘ 别张 ') +
+      doneCard.querySelector('.recite-st').textContent : '✘ 无'));
 
-    var de = D.documentElement;
-    say('横向溢出: ' + (de.scrollWidth > de.clientWidth ? 'YES ' + de.scrollWidth + '>' + de.clientWidth : 'no'));
-
-    // 四天前背过 → 待复习；日语按句遮、句末标点保留
+    // 四天前背过 → 待复习
     localStorage.setItem('hedgehog:recite',
-      JSON.stringify({ 'en-e2': { n: 2, t: Date.now() - 4 * 864e5 } }));
+      JSON.stringify({ 'en-l11': { n: 2, t: Date.now() - 4 * 864e5 } }));
     w.location.hash = '#/study';
     await slp(200);
     w.location.hash = '#/daily/recite';
-    await waitFor(function () { return D.querySelector('a[href="#/daily/recite/en-e2"]'); }, 5000);
+    await waitFor(function () { return D.querySelector('.recite-card'); }, 5000);
+    langBtn('en').click();
+    await waitFor(function () { return D.querySelector('a[href="#/daily/recite/en-l11"]'); }, 5000);
     await slp(150);
-    say('四天前背过: ' + D.querySelector('a[href="#/daily/recite/en-e2"] .recite-st').textContent +
-      (/待复习/.test(D.querySelector('a[href="#/daily/recite/en-e2"] .recite-st').textContent) ? ' ✔' : ' ✘'));
-    w.location.hash = '#/daily/recite/ja-e1';
-    await waitFor(function () { return D.querySelector('.recite-modes'); }, 5000);
-    D.querySelector('.recite-modes [data-mode="hide"]').click();
-    await waitFor(function () { return D.querySelector('.recite-p'); }, 5000);
-    await slp(120);
-    var jp = D.querySelectorAll('.recite-p')[0].textContent;
-    say('日语句遮: 「' + jp.slice(0, 16) + '」· 含圆点 ' + (/·/.test(jp) ? '是 ✔' : '否 ✘') +
-      ' · 句号还在 ' + (/。/.test(jp) ? '是 ✔' : '否 ✘'));
+    var stale = D.querySelector('a[href="#/daily/recite/en-l11"] .recite-st').textContent;
+    say('四天前背过: ' + stale + (/待复习/.test(stale) ? ' ✔' : ' ✘'));
 
-    w.Audio = RealAudio;
+    // ---- 缺篇 ----
+    w.location.hash = '#/daily/recite/en-l99';
+    await slp(300);
+    say('缺篇: ' + (D.querySelector('#view').textContent.indexOf('这篇没找到') >= 0 ? '✔' : '✘'));
+
+    // ---- TTS 兜底（音频源不可用）----
+    var tts = stubTTS(w);
+    stubAudio(w, 'error');
+    w.location.hash = '#/daily/recite/' + J1.id;
+    await waitFor(function () { return D.querySelector('.recite-para'); }, 5000);
+    await slp(200);
+    D.querySelector('[data-act="recite-say"]').click();
+    await slp(200);
+    say('无音频兜底 TTS: ' + (tts.length && tts[0].lang === 'ja-JP' ? '✔ ' + tts[0].lang : '✘ ' + tts.length));
+
     say('DONE');
     clearInterval(keep);
     try {
@@ -238,6 +351,11 @@ function waitFor(fn, ms) {
       localStorage.removeItem('hedgehog:recite');
       localStorage.removeItem('hedgehog:recite-lang');
       localStorage.removeItem('hedgehog:recite-mode');
+      var rq2 = indexedDB.open('hedgehog', 1);
+      rq2.onsuccess = function () {
+        var tx2 = rq2.result.transaction('kv', 'readwrite');
+        tx2.objectStore('kv').delete('data');
+      };
     } catch (e) {}
   } catch (e) {
     say('ERROR: ' + (e && e.stack || e));

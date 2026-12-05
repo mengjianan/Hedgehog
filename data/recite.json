@@ -1,717 +1,4027 @@
 {
- "updated": "2026-11-30",
- "note": "考试范文 · 常用句式 · 词块，三语各一套 · 手写录入，不抓不生成",
+ "updated": "2026-12-05",
+ "note": "新概念式课文 · 入门到进阶逐级加词 · 三语各 16 课 · 手写录入，不抓不生成",
+ "levels": [
+  {
+   "id": "l1",
+   "name": "入门"
+  },
+  {
+   "id": "l2",
+   "name": "初级"
+  },
+  {
+   "id": "l3",
+   "name": "中级"
+  },
+  {
+   "id": "l4",
+   "name": "进阶"
+  }
+ ],
  "langs": {
   "en": {
-   "essays": [
+   "lessons": [
     {
-     "id": "en-e1",
-     "exam": "四级",
-     "title": "Why College Students Should Read Widely",
-     "titleZh": "大学生为什么要广泛阅读",
-     "topic": "读书学习",
+     "id": "en-l11",
+     "level": "l1",
+     "no": 1,
+     "title": "A Cup of Tea, Please",
+     "titleZh": "请来一杯茶",
+     "scene": "打招呼 · 点单",
      "paras": [
       {
-       "t": "Of all the habits a college student can build, reading widely is the cheapest and the most rewarding. A library card costs nothing, yet it opens doors to ideas that would otherwise stay out of reach.",
-       "zh": "阅读是性价比最高的习惯：免费的借书卡就能打开原本够不着的思想。"
+       "t": "Good morning! My name is Tom. I am a student, and I live in a small room near the park.",
+       "zh": "早上好！我叫汤姆，是个学生，住在公园附近的一间小房子里。"
       },
       {
-       "t": "Textbooks teach us how to solve a particular kind of problem, but they rarely tell us how the world outside the classroom actually works. Novels, histories and popular science fill that gap, teaching us to see connections between fields that look unrelated.",
-       "zh": "教材只教解某一类题，课外书补上「世界实际怎么运转」，并把看似无关的领域连起来。"
+       "t": "Every morning I go to a cafe for breakfast. The lady there knows me, and she always smiles.",
+       "zh": "每天早上我都去一家咖啡馆吃早饭。那儿的女士认识我，总是笑着跟我打招呼。"
       },
       {
-       "t": "Reading also shapes the way we think and speak. The more we read, the more easily we find the right words, and the more patiently we listen to views we disagree with.",
-       "zh": "阅读也塑造表达与倾听：词找得更快，对不同意见更有耐心。"
+       "t": "\"What would you like today?\" she asks. \"A cup of tea and some bread, please,\" I say.",
+       "zh": "「今天想要什么？」她问。「请来一杯茶和一些面包。」我说。"
       },
       {
-       "t": "Twenty minutes a day is enough to make a difference. Start with what you enjoy, and let curiosity carry you from there.",
-       "zh": "每天二十分钟就够；从喜欢的读起，让好奇心带走。"
+       "t": "Then I sit by the window and read my book for twenty minutes. This is my happy time.",
+       "zh": "然后我靠窗坐下，读二十分钟书。这是我的快乐时光。"
+      }
+     ],
+     "words": [
+      {
+       "t": "cup",
+       "zh": "杯子"
+      },
+      {
+       "t": "tea",
+       "zh": "茶"
+      },
+      {
+       "t": "bread",
+       "zh": "面包"
+      },
+      {
+       "t": "cafe",
+       "zh": "咖啡馆"
+      },
+      {
+       "t": "window",
+       "zh": "窗户"
+      },
+      {
+       "t": "morning",
+       "zh": "早上"
       }
      ],
      "exprs": [
-      { "t": "the cheapest and the most rewarding", "zh": "最便宜也最有回报的" },
-      { "t": "fill that gap", "zh": "补上这个缺口" }
+      {
+       "t": "What would you like?",
+       "zh": "你想要什么？"
+      },
+      {
+       "t": "A cup of …, please.",
+       "zh": "请来一杯……"
+      }
      ]
     },
     {
-     "id": "en-e2",
-     "exam": "六级",
-     "title": "The Pressure of Online Comparison",
-     "titleZh": "社交媒体上的比较焦虑",
-     "topic": "科技生活",
+     "id": "en-l12",
+     "level": "l1",
+     "no": 2,
+     "title": "My Family",
+     "titleZh": "我的家",
+     "scene": "介绍家人",
      "paras": [
       {
-       "t": "Social media has turned other people's highlight reels into our daily background. A single scroll can leave us feeling that everyone else is travelling, succeeding and enjoying life more than we are.",
-       "zh": "别人的高光剪辑成了我们的日常背景，划一遍手机就像全世界都比自己过得好。"
+       "t": "This is a photo of my family. My father is a doctor, and my mother is a teacher.",
+       "zh": "这是我的全家福。爸爸是医生，妈妈是老师。"
       },
       {
-       "t": "Comparison itself is nothing new; what is new is how often it happens and how distorted it is. Posts are edited, timed and filtered, so we end up measuring our ordinary days against someone else's best moments.",
-       "zh": "比较不是新事，新的是频率与失真：拿自己的平常日子比别人的最佳瞬间。"
+       "t": "I have one brother and one sister. My brother is tall and likes football. My sister is little, and she likes songs and cats.",
+       "zh": "我有一个弟弟和一个妹妹。弟弟个子高，喜欢足球。妹妹年纪小，喜欢歌和猫。"
       },
       {
-       "t": "The cost is real. Studies repeatedly link heavy social media use with anxiety, sleep problems and a nagging sense that we are falling behind.",
-       "zh": "代价实在：重度使用与焦虑、失眠、「总在掉队」的感觉反复相关。"
+       "t": "We live in a house with a big garden. On Sunday we eat lunch together and talk about our week.",
+       "zh": "我们住在一栋带大院子的房子里。星期天我们一起吃午饭，聊聊这一周。"
       },
       {
-       "t": "The answer is not to quit the internet but to change what we compare ourselves with. Follow people who teach us something, and measure progress against who we were last month.",
-       "zh": "解法不是戒网，而是换参照系：关注能教你东西的人，跟上个月的自己比。"
+       "t": "My family is not rich, but we are happy. Home is the best place in the world.",
+       "zh": "我家不富裕，但我们很快乐。家是世界上最好的地方。"
+      }
+     ],
+     "words": [
+      {
+       "t": "family",
+       "zh": "家庭"
+      },
+      {
+       "t": "father",
+       "zh": "爸爸"
+      },
+      {
+       "t": "mother",
+       "zh": "妈妈"
+      },
+      {
+       "t": "photo",
+       "zh": "照片"
+      },
+      {
+       "t": "garden",
+       "zh": "花园"
+      },
+      {
+       "t": "house",
+       "zh": "房子"
       }
      ],
      "exprs": [
-      { "t": "highlight reels", "zh": "高光集锦" },
-      { "t": "falling behind", "zh": "掉队、落后" }
+      {
+       "t": "This is a photo of my family.",
+       "zh": "这是我的全家福。"
+      },
+      {
+       "t": "I have one brother and one sister.",
+       "zh": "我有一个弟弟和一个妹妹。"
+      }
      ]
     },
     {
-     "id": "en-e3",
-     "exam": "考研",
-     "title": "Should Universities Emphasize Practical Skills?",
-     "titleZh": "大学该不该重实用技能",
-     "topic": "教育学习",
+     "id": "en-l13",
+     "level": "l1",
+     "no": 3,
+     "title": "On the Bus",
+     "titleZh": "在公交车上",
+     "scene": "问路 · 坐车",
      "paras": [
       {
-       "t": "Few debates about higher education are older than this one: should a university prepare students for a job, or for a life of thinking? The honest answer is that it must do both.",
-       "zh": "大学是职业培训还是思想训练，老争论；诚实的答案是两者都得做。"
+       "t": "Hello, sorry to trouble you. Does this bus go to the train station?",
+       "zh": "您好，不好意思打扰一下。这辆车到火车站吗？"
       },
       {
-       "t": "An education that offers nothing but job training risks turning the university into an expensive training centre. Skills age quickly, and graduates who know only procedures struggle when the procedures change.",
-       "zh": "只教技能，大学就成高价培训班；技能会过时，只会流程的人一遇变化就慌。"
+       "t": "No, it does not. You need the number ten bus over there. It comes every ten minutes.",
+       "zh": "不到。您得坐那边十路车，它每十分钟来一趟。"
       },
       {
-       "t": "Yet an education that ignores the labour market is a luxury few families can afford. Students who leave without the ability to communicate, collaborate or solve practical problems soon discover that good intentions do not pay rent.",
-       "zh": "但无视就业又太奢侈；不会沟通协作解决实际问题，好心并不能交房租。"
+       "t": "Thank you. How much is the ticket?",
+       "zh": "谢谢。车票多少钱？"
       },
       {
-       "t": "The workable path is to weld the two together: teach theory through real projects, and treat internships, writing and teamwork as part of the curriculum rather than an afterthought.",
-       "zh": "可行之路是把两者焊在一起：用真实项目讲理论，把实习、写作、协作算进课程而非补丁。"
+       "t": "Two dollars. Pay the driver when you get on. The station is the third stop, so listen for the name.",
+       "zh": "两美元。上车时付给司机。车站是第三站，留意听报站名。"
+      }
+     ],
+     "words": [
+      {
+       "t": "bus",
+       "zh": "公交车"
+      },
+      {
+       "t": "station",
+       "zh": "车站"
+      },
+      {
+       "t": "ticket",
+       "zh": "车票"
+      },
+      {
+       "t": "driver",
+       "zh": "司机"
+      },
+      {
+       "t": "stop",
+       "zh": "站；停"
+      },
+      {
+       "t": "minute",
+       "zh": "分钟"
       }
      ],
      "exprs": [
-      { "t": "weld the two together", "zh": "把两者焊在一起" },
-      { "t": "rather than an afterthought", "zh": "而不是事后补的" }
+      {
+       "t": "Does this bus go to …?",
+       "zh": "这辆车到……吗？"
+      },
+      {
+       "t": "How much is the ticket?",
+       "zh": "车票多少钱？"
+      }
      ]
     },
     {
-     "id": "en-e4",
-     "exam": "四级应用文",
-     "title": "An Application Letter for a Volunteer Programme",
-     "titleZh": "志愿服务申请信",
-     "topic": "社会文化",
+     "id": "en-l14",
+     "level": "l1",
+     "no": 4,
+     "title": "At the Market",
+     "titleZh": "在菜市场",
+     "scene": "买水果 · 砍价",
      "paras": [
       {
-       "t": "Dear Sir or Madam, I am writing to apply for the volunteer position at your community reading programme, which I learned about from the notice board in our library.",
-       "zh": "开头：说明从哪得知、申请哪个岗位。"
+       "t": "Excuse me, how much are these apples?",
+       "zh": "打扰一下，这些苹果怎么卖？"
       },
       {
-       "t": "Over the past two years I have tutored primary school children in English every Saturday, and last summer I helped organise a book drive that collected more than three hundred titles.",
-       "zh": "经历要具体可验证：两年周六支教、暑期募书三百余本。"
+       "t": "Three dollars a kilo. They are fresh today. The tomatoes are cheap too.",
+       "zh": "三美元一公斤，今天刚到的。西红柿也很便宜。"
       },
       {
-       "t": "What I can offer is patience, reliable time-keeping and a genuine interest in helping children discover books. I am also comfortable working with spreadsheets and social media, should you need help with publicity.",
-       "zh": "写「我能带来什么」而不是「我想要什么」：耐心、守时、会做表格和宣传。"
+       "t": "I'll take two kilos of apples and three tomatoes, please. Can I pay by phone?",
+       "zh": "我要两公斤苹果和三个西红柿。能手机付款吗？"
       },
       {
-       "t": "I would welcome the chance to discuss my application at your convenience. Thank you for your time and consideration. Yours faithfully, Li Ming",
-       "zh": "结尾：表达期待、给出联系方式、礼貌收束。"
+       "t": "Of course. Here you are. Have a nice day!",
+       "zh": "当然可以。给您。祝您今天愉快！"
+      }
+     ],
+     "words": [
+      {
+       "t": "apple",
+       "zh": "苹果"
+      },
+      {
+       "t": "tomato",
+       "zh": "西红柿"
+      },
+      {
+       "t": "fresh",
+       "zh": "新鲜的"
+      },
+      {
+       "t": "cheap",
+       "zh": "便宜的"
+      },
+      {
+       "t": "kilo",
+       "zh": "公斤"
+      },
+      {
+       "t": "pay",
+       "zh": "付款"
       }
      ],
      "exprs": [
-      { "t": "I am writing to apply for", "zh": "我写信申请" },
-      { "t": "at your convenience", "zh": "在您方便的时候" }
+      {
+       "t": "How much are these …?",
+       "zh": "这些……多少钱？"
+      },
+      {
+       "t": "I'll take …, please.",
+       "zh": "我要……"
+      }
+     ]
+    },
+    {
+     "id": "en-l21",
+     "level": "l2",
+     "no": 1,
+     "title": "Moving Day",
+     "titleZh": "搬家那天",
+     "scene": "租房 · 邻里",
+     "paras": [
+      {
+       "t": "Last month I moved into a new flat on the third floor. The old flat was too small, and the rent was high.",
+       "zh": "上个月我搬进了三楼的一套新公寓。以前的房子太小，租金又贵。"
+      },
+      {
+       "t": "The moving day was busy. My friend helped me carry boxes, and my neighbour knocked on the door in the afternoon.",
+       "zh": "搬家那天很忙。朋友帮我搬箱子，下午邻居来敲了门。"
+      },
+      {
+       "t": "\"Welcome to the building,\" she said. \"If you need anything, just come upstairs and ask.\" She brought me a small cake.",
+       "zh": "「欢迎来到这栋楼，」她说，「需要什么就上楼来找我。」她还送了我一块小蛋糕。"
+      },
+      {
+       "t": "In the evening, I made a cup of tea and looked out of the window. The city lights were beautiful, and I felt at home.",
+       "zh": "傍晚我泡了杯茶，看向窗外。城市的灯光很美，我觉得有了归属感。"
+      }
+     ],
+     "words": [
+      {
+       "t": "move",
+       "zh": "搬"
+      },
+      {
+       "t": "flat",
+       "zh": "公寓"
+      },
+      {
+       "t": "rent",
+       "zh": "租金"
+      },
+      {
+       "t": "neighbour",
+       "zh": "邻居"
+      },
+      {
+       "t": "knock",
+       "zh": "敲"
+      },
+      {
+       "t": "upstairs",
+       "zh": "楼上"
+      },
+      {
+       "t": "brought",
+       "zh": "带来"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "Last month I moved into …",
+       "zh": "上个月我搬进了……"
+      },
+      {
+       "t": "If you need anything, just …",
+       "zh": "需要什么就……"
+      }
+     ]
+    },
+    {
+     "id": "en-l22",
+     "level": "l2",
+     "no": 2,
+     "title": "At the Doctor's",
+     "titleZh": "看医生",
+     "scene": "看病 · 买药",
+     "paras": [
+      {
+       "t": "I woke up with a sore throat and a headache, so I went to see a doctor in the morning.",
+       "zh": "我醒来时嗓子疼、头疼，于是早上就去看了医生。"
+      },
+      {
+       "t": "\"Open your mouth, please,\" she said. \"It's only a cold. Take this medicine three times a day, and drink plenty of hot water.\"",
+       "zh": "「请张嘴，」她说，「只是感冒。这个药一天吃三次，多喝热水。」"
+      },
+      {
+       "t": "\"Should I stay in bed?\" I asked. \"Yes, for a day or two. Rest is the best medicine.\"",
+       "zh": "「我要卧床休息吗？」我问。「是的，一两天吧。休息是最好的药。」"
+      },
+      {
+       "t": "On my way home I bought some fruit at a shop. Two days later I felt much better.",
+       "zh": "回家路上我在一家店买了些水果。两天后，我感觉好多了。"
+      }
+     ],
+     "words": [
+      {
+       "t": "throat",
+       "zh": "嗓子"
+      },
+      {
+       "t": "headache",
+       "zh": "头疼"
+      },
+      {
+       "t": "medicine",
+       "zh": "药"
+      },
+      {
+       "t": "rest",
+       "zh": "休息"
+      },
+      {
+       "t": "plenty",
+       "zh": "许多"
+      },
+      {
+       "t": "bought",
+       "zh": "买了"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "I woke up with …",
+       "zh": "我一醒来就……"
+      },
+      {
+       "t": "Take this … three times a day.",
+       "zh": "这个……一天吃三次。"
+      }
+     ]
+    },
+    {
+     "id": "en-l23",
+     "level": "l2",
+     "no": 3,
+     "title": "A Job Interview",
+     "titleZh": "一次面试",
+     "scene": "找工作 · 上班第一天",
+     "paras": [
+      {
+       "t": "On Monday I had my first job interview at a small book shop near the station. I arrived ten minutes early.",
+       "zh": "周一我在车站附近一家小书店参加了第一次面试。我提前十分钟到了。"
+      },
+      {
+       "t": "\"Why do you want to work here?\" the manager asked. \"Because I love books, and I want to learn how a shop works,\" I answered.",
+       "zh": "「你为什么想来这里工作？」经理问。「因为我喜欢书，也想了解店是怎么经营的。」我回答。"
+      },
+      {
+       "t": "She asked about my studies and my free time. Then she showed me the shop and introduced me to the other workers.",
+       "zh": "她问了我的学业和空闲时间，然后带我参观了店，并把我介绍给其他员工。"
+      },
+      {
+       "t": "On Friday she called me. \"You can start next week.\" I was so happy that I told everyone I met.",
+       "zh": "周五她打来电话。「你下周可以来上班了。」我高兴得见谁就跟谁说。"
+      }
+     ],
+     "words": [
+      {
+       "t": "interview",
+       "zh": "面试"
+      },
+      {
+       "t": "manager",
+       "zh": "经理"
+      },
+      {
+       "t": "arrive",
+       "zh": "到达"
+      },
+      {
+       "t": "introduce",
+       "zh": "介绍"
+      },
+      {
+       "t": "shop",
+       "zh": "店铺"
+      },
+      {
+       "t": "answered",
+       "zh": "回答"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "Why do you want to …?",
+       "zh": "你为什么想……？"
+      },
+      {
+       "t": "I arrived ten minutes early.",
+       "zh": "我提前十分钟到了。"
+      }
+     ]
+    },
+    {
+     "id": "en-l24",
+     "level": "l2",
+     "no": 4,
+     "title": "Rain and Umbrellas",
+     "titleZh": "雨天和伞",
+     "scene": "天气 · 借伞",
+     "paras": [
+      {
+       "t": "Yesterday the sky turned grey in the afternoon, and the rain came suddenly. I had no umbrella with me.",
+       "zh": "昨天下午天色变灰，雨突然下了起来。我没带伞。"
+      },
+      {
+       "t": "I waited at the bus stop and watched the people run. Then a girl next to me said, \"Do you want to share mine?\"",
+       "zh": "我在公交站等着，看人们跑着躲雨。旁边的女孩说：「你要一起打我的伞吗？」"
+      },
+      {
+       "t": "We walked under one umbrella and talked about the weather. Her name was Lisa, and she lived in my street.",
+       "zh": "我们共着一把伞走，聊着天气。她叫丽莎，就住在我那条街。"
+      },
+      {
+       "t": "Before she left, she gave me her number. \"Next time you forget your umbrella, just call me,\" she laughed.",
+       "zh": "走之前她给了我她的号码。「下次再忘带伞，就打我电话。」她笑着说。"
+      }
+     ],
+     "words": [
+      {
+       "t": "umbrella",
+       "zh": "雨伞"
+      },
+      {
+       "t": "rain",
+       "zh": "雨"
+      },
+      {
+       "t": "sky",
+       "zh": "天空"
+      },
+      {
+       "t": "suddenly",
+       "zh": "突然"
+      },
+      {
+       "t": "share",
+       "zh": "共用"
+      },
+      {
+       "t": "weather",
+       "zh": "天气"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "I had no … with me.",
+       "zh": "我没带……"
+      },
+      {
+       "t": "Do you want to share mine?",
+       "zh": "你要一起用我的吗？"
+      }
+     ]
+    },
+    {
+     "id": "en-l31",
+     "level": "l3",
+     "no": 1,
+     "title": "A Quiet Weekend Away",
+     "titleZh": "一个安静的周末",
+     "scene": "出行 · 住民宿 · 与人聊天",
+     "paras": [
+      {
+       "t": "For months my friend Anna had been telling me to slow down. \"You work all week and still check your phone on Sunday,\" she said. \"Let's go somewhere quiet for a weekend.\"",
+       "zh": "几个月来朋友安娜一直劝我慢下来。「你整周都在工作，周日还在看手机，」她说，「我们找个清静地方过个周末吧。」"
+      },
+      {
+       "t": "So on Friday evening we took a train to a small town by the sea. The streets were narrow, and the air smelled of salt. We stayed in a guesthouse run by an old couple.",
+       "zh": "周五晚上我们坐火车去了一个海边小城。街道狭窄，空气里有咸味。我们住进一对老夫妇经营的民宿。"
+      },
+      {
+       "t": "\"You look tired,\" the owner said as she poured us tea. \"Here, no one hurries. Eat when you're hungry, sleep when you're sleepy.\" We laughed, but she was serious.",
+       "zh": "「你们看着挺累的，」老板娘倒茶时说，「这儿没人赶时间。饿了就吃，困了就睡。」我们笑了，可她很认真。"
+      },
+      {
+       "t": "That weekend we walked along the beach, read on the porch and cooked dinner together. On Sunday night, sitting by the fire, Anna said, \"This is what my life should feel like.\" I agreed.",
+       "zh": "那个周末我们沿海滩散步、在门廊上看书、一起做晚饭。周日晚上，坐在火边，安娜说：「我的生活就该是这个感觉。」我同意。"
+      },
+      {
+       "t": "On Monday morning the phone rang before six, as usual. I answered it and had to deal with a small problem, but somehow I wasn't angry. Something in me had slowed down.",
+       "zh": "周一早上不到六点，和平时一样，电话响了。我接起来处理了个小问题，但不知怎的没有生气。我身上有什么东西慢下来了。"
+      }
+     ],
+     "words": [
+      {
+       "t": "slow down",
+       "zh": "放慢节奏"
+      },
+      {
+       "t": "narrow",
+       "zh": "狭窄的"
+      },
+      {
+       "t": "salt",
+       "zh": "盐；咸味"
+      },
+      {
+       "t": "porch",
+       "zh": "门廊"
+      },
+      {
+       "t": "somehow",
+       "zh": "不知怎么地"
+      },
+      {
+       "t": "guesthouse",
+       "zh": "民宿/旅舍"
+      },
+      {
+       "t": "owner",
+       "zh": "店主"
+      },
+      {
+       "t": "deal with",
+       "zh": "处理"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "For months …, had been telling me to …",
+       "zh": "几个月来……一直劝我……"
+      },
+      {
+       "t": "… is what … should feel like.",
+       "zh": "……才是……该有的感觉。"
+      },
+      {
+       "t": "as usual",
+       "zh": "和平时一样"
+      }
+     ]
+    },
+    {
+     "id": "en-l32",
+     "level": "l3",
+     "no": 2,
+     "title": "The Old Man at the Corner Shop",
+     "titleZh": "街角小店的老爷爷",
+     "scene": "日常生活 · 人情往来",
+     "paras": [
+      {
+       "t": "There is a small shop at the corner of my street that has been there longer than anyone can remember. It is run by an old man named Mr Park, who opens it every morning at six.",
+       "zh": "我这条街的街角有家小店，历史久到没人说得清。店主是位姓朴的老爷爷，每天六点开门。"
+      },
+      {
+       "t": "Students stop by for drinks on their way to school, and neighbours buy milk and eggs without even asking the price. Mr Park knows everyone's family and asks about them politely.",
+       "zh": "学生上学路上来买饮料，邻居买奶和鸡蛋，连价都不问。朴爷爷认识每家人的情况，还礼貌地问候。"
+      },
+      {
+       "t": "Last winter his shop almost closed. A new supermarket opened nearby, and fewer people came. When the neighbours found out, they started buying things they didn't really need.",
+       "zh": "去年冬天他的店差点关门。附近开了家新超市，来的人少了。邻居们知道后，开始买些其实并不需要的东西。"
+      },
+      {
+       "t": "\"You don't have to do this,\" he said, half embarrassed. \"But it is good to know the street still needs me.\" The shop is still open. On cold days, he gives the children free sweets.",
+       "zh": "「你们不必这样，」他有点不好意思，「但知道这条街还需要我，真好。」店还开着。天冷时，他给孩子们免费糖果。"
+      }
+     ],
+     "words": [
+      {
+       "t": "corner",
+       "zh": "街角"
+      },
+      {
+       "t": "remember",
+       "zh": "记得"
+      },
+      {
+       "t": "neighbours",
+       "zh": "邻居们"
+      },
+      {
+       "t": "supermarket",
+       "zh": "超市"
+      },
+      {
+       "t": "embarrassed",
+       "zh": "不好意思的"
+      },
+      {
+       "t": "politely",
+       "zh": "礼貌地"
+      },
+      {
+       "t": "found out",
+       "zh": "得知"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "There is … that has been there longer than anyone can remember.",
+       "zh": "有一家……，久到没人记得它是什么时候开的。"
+      },
+      {
+       "t": "When … found out, they started …",
+       "zh": "当……得知后，就开始……"
+      },
+      {
+       "t": "half embarrassed",
+       "zh": "有点不好意思地"
+      }
+     ]
+    },
+    {
+     "id": "en-l33",
+     "level": "l3",
+     "no": 3,
+     "title": "Learning to Cook",
+     "titleZh": "学做菜",
+     "scene": "做饭 · 向人请教",
+     "paras": [
+      {
+       "t": "When I moved away from home, I could hardly cook anything. My mother's food had always been on the table, and I had never asked how she made it.",
+       "zh": "离家独立后，我几乎什么菜都不会做。妈妈做的饭总在桌上，我从没问过她怎么做的。"
+      },
+      {
+       "t": "The first months were not easy. I burnt rice twice, and more than once I ate noodles because they were the only thing I could not ruin. But I refused to live like that.",
+       "zh": "头几个月不容易。我把饭煮糊过两次，还不止一次只吃面条，因为那是我唯一弄不坏的东西。但我不想这样过下去。"
+      },
+      {
+       "t": "I called my mother every Sunday and asked her to explain one dish. \"Heat the oil first,\" she would say, \"and don't stir too much. Let it be.\" I wrote everything down in a small notebook.",
+       "zh": "我每个周日给妈妈打电话，请她讲一道菜。「先热油，」她会说，「别翻太多，让它自己待着。」我把这些都记在一个小本子上。"
+      },
+      {
+       "t": "Now, two years later, I can make soup, fish and even a simple cake. My friends often come over for dinner. When they ask me for a recipe, I laugh and say, \"Ask my mother.\"",
+       "zh": "两年过去，现在我会做汤、鱼，甚至简单的蛋糕。朋友常来吃饭。他们向我要菜谱时，我笑着说：「问我妈去。」"
+      }
+     ],
+     "words": [
+      {
+       "t": "hardly",
+       "zh": "几乎不"
+      },
+      {
+       "t": "ruin",
+       "zh": "弄坏"
+      },
+      {
+       "t": "stir",
+       "zh": "搅拌/翻炒"
+      },
+      {
+       "t": "notebook",
+       "zh": "笔记本"
+      },
+      {
+       "t": "recipe",
+       "zh": "菜谱"
+      },
+      {
+       "t": "heat",
+       "zh": "加热"
+      },
+      {
+       "t": "refused",
+       "zh": "拒绝"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "When I …, I could hardly …",
+       "zh": "当我……的时候，我几乎不会……"
+      },
+      {
+       "t": "… would say, \"…\"",
+       "zh": "……总说：「……」"
+      },
+      {
+       "t": "two years later",
+       "zh": "两年后"
+      }
+     ]
+    },
+    {
+     "id": "en-l34",
+     "level": "l3",
+     "no": 4,
+     "title": "A Letter to Myself as a Teenager",
+     "titleZh": "写给少年时的自己",
+     "scene": "劝人 · 谈成长",
+     "paras": [
+      {
+       "t": "If I could write a letter to the boy I used to be, I would start by saying this: you are not as strange as you think.",
+       "zh": "如果我能给曾经那个少年写封信，我会先这样说：你没自己想的那么怪。"
+      },
+      {
+       "t": "At fifteen I spent most evenings worrying. I worried about my marks, my looks, and whether my classmates liked me. I was sure everyone else had it easier.",
+       "zh": "十五岁那几年，我大部分晚上都在发愁：成绩、长相、同学喜不喜欢我。我确信别人都比自己轻松。"
+      },
+      {
+       "t": "Years later I learned that almost everyone has been through the same thing. The people I thought were perfect were also putting on a brave face. In the end, we were all frightened and all pretending.",
+       "zh": "多年后我才发现，几乎每个人都经历过同样的事。那些我以为完美的人也在装勇敢。到头来，大家都害怕，也都在演戏。"
+      },
+      {
+       "t": "So here is what I would say. Be kind to yourself. Try things, even if you fail. Keep the friends who make you feel like yourself. Never compare your inside with other people's outside.",
+       "zh": "所以我只会说这些：对自己好一点；去试，哪怕失败；留住那些让你能做自己的朋友；别再拿自己的内心去比别人的表面。"
+      },
+      {
+       "t": "You have more time than you think, and fewer things to prove. That boy would not believe me, of course. I only hope he would keep the letter until the day he did.",
+       "zh": "你的时间比你以为的多，要证明的事比你以为的少。那个少年当然不会信我。我只希望他把信留着，留到他相信的那天。"
+      }
+     ],
+     "words": [
+      {
+       "t": "worry",
+       "zh": "发愁"
+      },
+      {
+       "t": "marks",
+       "zh": "分数"
+      },
+      {
+       "t": "brave",
+       "zh": "勇敢的"
+      },
+      {
+       "t": "pretend",
+       "zh": "假装"
+      },
+      {
+       "t": "compare",
+       "zh": "比较"
+      },
+      {
+       "t": "frightened",
+       "zh": "害怕的"
+      },
+      {
+       "t": "prove",
+       "zh": "证明"
+      },
+      {
+       "t": "in the end",
+       "zh": "到头来"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "If I could …, I would …",
+       "zh": "如果我能……，我会……"
+      },
+      {
+       "t": "In the end, …",
+       "zh": "到头来，……"
+      },
+      {
+       "t": "Be kind to yourself.",
+       "zh": "对自己好一点。"
+      }
+     ]
+    },
+    {
+     "id": "en-l41",
+     "level": "l4",
+     "no": 1,
+     "title": "The Cost of Being Available",
+     "titleZh": "随时被找到的代价",
+     "scene": "工作方式 · 反思",
+     "paras": [
+      {
+       "t": "A week ago a colleague of mine lost her phone for two days. She had left it in a taxi, and for forty-eight hours she could not be reached. She expected the weekend to be a disaster. It was, by her own account, the most restful one she had had in years.",
+       "zh": "一周前我的一位同事把手机丢了两天，落在了出租车上。四十八小时没人找得到她。她原以为这个周末会一团糟。按她自己的说法，那是她多年来最放松的周末。"
+      },
+      {
+       "t": "Her story is worth thinking about, because most of us no longer choose when we are available. We have quietly accepted that a message should be answered within minutes, that work follows us home, that a quiet hour means something is wrong.",
+       "zh": "她的经历值得想想，因为大多数人已不再能选择自己何时「可被联系」。我们已默默接受：消息几分钟内就该回，工作跟着我们回家，安静一小时就说明出了事。"
+      },
+      {
+       "t": "The problem is not the tools themselves. A phone lets a grandmother see her grandchild and a small team compete with a large one. The problem is that we have allowed the tools to set the pace, as if our attention belonged to whoever was loudest.",
+       "zh": "问题不在工具本身。手机能让外婆看见孙辈，让小团队和大公司竞争。问题在于我们让工具定了节奏，好像我们的注意力属于嗓门最大的人。"
+      },
+      {
+       "t": "What, then, can a reasonable person do? The answer, I think, is not to escape, but to draw a line. Tell people when you will reply, then keep your word. Leave the phone in a drawer for an evening. Notice how quickly the world settles down.",
+       "zh": "那么一个讲道理的人能做什么？我认为答案不是逃离，而是划一条线。告诉别人你何时回复，然后说到做到。把一个晚上把手机放进抽屉。留意世界多快就安静下来。"
+      },
+      {
+       "t": "Being available is not the same as being reliable. The first is a service we owe to machines; the second is a choice we owe to the people who matter. The difference is one we still have time to decide for ourselves.",
+       "zh": "随时在线不等于可靠。前者是对机器的服务，后者是对重要之人的选择。这个区别，我们还有时间自己来决定。"
+      }
+     ],
+     "words": [
+      {
+       "t": "colleague",
+       "zh": "同事"
+      },
+      {
+       "t": "available",
+       "zh": "可联系的"
+      },
+      {
+       "t": "attention",
+       "zh": "注意力"
+      },
+      {
+       "t": "draw a line",
+       "zh": "划清界限"
+      },
+      {
+       "t": "reliable",
+       "zh": "可靠的"
+      },
+      {
+       "t": "by her own account",
+       "zh": "据她自己说"
+      },
+      {
+       "t": "owe",
+       "zh": "归功于/欠"
+      },
+      {
+       "t": "settles down",
+       "zh": "平静下来"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "The problem is not …, [but] …",
+       "zh": "问题不在……，而在……"
+      },
+      {
+       "t": "What, then, can a reasonable person do?",
+       "zh": "那么，一个讲道理的人能做什么？"
+      },
+      {
+       "t": "The difference is one we still have time to decide for ourselves.",
+       "zh": "这个区别，我们还有时间自己决定。"
+      }
+     ]
+    },
+    {
+     "id": "en-l42",
+     "level": "l4",
+     "no": 2,
+     "title": "Why We Forget the Books We Read",
+     "titleZh": "为什么读过就忘",
+     "scene": "学习 · 读书方法",
+     "paras": [
+      {
+       "t": "Most readers have had this experience: you finish a book, feel changed by it, and six months later can hardly remember its central argument. Some people take this as proof that reading is a waste of time. That conclusion, however, misunderstands what reading is for.",
+       "zh": "多数读者都有过这种经历：读完一本书，感觉被改变了；半年后却几乎记不住它的核心论点。有人据此认定读书是浪费时间，可这个结论误解了读书的意义。"
+      },
+      {
+       "t": "Studies of memory suggest that we forget the details of almost everything we read, and we do so on purpose. The brain keeps the pattern, not the page. What remains is not a summary but a way of noticing, a slightly different response to the next idea you meet.",
+       "zh": "关于记忆的研究表明，我们几乎会忘掉读过的所有细节，而且是故意这样。大脑记住的是模式，不是纸页。留下的不是摘要，而是一种观察方式、对下一个想法略微不同的反应。"
+      },
+      {
+       "t": "This is why rereading a good book a few years later is rarely boring. You are not meeting the same person. The text is unchanged, but the reader has been rewritten by the life in between.",
+       "zh": "这就是为什么几年后重读好书很少无聊。你遇到的不是同一个人。文字没变，读的人却已被中间的生活改写。"
+      },
+      {
+       "t": "None of this means that all reading is equally valuable. We can skim for news and plunge into what deserves more. The real risk is not forgetting, but reading only what we can quote, never what we can think with.",
+       "zh": "这并不意味着什么书都一样有价值。我们可以扫读新闻，也可以沉潜进值得细读的东西。真正的风险不是遗忘，而是只读能引用的，从不读能用来思考的。"
+      },
+      {
+       "t": "So the next time you cannot recall a book, do not be disappointed. Ask instead what has changed in the way you now see the world, and you may find that nothing was lost at all.",
+       "zh": "所以下次想不起一本书时，不必失望。不如问问自己看世界的方式哪里变了，你可能会发现，什么都没丢。"
+      }
+     ],
+     "words": [
+      {
+       "t": "argument",
+       "zh": "论点"
+      },
+      {
+       "t": "on purpose",
+       "zh": "故意地"
+      },
+      {
+       "t": "pattern",
+       "zh": "模式"
+      },
+      {
+       "t": "reread",
+       "zh": "重读"
+      },
+      {
+       "t": "plunge",
+       "zh": "投身/沉潜"
+      },
+      {
+       "t": "skim",
+       "zh": "浏览"
+      },
+      {
+       "t": "rewritten by",
+       "zh": "被……改写"
+      },
+      {
+       "t": "recall",
+       "zh": "想起"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "What remains is not …, but …",
+       "zh": "留下的不是……，而是……"
+      },
+      {
+       "t": "None of this means that …",
+       "zh": "这并不意味着……"
+      },
+      {
+       "t": "The real risk is not …, but …",
+       "zh": "真正的风险不是……，而是……"
+      }
+     ]
+    },
+    {
+     "id": "en-l43",
+     "level": "l4",
+     "no": 3,
+     "title": "Small Town, Slow Growth",
+     "titleZh": "小城，慢发展",
+     "scene": "城乡变化 · 议论",
+     "paras": [
+      {
+       "t": "For the past decade, young people from this town have left for the cities in search of better pay. Every year the town hall posts a notice asking who has come back, and every year the number is smaller.",
+       "zh": "过去十年，这座小镇的年轻人为了更好的收入去往城市。每年镇政府都贴出通告，问有谁回来了，而每年这个数字都在变小。"
+      },
+      {
+       "t": "Yet something is beginning to change. Last year three families opened a bakery, a shared workshop and a small guesthouse in buildings that had been empty for years. They did not come back because they had failed; they came back because they had learned something worth bringing.",
+       "zh": "不过，有些东西开始变了。去年有三家人，在空置多年的楼里开了一家面包房、一间共享工坊和一间小旅舍。他们回来不是因为失败了，而是因为带回了值得带回来的东西。"
+      },
+      {
+       "t": "Not everyone approves. Some older residents argue that these newcomers will bring city habits and city prices, and that the town was fine as it was. They have a point. Change of any kind carries a cost, and those who bear it are rarely the ones who propose it.",
+       "zh": "并非人人都赞成。一些年长的居民认为，这些新来的人会带来城市的习惯和价格，小镇本来挺好。他们说得有道理。任何变化都有代价，而承担代价的往往不是提议的人。"
+      },
+      {
+       "t": "But the alternative is not a town that stays the same; it is a town that fades. A place can remain rooted only if its people keep finding reasons to stay. The question, then, is not whether to change, but how to change without losing what made the place worth returning to.",
+       "zh": "但另一种结果不是一成不变的小镇，而是逐渐消失的小镇。一个地方要扎根，人们就得不断找到留下的理由。于是问题不是要不要变，而是如何变，又不丢掉让这地方值得回来的东西。"
+      },
+      {
+       "t": "That answer will not be written by any one group. It will be built slowly, in arguments at the market, in choices about work and family, in the stubborn belief that a smaller life is not necessarily a smaller world.",
+       "zh": "这个答案不会由哪一方独自写出。它会慢慢被建造出来：在市场上的争论里，在关于工作和家庭的选择里，在那种固执的信念里——更小的生活，不一定是更小的世界。"
+      }
+     ],
+     "words": [
+      {
+       "t": "decade",
+       "zh": "十年"
+      },
+      {
+       "t": "in search of",
+       "zh": "寻找"
+      },
+      {
+       "t": "approve",
+       "zh": "赞成"
+      },
+      {
+       "t": "resident",
+       "zh": "居民"
+      },
+      {
+       "t": "alternative",
+       "zh": "另一种选择"
+      },
+      {
+       "t": "rooted",
+       "zh": "扎根的"
+      },
+      {
+       "t": "stubborn",
+       "zh": "固执的"
+      },
+      {
+       "t": "have a point",
+       "zh": "有道理"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "Not everyone approves.",
+       "zh": "并非人人赞成。"
+      },
+      {
+       "t": "They have a point.",
+       "zh": "他们说得有道理。"
+      },
+      {
+       "t": "The question is not whether to …, but how to …",
+       "zh": "问题不是要不要……，而是如何……"
+      }
+     ]
+    },
+    {
+     "id": "en-l44",
+     "level": "l4",
+     "no": 4,
+     "title": "What We Lose When We Stop Listening",
+     "titleZh": "不再倾听时，我们失去了什么",
+     "scene": "沟通 · 反思",
+     "paras": [
+      {
+       "t": "Listening looks easy. You sit still, you keep quiet, and someone else talks. Yet anyone who has been on the other side of a poor listener knows how lonely it can be. The other person is not silent; they are simply waiting for their turn to speak.",
+       "zh": "倾听看起来容易。你坐着不动、保持安静，别人说。可任何面对过糟糕听众的人都知道这有多孤独。对方并没有沉默，只是等着轮到自己说。"
+      },
+      {
+       "t": "Real listening is harder than it seems because it asks us to suspend our own opinion. We are trained to reply, to correct, to win. When a friend tells us about a problem, our first instinct is often to offer a solution before we have understood the problem.",
+       "zh": "真正的倾听比看上去难，因为它要求我们暂时放下自己的看法。我们被训练成要回应、要纠正、要赢。朋友讲一个问题时，我们的第一反应常常是在理解问题之前就给出办法。"
+      },
+      {
+       "t": "A doctor I once met described it simply. \"When a patient talks,\" she said, \"the most useful thing I can do is to let them finish. Half the diagnosis is in what they say after they think they have said everything.\"",
+       "zh": "我曾见过一位医生，她说得很朴素：「病人说话时，我能做的最有用的事，就是让他们说完。一半的诊断，在他们以为说完之后才说出来。」"
+      },
+      {
+       "t": "The same holds outside the clinic. A teacher who lets a student finish may hear what was never written on the test. A partner who listens without planning a reply may learn what the other person has been trying to say for months.",
+       "zh": "诊室之外也一样。让学生说完的老师，可能听到试卷上从未写出的东西。不带「准备回应」去听的人，可能听到对方几个月来一直想说却没说的。"
+      },
+      {
+       "t": "We are told that speaking well is the mark of a clever person. It might be truer to say that being heard is what makes people brave enough to speak at all. If we value the second, we must learn to practise the first, and that begins with a silence we actually choose.",
+       "zh": "人们说会说话是聪明的标志。更真实地说，也许是被听见，才让人敢开口。如果我们看重后者，就得学做前者，而这从一次真正选择的沉默开始。"
+      }
+     ],
+     "words": [
+      {
+       "t": "lonely",
+       "zh": "孤独的"
+      },
+      {
+       "t": "suspend",
+       "zh": "暂时放下"
+      },
+      {
+       "t": "instinct",
+       "zh": "本能"
+      },
+      {
+       "t": "diagnosis",
+       "zh": "诊断"
+      },
+      {
+       "t": "clinic",
+       "zh": "诊所"
+      },
+      {
+       "t": "partner",
+       "zh": "伴侣"
+      },
+      {
+       "t": "practise",
+       "zh": "练习/实践"
+      },
+      {
+       "t": "keep quiet",
+       "zh": "保持安静"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "Yet anyone who has … knows how … it can be.",
+       "zh": "然而任何……过的人都知道这有多……"
+      },
+      {
+       "t": "The same holds outside …",
+       "zh": "在……之外也一样。"
+      },
+      {
+       "t": "It might be truer to say that …",
+       "zh": "更真实地说，也许……"
+      }
      ]
     }
    ],
    "patterns": [
     {
      "id": "en-p1",
-     "cat": "开头点题",
+     "level": "l1",
+     "cat": "打招呼 · 开口",
      "items": [
-      { "t": "In recent years, ... has become a topic of heated discussion.", "zh": "近年来……已成为热议话题。" },
-      { "t": "Few issues are more relevant to students today than ...", "zh": "如今很少有比……更切中学生的问题。" },
-      { "t": "When asked about ..., people's opinions vary widely.", "zh": "问起……，人们看法差别很大。" }
+      {
+       "t": "Good morning. My name is …",
+       "zh": "早上好，我叫……"
+      },
+      {
+       "t": "Nice to meet you.",
+       "zh": "很高兴认识你。"
+      },
+      {
+       "t": "How are you today?",
+       "zh": "你今天怎么样？"
+      }
      ]
     },
     {
      "id": "en-p2",
-     "cat": "表明观点",
+     "level": "l1",
+     "cat": "点单 · 买东西",
      "items": [
-      { "t": "From my perspective, ... deserves more attention than it usually gets.", "zh": "在我看来，……得到的关注还远远不够。" },
-      { "t": "I am convinced that the benefits of ... far outweigh its costs.", "zh": "我相信……的好处远大于代价。" },
-      { "t": "It seems reasonable to argue that ...", "zh": "可以合理地说……" }
+      {
+       "t": "I'd like a cup of tea, please.",
+       "zh": "请给我一杯茶。"
+      },
+      {
+       "t": "How much is it?",
+       "zh": "多少钱？"
+      },
+      {
+       "t": "Can I pay by phone?",
+       "zh": "能手机支付吗？"
+      }
      ]
     },
     {
      "id": "en-p3",
-     "cat": "举例论证",
+     "level": "l2",
+     "cat": "问路 · 坐车",
      "items": [
-      { "t": "A case in point is ...", "zh": "一个恰当的例子是……" },
-      { "t": "Take ... as an example.", "zh": "以……为例。" },
-      { "t": "This is illustrated by the fact that ...", "zh": "……这一事实可以说明。" }
+      {
+       "t": "Could you tell me the way to …?",
+       "zh": "能告诉我去……怎么走吗？"
+      },
+      {
+       "t": "Which stop is the closest?",
+       "zh": "哪一站最近？"
+      },
+      {
+       "t": "How long does it take to get there?",
+       "zh": "到那儿要多久？"
+      }
      ]
     },
     {
      "id": "en-p4",
-     "cat": "让步转折",
+     "level": "l2",
+     "cat": "看病 · 求助",
      "items": [
-      { "t": "While it is true that ..., it does not follow that ...", "zh": "……固然不假，但不能因此推出……" },
-      { "t": "Granted, ...; even so, ...", "zh": "就算……；即便如此，……" },
-      { "t": "Much as I appreciate ..., I cannot ignore ...", "zh": "我很认可……，但不能忽视……" }
+      {
+       "t": "I'm afraid I've caught a cold.",
+       "zh": "我好像感冒了。"
+      },
+      {
+       "t": "Could you help me with this?",
+       "zh": "你能帮我弄一下这个吗？"
+      },
+      {
+       "t": "What should I do if …?",
+       "zh": "如果……我该怎么办？"
+      }
      ]
     },
     {
      "id": "en-p5",
-     "cat": "因果分析",
+     "level": "l3",
+     "cat": "讲经历",
      "items": [
-      { "t": "The reason for this lies in ...", "zh": "原因在于……" },
-      { "t": "This, in turn, leads to ...", "zh": "这反过来又导致……" },
-      { "t": "As a result, ... has become increasingly common.", "zh": "结果，……越来越普遍。" }
+      {
+       "t": "Last weekend something happened that I still think about.",
+       "zh": "上周末发生了一件事，我现在还在想。"
+      },
+      {
+       "t": "At first I thought nothing of it, but …",
+       "zh": "起初我没当回事，但是……"
+      },
+      {
+       "t": "It turned out that …",
+       "zh": "结果发现……"
+      }
      ]
     },
     {
      "id": "en-p6",
-     "cat": "结尾总结",
+     "level": "l4",
+     "cat": "议论 · 表达观点",
      "items": [
-      { "t": "In conclusion, ... is not a luxury but a necessity.", "zh": "总之，……不是奢侈品而是必需品。" },
-      { "t": "Only by ... can we truly ...", "zh": "只有……，我们才能真正……" },
-      { "t": "To sum up, the key is to ...", "zh": "概括地说，关键在于……" }
+      {
+       "t": "In my view, the real problem is not … but …",
+       "zh": "在我看来，真正的问题不是……而是……"
+      },
+      {
+       "t": "There is some truth in this, but it is only half the picture.",
+       "zh": "这话有些道理，但只说对了一半。"
+      }
      ]
     }
    ],
    "chunks": [
     {
      "id": "en-c1",
-     "topic": "教育学习",
+     "level": "l1",
+     "topic": "衣食住行",
      "items": [
-      { "t": "acquire knowledge", "zh": "获取知识" },
-      { "t": "a solid foundation", "zh": "扎实的基础" },
-      { "t": "learn through practice", "zh": "在实践中学习" },
-      { "t": "broaden one's horizons", "zh": "开阔眼界" }
+      {
+       "t": "a cup of tea",
+       "zh": "一杯茶"
+      },
+      {
+       "t": "have breakfast",
+       "zh": "吃早饭"
+      },
+      {
+       "t": "take the bus",
+       "zh": "坐公交"
+      },
+      {
+       "t": "the way home",
+       "zh": "回家的路"
+      },
+      {
+       "t": "a nice day",
+       "zh": "美好的一天"
+      }
      ]
     },
     {
      "id": "en-c2",
-     "topic": "科技网络",
+     "level": "l1",
+     "topic": "待人接物",
      "items": [
-      { "t": "digital literacy", "zh": "数字素养" },
-      { "t": "social media platforms", "zh": "社交平台" },
-      { "t": "screen time", "zh": "屏幕使用时间" },
-      { "t": "technological progress", "zh": "技术进步" }
+      {
+       "t": "excuse me",
+       "zh": "打扰一下"
+      },
+      {
+       "t": "thank you very much",
+       "zh": "非常感谢"
+      },
+      {
+       "t": "never mind",
+       "zh": "没关系"
+      },
+      {
+       "t": "see you later",
+       "zh": "回头见"
+      },
+      {
+       "t": "take care",
+       "zh": "保重"
+      }
      ]
     },
     {
      "id": "en-c3",
-     "topic": "环境健康",
+     "level": "l3",
+     "topic": "说话做事",
      "items": [
-      { "t": "protect the environment", "zh": "保护环境" },
-      { "t": "sustainable development", "zh": "可持续发展" },
-      { "t": "a healthy lifestyle", "zh": "健康的生活方式" },
-      { "t": "raise public awareness", "zh": "提高公众意识" }
+      {
+       "t": "make up one's mind",
+       "zh": "下定决心"
+      },
+      {
+       "t": "keep one's word",
+       "zh": "说到做到"
+      },
+      {
+       "t": "slow down",
+       "zh": "慢下来"
+      },
+      {
+       "t": "deal with a problem",
+       "zh": "处理问题"
+      },
+      {
+       "t": "get along well with",
+       "zh": "与……相处融洽"
+      }
      ]
     },
     {
      "id": "en-c4",
-     "topic": "工作职业",
+     "level": "l4",
+     "topic": "表达评价",
      "items": [
-      { "t": "job satisfaction", "zh": "工作满意度" },
-      { "t": "work-life balance", "zh": "工作与生活的平衡" },
-      { "t": "career development", "zh": "职业发展" },
-      { "t": "remote work", "zh": "远程办公" }
-     ]
-    },
-    {
-     "id": "en-c5",
-     "topic": "社会文化",
-     "items": [
-      { "t": "cultural diversity", "zh": "文化多样性" },
-      { "t": "traditional values", "zh": "传统价值观" },
-      { "t": "social responsibility", "zh": "社会责任" },
-      { "t": "mutual understanding", "zh": "相互理解" }
-     ]
-    },
-    {
-     "id": "en-c6",
-     "topic": "个人成长",
-     "items": [
-      { "t": "build confidence", "zh": "建立自信" },
-      { "t": "step out of one's comfort zone", "zh": "走出舒适区" },
-      { "t": "learn from failure", "zh": "从失败中学习" },
-      { "t": "stick to one's goals", "zh": "坚持目标" }
+      {
+       "t": "It's worth thinking about.",
+       "zh": "这值得想想。"
+      },
+      {
+       "t": "to some extent",
+       "zh": "某种程度上"
+      },
+      {
+       "t": "on the whole",
+       "zh": "总体而言"
+      },
+      {
+       "t": "There's no easy answer.",
+       "zh": "没有简单的答案。"
+      },
+      {
+       "t": "look at it from another angle",
+       "zh": "换个角度看"
+      }
      ]
     }
    ]
   },
   "ja": {
-   "essays": [
+   "lessons": [
     {
-     "id": "ja-e1",
-     "exam": "N2 作文",
-     "title": "読書の習慣について",
-     "titleZh": "关于读书的习惯",
-     "topic": "读书学习",
+     "id": "ja-l11",
+     "level": "l1",
+     "no": 1,
+     "title": "はじめまして",
+     "titleZh": "初次见面",
+     "scene": "自我介绍 · 寒暄",
      "paras": [
       {
-       "t": "最近、電車の中で本を読む人の姿をあまり見かけなくなった。スマートフォンを見る人が増えたからだ。しかし、読書が持つ価値は決して小さくなっていない。",
-       "zh": "开头：现象——车上读书的人少了，但读书的价值没缩水。"
+       "t": "はじめまして。田中です。東京から来ました。",
+       "zh": "初次见面，我姓田中，从东京来的。"
       },
       {
-       "t": "読書の一番の魅力は、自分のペースで考える時間が持てることだ。画面のように次々と情報が流れてこないので、一つの場面をじっくり想像することができる。",
-       "zh": "魅力：按自己的节奏想事，画面不会一条条推着你走。"
+       "t": "私は日本語の学生です。毎日、学校で勉強しています。",
+       "zh": "我是日语学生，每天在学校学习。"
       },
       {
-       "t": "習慣にするコツは、最初から大きな目標を立てないことだ。寝る前の十分だけ、好きなジャンルの本を読む。それだけで、一か月後には一冊読み終えている。",
-       "zh": "诀窍：别一开始就定大目标，睡前十分钟、读喜欢的题材。"
+       "t": "趣味は音楽です。週末はよく友達と歌を歌います。どうぞよろしくお願いします。",
+       "zh": "我的爱好是音乐，周末常和朋友唱歌。请多关照。"
       },
       {
-       "t": "読書は義務ではなく、長く付き合える友達のようなものだ。忙しい毎日の中に、自分だけの静かな時間を作ってほしい。",
-       "zh": "收尾：读书是能长期相处的朋友，请在忙里留一段自己的安静时间。"
+       "t": "こちらこそ、よろしくお願いします。一緒に勉強しましょう。",
+       "zh": "彼此彼此，请多关照。一起学习吧。"
+      }
+     ],
+     "words": [
+      {
+       "t": "はじめまして",
+       "zh": "初次见面"
+      },
+      {
+       "t": "毎日",
+       "zh": "每天"
+      },
+      {
+       "t": "勉強",
+       "zh": "学习"
+      },
+      {
+       "t": "趣味",
+       "zh": "爱好"
+      },
+      {
+       "t": "友達",
+       "zh": "朋友"
+      },
+      {
+       "t": "一緒に",
+       "zh": "一起"
       }
      ],
      "exprs": [
-      { "t": "〜の一番の魅力は…ことだ", "zh": "……最大的魅力在于……" },
-      { "t": "〜するコツは…ないことだ", "zh": "做……的诀窍是不……" }
+      {
+       "t": "〜です・〜ます",
+       "zh": "礼貌体：……是/……做"
+      },
+      {
+       "t": "〜から来ました",
+       "zh": "来自……"
+      },
+      {
+       "t": "どうぞよろしくお願いします",
+       "zh": "请多多关照"
+      }
      ]
     },
     {
-     "id": "ja-e2",
-     "exam": "N2 作文",
-     "title": "スマートフォンとの付き合い方",
-     "titleZh": "与手机的相处方式",
-     "topic": "科技生活",
+     "id": "ja-l12",
+     "level": "l1",
+     "no": 2,
+     "title": "お店で",
+     "titleZh": "在店里",
+     "scene": "点单 · 买东西",
      "paras": [
       {
-       "t": "スマートフォンは今や生活の一部であり、持たない生活は考えにくい。しかし、便利さの裏で、私たちは知らず知らずのうちに時間を失っている。",
-       "zh": "开头：手机已是生活一部分，但方便的背面是悄悄流失的时间。"
+       "t": "すみません、コーヒーを一つください。",
+       "zh": "不好意思，给我一杯咖啡。"
       },
       {
-       "t": "気がつくと、一時間も画面を見ていたという経験は誰にでもあるだろう。問題は使うことではなく、使われてしまうことだ。",
-       "zh": "问题不在「用手机」，而在「被手机用」——回过神已过一小时。"
+       "t": "はい、すぐお持ちします。ケーキもいかがですか。",
+       "zh": "好的，马上给您拿来。要不要来块蛋糕？"
       },
       {
-       "t": "私が実践しているのは、寝る前一時間はスマホを別の部屋に置くというルールだ。最初は落ち着かなかったが、二週間もすると読書の時間が戻ってきた。",
-       "zh": "具体做法：睡前手机放别的房间；两周后读书时间回来了。"
+       "t": "じゃあ、チーズケーキもお願いします。おいくらですか。",
+       "zh": "那也麻烦来一块芝士蛋糕。多少钱？"
       },
       {
-       "t": "道具は、使い方を決めるのは自分でありたい。距離を意識してこそ、スマートフォンは本当に便利な道具になる。",
-       "zh": "收尾：想自己拿主意；有了距离感，手机才是真方便。"
+       "t": "コーヒーとケーキで、千二百円です。ありがとうございました。",
+       "zh": "咖啡加蛋糕，一千二百日元。谢谢光临。"
+      }
+     ],
+     "words": [
+      {
+       "t": "ください",
+       "zh": "请给我"
+      },
+      {
+       "t": "ケーキ",
+       "zh": "蛋糕"
+      },
+      {
+       "t": "いくら",
+       "zh": "多少钱"
+      },
+      {
+       "t": "千",
+       "zh": "千"
+      },
+      {
+       "t": "お願いします",
+       "zh": "麻烦您"
+      },
+      {
+       "t": "いかが",
+       "zh": "怎么样"
       }
      ],
      "exprs": [
-      { "t": "〜という経験は誰にでもあるだろう", "zh": "……这种经历谁都有吧" },
-      { "t": "〜でありたい", "zh": "希望自己是……" }
+      {
+       "t": "〜を一つください",
+       "zh": "请给我一个……"
+      },
+      {
+       "t": "〜もいかがですか",
+       "zh": "……也来一份怎样？"
+      },
+      {
+       "t": "〜で、〜円です",
+       "zh": "一共……日元"
+      }
      ]
     },
     {
-     "id": "ja-e3",
-     "exam": "N1 意見文",
-     "title": "大学教育に求められるもの",
-     "titleZh": "大学教育应有的样子",
-     "topic": "教育学习",
+     "id": "ja-l13",
+     "level": "l1",
+     "no": 3,
+     "title": "電車の中で",
+     "titleZh": "电车上",
+     "scene": "问路 · 坐车",
      "paras": [
       {
-       "t": "大学は何のためにあるのか。この問いは、就職難が続く今こそ真剣に考えられるべきだ。",
-       "zh": "开头：大学是干什么的；就业难之际更该认真想。"
+       "t": "すみません、この電車は新宿に行きますか。",
+       "zh": "打扰一下，这趟电车到新宿吗？"
       },
       {
-       "t": "実用的な技能を身につけさせることは、確かに大学の役割の一つである。しかし、それだけならば、大学は職業訓練所と変わらない。",
-       "zh": "让步：教技能确是一部分；但只做这个，大学就和职业训练所一样。"
+       "t": "いいえ、この電車は止まりません。三番線の快速に乗ってください。",
+       "zh": "不到。这趟车不停。请坐三号线的快速车。"
       },
       {
-       "t": "一方で、教養だけを重んじて社会との接点を失えば、学生は卒業後に戸惑うことになる。知識と現場をつなぐ仕組みが必要だ。",
-       "zh": "另一方面：只顾教养、脱离社会，毕业就茫然；要知识连着现场。"
+       "t": "何分ぐらいかかりますか。",
+       "zh": "大概要几分钟？"
       },
       {
-       "t": "答えは二者択一ではない。専門性と幅広い教養を往復させることで、変化の激しい時代を生き抜く力が育つのである。",
-       "zh": "收尾：不是二选一，来回于专业与教养之间，才长得出活过剧变时代的力量。"
+       "t": "十分ぐらいでしょう。次の駅で乗り換えるといいですよ。",
+       "zh": "大概十分钟吧。在下一站换车就行了。"
+      }
+     ],
+     "words": [
+      {
+       "t": "電車",
+       "zh": "电车"
+      },
+      {
+       "t": "止まりません",
+       "zh": "不停"
+      },
+      {
+       "t": "快速",
+       "zh": "快速"
+      },
+      {
+       "t": "乗り換える",
+       "zh": "换乘"
+      },
+      {
+       "t": "駅",
+       "zh": "车站"
+      },
+      {
+       "t": "ぐらい",
+       "zh": "大约"
       }
      ],
      "exprs": [
-      { "t": "〜こそ〜べきだ", "zh": "正因为……才应该……" },
-      { "t": "二者択一ではない", "zh": "不是二选一" }
+      {
+       "t": "〜に行きますか",
+       "zh": "到……吗？"
+      },
+      {
+       "t": "〜てください",
+       "zh": "请……"
+      },
+      {
+       "t": "〜といいですよ",
+       "zh": "……就好了"
+      }
      ]
     },
     {
-     "id": "ja-e4",
-     "exam": "N1 意見文",
-     "title": "働き方の多様化について",
-     "titleZh": "工作方式的多样化",
-     "topic": "工作职业",
+     "id": "ja-l14",
+     "level": "l1",
+     "no": 4,
+     "title": "天気の話",
+     "titleZh": "聊天气",
+     "scene": "天气 · 约人出门",
      "paras": [
       {
-       "t": "在宅勤務、副業、週休三日——働き方の選択肢はこの十年で急速に増えた。",
-       "zh": "开头：居家、副业、周休三天——十年里选择骤增。"
+       "t": "今日はいい天気ですね。",
+       "zh": "今天天气真好。"
       },
       {
-       "t": "多様化の最大の利点は、一人ひとりが自分の事情に合った働き方を選べることだ。子育て中の人、介護を抱える人にとって、これは大きな救いとなる。",
-       "zh": "最大好处：各按各的情况选；育儿、照护的人是真正的解脱。"
+       "t": "ほんとうに。でも、午後から雨が降るそうですよ。",
+       "zh": "是啊。不过据说下午会下雨。"
       },
       {
-       "t": "ただし、自由には責任が伴う。会社と個人の距離が広がるほど、評価や連絡のルールを明確にしなければ、信頼は簡単に崩れる。",
-       "zh": "让步：自由伴责任；距离一拉开，评价与联系规则不清，信任就塌。"
+       "t": "そうですか。じゃあ、出かけるときは傘を持っていきましょう。",
+       "zh": "是吗？那出门的时候带把伞吧。"
       },
       {
-       "t": "制度を増やすことより、互いの事情を理解する文化を育てることのほうが、実は難しい。そこにこそ、これからの職場の課題がある。",
-       "zh": "收尾：比加制度更难的是理解彼此处境的文化；这才是往后的课题。"
+       "t": "いいですね。雨が止んだら、一緒に公園を散歩しましょう。",
+       "zh": "好啊。雨停了就一起去公园散步吧。"
+      }
+     ],
+     "words": [
+      {
+       "t": "天気",
+       "zh": "天气"
+      },
+      {
+       "t": "午後",
+       "zh": "下午"
+      },
+      {
+       "t": "降る",
+       "zh": "下（雨/雪）"
+      },
+      {
+       "t": "傘",
+       "zh": "伞"
+      },
+      {
+       "t": "散歩",
+       "zh": "散步"
+      },
+      {
+       "t": "止んだら",
+       "zh": "停了的话"
       }
      ],
      "exprs": [
-      { "t": "〜には責任が伴う", "zh": "……伴随责任" },
-      { "t": "〜することのほうが難しい", "zh": "……反而更难" }
+      {
+       "t": "〜そうです",
+       "zh": "据说……"
+      },
+      {
+       "t": "〜のはどうですか",
+       "zh": "……怎么样？"
+      },
+      {
+       "t": "〜たら",
+       "zh": "如果……的话"
+      }
+     ]
+    },
+    {
+     "id": "ja-l21",
+     "level": "l2",
+     "no": 1,
+     "title": "引っ越しの日",
+     "titleZh": "搬家那天",
+     "scene": "租房 · 邻里",
+     "paras": [
+      {
+       "t": "先週、駅の近くのアパートに引っ越しました。前の部屋は駅から遠くて、家賃も高かったからです。",
+       "zh": "上周我搬到了车站附近的公寓。因为以前的房子离车站远，房租也贵。"
+      },
+      {
+       "t": "引っ越しの日はとても忙しかったです。友達が荷物を運ぶのを手伝ってくれました。",
+       "zh": "搬家那天特别忙，朋友帮我搬了行李。"
+      },
+      {
+       "t": "夕方、隣の部屋の人が「お茶でもどうですか」と誘ってくれました。何か困ったことがあったら、いつでも言ってください、とも言いました。",
+       "zh": "傍晚，隔壁房间的人请我一起喝茶，还说我要是有什么难处，随时都可以说。"
+      },
+      {
+       "t": "新しい部屋は少し狭いですが、窓から大きな公園が見えます。もうこの町が好きになりました。",
+       "zh": "新房子虽然小了点，但从窗户能看到大公园。我已经喜欢上这个小镇了。"
+      }
+     ],
+     "words": [
+      {
+       "t": "引っ越し",
+       "zh": "搬家"
+      },
+      {
+       "t": "家賃",
+       "zh": "房租"
+      },
+      {
+       "t": "荷物",
+       "zh": "行李"
+      },
+      {
+       "t": "手伝ってくれました",
+       "zh": "帮了我"
+      },
+      {
+       "t": "隣",
+       "zh": "隔壁"
+      },
+      {
+       "t": "狭い",
+       "zh": "狭窄"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜てくれました",
+       "zh": "（别人）为我做了……"
+      },
+      {
+       "t": "〜からです",
+       "zh": "因为……"
+      },
+      {
+       "t": "いつでも〜してください",
+       "zh": "随时请……"
+      }
+     ]
+    },
+    {
+     "id": "ja-l22",
+     "level": "l2",
+     "no": 2,
+     "title": "病院で",
+     "titleZh": "在医院",
+     "scene": "看病 · 买药",
+     "paras": [
+      {
+       "t": "今朝から熱があって、のども痛いので、病院へ行きました。",
+       "zh": "从今早开始发烧，嗓子也疼，所以去了医院。"
+      },
+      {
+       "t": "医者は「かぜですね。この薬を一日三回飲んで、お風呂はやめて、早く寝てください」と言いました。",
+       "zh": "医生说：「是感冒。这个药一天吃三次，别泡澡，早点睡。」"
+      },
+      {
+       "t": "「仕事はどうしましょうか」と聞くと、「ばんごう一日休んだほうがいいです」と答えました。",
+       "zh": "我问「工作怎么办」，他回答说：「最好先休息一天。」"
+      },
+      {
+       "t": "帰りに果物を買ってきました。早く元気になりたいです。",
+       "zh": "回家路上买了水果。真想快点好起来。"
+      }
+     ],
+     "words": [
+      {
+       "t": "熱",
+       "zh": "发烧"
+      },
+      {
+       "t": "のど",
+       "zh": "嗓子"
+      },
+      {
+       "t": "薬",
+       "zh": "药"
+      },
+      {
+       "t": "飲んで",
+       "zh": "服用"
+      },
+      {
+       "t": "休んだほうがいい",
+       "zh": "最好休息"
+      },
+      {
+       "t": "果物",
+       "zh": "水果"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜ので",
+       "zh": "因为（客观原因）"
+      },
+      {
+       "t": "〜たほうがいいです",
+       "zh": "最好……"
+      },
+      {
+       "t": "〜たいです",
+       "zh": "想……"
+      }
+     ]
+    },
+    {
+     "id": "ja-l23",
+     "level": "l2",
+     "no": 3,
+     "title": "アルバイトの面接",
+     "titleZh": "打工面试",
+     "scene": "找工作 · 打工",
+     "paras": [
+      {
+       "t": "昨日、駅前の本屋でアルバイトの面接を受けました。",
+       "zh": "昨天在车站前的书店参加了打工面试。"
+      },
+      {
+       "t": "店長に「どうしてこの店で働きたいんですか」と聞かれて、「本が好きで、お店の仕事もやってみたいから」と答えました。",
+       "zh": "店长问我：「为什么想来这家店工作？」我回答：「因为我喜欢书，也想试试店里的工作。」"
+      },
+      {
+       "t": "それから、週に何回働けるかや、いつから始められるかを聞かれました。",
+       "zh": "然后他问我一周能工作几次，什么时候能开始。"
+      },
+      {
+       "t": "面接のあと、店長が「来週から来てくれると助かります」と言ったので、とてもうれしかったです。",
+       "zh": "面试后，店长说「你下周能来的话就帮大忙了」，我特别高兴。"
+      }
+     ],
+     "words": [
+      {
+       "t": "アルバイト",
+       "zh": "打工"
+      },
+      {
+       "t": "面接",
+       "zh": "面试"
+      },
+      {
+       "t": "店長",
+       "zh": "店长"
+      },
+      {
+       "t": "働きたい",
+       "zh": "想工作"
+      },
+      {
+       "t": "助かります",
+       "zh": "帮大忙"
+      },
+      {
+       "t": "週",
+       "zh": "周"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜と聞かれて",
+       "zh": "被问到……"
+      },
+      {
+       "t": "〜から",
+       "zh": "因为……（主观原因）"
+      },
+      {
+       "t": "〜と助かります",
+       "zh": "……的话就帮大忙了"
+      }
+     ]
+    },
+    {
+     "id": "ja-l24",
+     "level": "l2",
+     "no": 4,
+     "title": "雨のバス停",
+     "titleZh": "雨天的公交站",
+     "scene": "天气 · 陌生人搭话",
+     "paras": [
+      {
+       "t": "昨日の午後、急に雨が降り出して、傘を持っていなかったので、バス停の屋根の下で待っていました。",
+       "zh": "昨天下午突然下起雨来，我没带伞，就在公交站的棚子下等着。"
+      },
+      {
+       "t": "すると、隣にいた女の人が「よかったら、傘に入りますか」と声をかけてくれました。",
+       "zh": "这时旁边的女郎对我说：「愿意的话，一起撑伞吧。」"
+      },
+      {
+       "t": "遠慮しながらお願いすると、「雨、いつまで続くんでしょうね」と笑いました。話しているうちに、バスが来ました。",
+       "zh": "我有点不好意思地答应了。她笑着说：「这雨不知道要下到什么时候呢。」聊着聊着，公交车来了。"
+      },
+      {
+       "t": "降りる時、その人は「風邪をひかないように」と言って、先に降りていきました。知らない人でも、気持ちが温かくなりますね。",
+       "zh": "下车时，她说「别感冒了」，先下车走了。即使是陌生人也让人心里暖暖的。"
+      }
+     ],
+     "words": [
+      {
+       "t": "急に",
+       "zh": "突然"
+      },
+      {
+       "t": "屋根",
+       "zh": "屋顶/棚"
+      },
+      {
+       "t": "声をかけて",
+       "zh": "搭话"
+      },
+      {
+       "t": "遠慮",
+       "zh": "客气"
+      },
+      {
+       "t": "風邪をひかない",
+       "zh": "不感冒"
+      },
+      {
+       "t": "続く",
+       "zh": "持续"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜てくれる",
+       "zh": "（别人）为我做……"
+      },
+      {
+       "t": "〜うちに",
+       "zh": "在……期间"
+      },
+      {
+       "t": "〜ないように",
+       "zh": "为了不……；别……"
+      }
+     ]
+    },
+    {
+     "id": "ja-l31",
+     "level": "l3",
+     "no": 1,
+     "title": "静かな週末",
+     "titleZh": "安静的周末",
+     "scene": "出行 · 住民宿 · 与人聊天",
+     "paras": [
+      {
+       "t": "数か月前から、友人の美咲が私に「もっとゆっくりしたら」と言い続けていた。平日は仕事、日曜日もスマホばかり見ている私を見て、海の近くに一泊しようと誘ってくれたのだ。",
+       "zh": "几个月来，朋友美咲一直对我说「慢一点吧」。她看着平日里忙着工作、周日还只顾看手机的我，便约我去海边住一晚。"
+      },
+      {
+       "t": "金曜の夜、私たちは電車で小さな港町へ向かった。細い路地に潮のにおいがただよう。駅前には古い家が並び、私たちはそこで民宿を営む老夫婦の家に泊めてもらった。",
+       "zh": "周五晚上，我们坐电车去了一个小渔港。狭窄的巷子里飘着海潮味，车站前是一排老房子，我们住进了在那里经营民宿的一对老夫妇家。"
+      },
+      {
+       "t": "お茶を出してくれたおばあさんは、「ここでは誰も急がないよ。お腹がすいたら食べ、眠くなったら眠る。それでいいんだ」と言った。笑ってしまったが、本当にそうだと思った。",
+       "zh": "给我们倒茶的老奶奶说：「这儿谁都不着急。饿了就吃，困了就睡，这样就挺好。」我本想笑，可又觉得她说得对。"
+      },
+      {
+       "t": "土曜日は海岸を歩き、縁側で本を読んだ。夕飯は地元の魚と野菜を一緒に料理した。火を見ながら、美咲は「私の生活って、こういう感じでいいはずだよね」と小さく言った。",
+       "zh": "周六我们沿着海岸散步，在檐廊上读书。晚饭一起用当地的鱼和蔬菜做。看着火，美咲小声说：「我的生活，本来就该是这种感觉吧。」"
+      },
+      {
+       "t": "月曜の朝、いつものように六時前に電話が鳴った。小さな仕事の話だったが、なぜか腹が立たなかった。きっと何かが、少しだけゆるんだのだろう。",
+       "zh": "周一早上，和往常一样，不到六点电话就响了。是一些小工作，可不知为何我没有生气。大概是有什么东西，稍微松了下来吧。"
+      }
+     ],
+     "words": [
+      {
+       "t": "ゆっくり",
+       "zh": "慢一点"
+      },
+      {
+       "t": "一泊",
+       "zh": "住一晚"
+      },
+      {
+       "t": "港町",
+       "zh": "港口城镇"
+      },
+      {
+       "t": "路地",
+       "zh": "巷子"
+      },
+      {
+       "t": "縁側",
+       "zh": "檐廊"
+      },
+      {
+       "t": "腹が立たなかった",
+       "zh": "没生气"
+      },
+      {
+       "t": "ゆるんだ",
+       "zh": "松了下来"
+      },
+      {
+       "t": "営む",
+       "zh": "经营"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜ようと誘ってくれた",
+       "zh": "邀我……"
+      },
+      {
+       "t": "〜に泊めてもらった",
+       "zh": "让我住在……"
+      },
+      {
+       "t": "〜のだろう",
+       "zh": "大概是……吧"
+      }
+     ]
+    },
+    {
+     "id": "ja-l32",
+     "level": "l3",
+     "no": 2,
+     "title": "角の小さなお店",
+     "titleZh": "街角的小店",
+     "scene": "日常生活 · 人情往来",
+     "paras": [
+      {
+       "t": "私の通りの角に、いつからあるのか誰も知らない小さな店がある。八十歳を超えたおじいさんが、毎朝六時にシャッターを上げる。",
+       "zh": "我住的街上拐角处有一家小店，没人知道它从什么时候就在了。一位八十多岁的老爷爷每天六点拉开卷帘门。"
+      },
+      {
+       "t": "学校へ向かう子どもはジュースを買い、近所の人は値段も聞かずに牛乳と卵を買っていく。おじいさんはどの家の事情も知っていて、「お孫さん、元気かね」と穏やかに声をかける。",
+       "zh": "上学的孩子来买果汁，邻居不问价钱就买牛奶和鸡蛋。老爷爷知道每家的情形，会温和地问：「你家孙子还好吧？」"
+      },
+      {
+       "t": "去年の冬、店は閉まりそうになった。近くに大きなスーパーができ、客が減ったからだ。それを知った近所の人たちは、必要のないものまで買うようになった。",
+       "zh": "去年冬天，店差点关门，因为附近开了家大超市，客人少了。邻居们知道后，连不需要的东西也买了起来。"
+      },
+      {
+       "t": "「そんなことしなくてもいいのに」とおじいさんは照れくさそうに言った。「でも、この通りがまだ私を必要としてくれていると知って、うれしいよ」。店は今も開いている。寒い日には、子どもに飴をただで配っている。",
+       "zh": "「你们不必这样的，」老爷爷有些不好意思地说，「不过知道这条街还需要我，我很高兴。」店还开着。天冷时，他免费给孩子们发糖。"
+      }
+     ],
+     "words": [
+      {
+       "t": "通り",
+       "zh": "街道"
+      },
+      {
+       "t": "値段",
+       "zh": "价钱"
+      },
+      {
+       "t": "近所",
+       "zh": "附近/邻里"
+      },
+      {
+       "t": "客",
+       "zh": "顾客"
+      },
+      {
+       "t": "照れくさそう",
+       "zh": "不好意思地"
+      },
+      {
+       "t": "飴",
+       "zh": "糖果"
+      },
+      {
+       "t": "穏やか",
+       "zh": "温和"
+      },
+      {
+       "t": "減った",
+       "zh": "减少了"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜かね",
+       "zh": "……吧？（亲切地问候）"
+      },
+      {
+       "t": "〜ようになった",
+       "zh": "变得……；开始……"
+      },
+      {
+       "t": "〜のに",
+       "zh": "明明……（却）"
+      }
+     ]
+    },
+    {
+     "id": "ja-l33",
+     "level": "l3",
+     "no": 3,
+     "title": "料理を覚える",
+     "titleZh": "学会做菜",
+     "scene": "做饭 · 向人请教",
+     "paras": [
+      {
+       "t": "家を出て一人で暮らし始めたころ、私はほとんど何も作れなかった。母の料理はいつも食卓にあったから、どうやって作っているのか、一度も聞いたことがなかったのだ。",
+       "zh": "刚离家一个人生活时，我几乎什么都不会做。妈妈做的菜总在餐桌上，所以我从没问过她是怎么做的。"
+      },
+      {
+       "t": "最初の数か月は大変だった。ご飯を二回焦がしてしまい、作れないものは麺だけだったので、何度も麺だけの夕飯を食べた。でも、このままではいけないと思った。",
+       "zh": "头几个月很难。我把饭煮糊过两次，唯一做得来的只有面条，所以好几次晚饭只吃面。但我觉得不能一直这样。"
+      },
+      {
+       "t": "それから、日曜のたびに母に電話して、一つの料理を教えてもらった。「まず油を熱して」「あまりかき混ぜないで。そのままにしておいて」と母は言う。私はそれを手帳に書き留めた。",
+       "zh": "从那以后，每个周日我都给妈妈打电话，请她教一道菜。「先把油烧热」「别翻太多，让它自己待着，」妈妈说。我把这些都记在了本子上。"
+      },
+      {
+       "t": "二年たった今、スープも魚料理も、簡単なケーキも作れる。友人を家に招いてご飯を作ることも増えた。レシピを聞かれると、私は笑って「母に聞いてね」と答える。",
+       "zh": "两年后的今天，我会做汤、鱼料理，简单的蛋糕也行。经常请朋友来家里吃饭。有人问我要菜谱，我就笑着答：「问我妈去吧。」"
+      }
+     ],
+     "words": [
+      {
+       "t": "一人で暮らし",
+       "zh": "一个人生活"
+      },
+      {
+       "t": "食卓",
+       "zh": "餐桌"
+      },
+      {
+       "t": "焦がして",
+       "zh": "煮糊"
+      },
+      {
+       "t": "油",
+       "zh": "油"
+      },
+      {
+       "t": "かき混ぜない",
+       "zh": "搅拌"
+      },
+      {
+       "t": "手帳",
+       "zh": "本子"
+      },
+      {
+       "t": "レシピ",
+       "zh": "菜谱"
+      },
+      {
+       "t": "招いて",
+       "zh": "邀请"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜たびに",
+       "zh": "每次……都"
+      },
+      {
+       "t": "〜てもらった",
+       "zh": "请（别人）做……"
+      },
+      {
+       "t": "〜ようにしておいて",
+       "zh": "让它保持……的样子"
+      }
+     ]
+    },
+    {
+     "id": "ja-l34",
+     "level": "l3",
+     "no": 4,
+     "title": "十五歳の自分への手紙",
+     "titleZh": "写给十五岁的自己",
+     "scene": "劝人 · 谈成长",
+     "paras": [
+      {
+       "t": "もし昔の自分に手紙を書けるなら、こう書きたい。「君は思っているほどおかしな人間じゃないよ」と。",
+       "zh": "如果能给从前的自己写封信，我想这样写：「你没有自己想的那么奇怪。」"
+      },
+      {
+       "t": "十五歳のころ、私はほとんどの夜を心配しながら過ごしていた。成績のこと、外見のこと、クラスメートに好かれているかどうか。まわりの人はみんな、私より楽をしているに違いないと思っていた。",
+       "zh": "十五岁那几年，我几乎每个晚上都在担心：成绩、外表、同学喜不喜欢我。我认定身边的人一定都比我过得轻松。"
+      },
+      {
+       "t": "何年かたってから、みんな同じような思いを抱えていたことを知った。完璧だと思っていたあの人も、同じように強がっていただけだった。結局、誰もが不安で、誰もが平気なふりをしていたのだ。",
+       "zh": "过了几年我才知道，大家都怀抱着一样的感受。那些我以为是完美的人，也不过是在逞强。到头来，谁都很不安，谁都在装作若无其事。"
+      },
+      {
+       "t": "だから伝えたい。自分にやさしくしなさい。失敗してもいいから、色々やってみなさい。自分のままでいられる友達を大事にしなさい。そして、自分の内側を他人の外側と比べるのはやめなさい。",
+       "zh": "所以我想说：对自己好一点。就算失败也没关系，多去试试。珍惜那些让你能做自己的朋友。别再拿自己的内里去比别人的外表。"
+      },
+      {
+       "t": "時間は思っているよりあるし、証明しなければならないことは、思っているより少ない。あの日の私はきっと信じないだろう。それでも、いつか信じる日まで、この手紙を取っておいてくれればいい。",
+       "zh": "时间比你以为的多，要证明的事比你以为的少。那时的我肯定不会信。不过，只要在信的那天之前把信留着就好。"
+      }
+     ],
+     "words": [
+      {
+       "t": "外見",
+       "zh": "外表"
+      },
+      {
+       "t": "好かれている",
+       "zh": "被喜欢"
+      },
+      {
+       "t": "強がっていた",
+       "zh": "在逞强"
+      },
+      {
+       "t": "平気なふり",
+       "zh": "装作没事"
+      },
+      {
+       "t": "内側",
+       "zh": "内在"
+      },
+      {
+       "t": "証明",
+       "zh": "证明"
+      },
+      {
+       "t": "大事にしなさい",
+       "zh": "珍惜"
+      },
+      {
+       "t": "に違いない",
+       "zh": "一定"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜に違いない",
+       "zh": "一定是……"
+      },
+      {
+       "t": "〜てもいいから",
+       "zh": "即使……也没关系，所以……"
+      },
+      {
+       "t": "〜ればいい",
+       "zh": "……就好"
+      }
+     ]
+    },
+    {
+     "id": "ja-l41",
+     "level": "l4",
+     "no": 1,
+     "title": "いつでもつながるということ",
+     "titleZh": "「随时可联络」的代价",
+     "scene": "工作方式 · 反思",
+     "paras": [
+      {
+       "t": "先週、同僚の一人が携帯電話をなくした。タクシーに置き忘れたままで、四十八時間、誰にも連絡がとれなかった。彼女は週末が大惨事になると思っていた。ところが本人の話によれば、それは何年ぶりかで最も落ち着いた週末だったという。",
+       "zh": "上周我的一位同事丢了手机，落在出租车里，四十八小时都联系不上。她本以为周末会变成一场大灾难。可据她本人说，那是她多年来最安稳的一个周末。"
+      },
+      {
+       "t": "この話は考えてみる価値がある。というのも、私たちの多くは、自分がいつ「つながっているか」を選べなくなっているからだ。メッセージには数分以内に返すものだという考え、仕事は家までついてくるという考え、静かな一時間は何か問題が起きた証だという考えを、私たちはいつの間にか受け入れてしまっている。",
+       "zh": "这件事值得想一想。因为我们大多数人已经无法选择自己何时「在线」。消息该在几分钟内回、工作会跟到家、安静一小时就说明出了问题——这些想法我们不知不觉就接受了。"
+      },
+      {
+       "t": "問題なのは道具そのものではない。携帯電話は、祖母に孫の顔を見せ、小さなチームが大きな会社と競うことを可能にした。問題は、私たちが道具にペースを決めさせてしまったことだ。まるで、自分の注意が一番声の大きい人のものになったかのように。",
+       "zh": "问题不在工具本身。手机让祖母能看见孙辈，让小团队能和大公司竞争。问题是我们让工具替我们决定了节奏，仿佛自己的注意力已经属于嗓门最大的那个人。"
+      },
+      {
+       "t": "では、良識ある人間はどうすればいいのか。答えは、逃げ出すことではなく、一線を引くことだと思う。自分がいつ返事をするのかをあらかじめ伝え、それを守る。週に一度は、夜の間ずっと携帯を引き出しにしまってみる。世界がどれほど早く静まるかに気づくだろう。",
+       "zh": "那么，一个有分寸的人该怎么做？我认为答案不是逃离，而是划一条界线：事先告诉别人自己什么时候回复，并说到做到。一周找一个晚上，把手机放进抽屉。你会惊讶世界安静得有多快。"
+      },
+      {
+       "t": "いつでもつながることと、頼りになることは、同じではない。前者は機械に対して払うもの、後者は大事な人に対してする選択だ。この違いは、まだ自分の手で決められる。",
+       "zh": "随时在线和靠得住并不是一回事。前者是向机器交付的东西，后者是对重要的人做出的选择。这个区别，我们还能自己决定。"
+      }
+     ],
+     "words": [
+      {
+       "t": "同僚",
+       "zh": "同事"
+      },
+      {
+       "t": "連絡がとれなかった",
+       "zh": "联系不上"
+      },
+      {
+       "t": "大惨事",
+       "zh": "大灾难"
+      },
+      {
+       "t": "受け入れて",
+       "zh": "接受"
+      },
+      {
+       "t": "注意",
+       "zh": "注意力"
+      },
+      {
+       "t": "一線を引く",
+       "zh": "划清界线"
+      },
+      {
+       "t": "頼りになる",
+       "zh": "靠得住"
+      },
+      {
+       "t": "良識",
+       "zh": "分寸/常识"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜ことではなく、〜ことだ",
+       "zh": "不是……，而是……"
+      },
+      {
+       "t": "〜なのか",
+       "zh": "究竟……？（设问）"
+      },
+      {
+       "t": "〜かのように",
+       "zh": "仿佛……一样"
+      }
+     ]
+    },
+    {
+     "id": "ja-l42",
+     "level": "l4",
+     "no": 2,
+     "title": "読んだ本をなぜ忘れるのか",
+     "titleZh": "为什么读过就忘",
+     "scene": "学习 · 读书方法",
+     "paras": [
+      {
+       "t": "一冊の本を読み終え、心が動かされたように感じたのに、半年後にはその本の主張をほとんど思い出せない。多くの読者が経験したことのあることだろう。これを「読書は時間の無駄だ」という証拠にする人もいる。しかし、その結論は読書の意味を取り違えている。",
+       "zh": "一本书读完，感觉心被打动了，半年后却几乎想不起它的主张。这是许多读者都有的经历。有人拿它当作「读书浪费时间」的证据。可这个结论误解了读书的意义。"
+      },
+      {
+       "t": "記憶に関する研究によれば、私たちは読んだものの細部をほとんど忘れる。しかも、わざとである。脳が残すのはページの内容ではなく、パターンなのだ。残るのは要約ではなく、物事を見つめる仕方、次に出会う考えに対する少しだけ違う反応である。",
+       "zh": "关于记忆的研究表明，我们几乎会忘掉读过的细节，而且是故意忘的。大脑保留的不是纸上的内容，而是模式。留下的不是摘要，而是一种看待事物的方式，对下一个想法略微不同的反应。"
+      },
+      {
+       "t": "だからこそ、良い本を数年後に読み返しても、たいていは退屈しない。出会っているのは同じ人間ではないからだ。文章は変わらないが、読む側はその間の生活によって書き換えられている。",
+       "zh": "正因如此，几年后重读一本好书通常不会无聊。因为遇见的已经不是同一个人。文字没变，读的人却被这段岁月改写过了。"
+      },
+      {
+       "t": "もちろん、どの本も同じだけ価値があるわけではない。ニュースなら斜め読みでよく、じっくり向き合うべきものには腰を据えて臨めばいい。本当の危険は忘れることではなく、引用するためにしか読まず、考えるための本を読まないことにある。",
+       "zh": "当然，并非每本书都同样有价值。新闻可以略读，真正值得面对的书就静下心来读。真正的危险不是遗忘，而是只读能引用的书，不读能用来思考的书。"
+      },
+      {
+       "t": "だから次に本の内容を思い出せなくなったとき、落ち込みはしないことだ。代わりに、世界の見え方がどう変わったかを問うてみよう。そこで、失われたものなど何もなかったと気づくかもしれない。",
+       "zh": "所以下次想不起一本书的内容时，不必沮丧。不如问问自己看世界的方式变了什么。也许你就会发觉，其实什么都没失去。"
+      }
+     ],
+     "words": [
+      {
+       "t": "主張",
+       "zh": "主张"
+      },
+      {
+       "t": "細部",
+       "zh": "细节"
+      },
+      {
+       "t": "要約",
+       "zh": "摘要"
+      },
+      {
+       "t": "退屈",
+       "zh": "无聊"
+      },
+      {
+       "t": "斜め読み",
+       "zh": "略读"
+      },
+      {
+       "t": "腰を据えて",
+       "zh": "沉下心来"
+      },
+      {
+       "t": "引用",
+       "zh": "引用"
+      },
+      {
+       "t": "取り違えている",
+       "zh": "误解"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜わけではない",
+       "zh": "并不是……"
+      },
+      {
+       "t": "だからこそ",
+       "zh": "正因为如此"
+      },
+      {
+       "t": "〜にある",
+       "zh": "问题在于……"
+      }
+     ]
+    },
+    {
+     "id": "ja-l43",
+     "level": "l4",
+     "no": 3,
+     "title": "小さな町の、ゆっくりした変化",
+     "titleZh": "小城的慢变化",
+     "scene": "城乡变化 · 议论",
+     "paras": [
+      {
+       "t": "この十年の間に、この町の若者は、より高い給料を求めて都会へ出て行った。町役場は毎年、戻ってきた人はいないかと掲示板に貼り出しているが、その数は年々減るばかりだ。",
+       "zh": "过去这十年里，镇上年轻人为了更高的收入去了城市。镇政府每年都在公告栏贴出告示，问有没有人回来，可那数字一年比一年少。"
+      },
+      {
+       "t": "しかし、少しずつ変わろうとしている。去年、三つの家族が、長い間空いたままだった建物で、パン屋、共同の工房、小さな宿を開いた。彼らは失敗したから戻ったのではない。持ち帰る価値のある何かを学んだから戻ってきたのだ。",
+       "zh": "不过，事情正一点点改变。去年有三家人，在空置多年的房子里开起了面包房、共享工坊和小旅舍。他们回来不是因为失败了，而是因为学到了值得带回来的东西。"
+      },
+      {
+       "t": "誰もが賛成しているわけではない。「都会の習慣と都会の値段を持ち込まれるだけだ」「この町はこのままでよかった」と言う年配の人もいる。一理ある。どのような変化にも代価は伴い、それを負うのは、たいてい提案した人ではない。",
+       "zh": "并非人人都赞成。也有年长的人说：「不过是把城市的习惯和城市的价钱带进来罢了」「这镇子保持原样就挺好」。这话有道理。任何变化都伴随代价，而承担代价的往往不是提出变化的人。"
+      },
+      {
+       "t": "だが、もう一つの道は、変わらない町ではない。ゆっくり消えていく町だ。土地が根を張り続けられるかどうかは、そこにいる人々が残る理由を絶えず見いだせるかどうかにかかっている。そうであるなら、問うべきは変わるかどうかではなく、何がこの土地を戻ってくるに値する場所にしてきたのかを失わずに、どう変わるかである。",
+       "zh": "但另一条路不是一成不变的小镇，而是慢慢消失的小镇。一块土地能不能扎根，取决于住在这里的人能否不断找到留下的理由。若是如此，该问的就不是要不要变，而是如何在不丢掉「让这块土地值得回来」东西的前提下改变。"
+      },
+      {
+       "t": "その答えを、どれか一つの側が書き上げることはない。市場での言い争いの中で、仕事と家族についての選択の中で、小さな生活が小さな世界であるとは限らないという頑固な信じ込みの中で、それはゆっくりと築かれていくのだろう。",
+       "zh": "这个答案不会由哪一方独自写出。它会在市场的争论里、在关于工作和家庭的选择里、在「更小的生活未必是更小的世界」这种固执的信念里，被慢慢建起来。"
+      }
+     ],
+     "words": [
+      {
+       "t": "給料",
+       "zh": "工资"
+      },
+      {
+       "t": "役場",
+       "zh": "镇公所"
+      },
+      {
+       "t": "掲示板",
+       "zh": "公告栏"
+      },
+      {
+       "t": "空いたまま",
+       "zh": "空置着"
+      },
+      {
+       "t": "持ち込まれる",
+       "zh": "被带进来"
+      },
+      {
+       "t": "年配",
+       "zh": "年长"
+      },
+      {
+       "t": "代価",
+       "zh": "代价"
+      },
+      {
+       "t": "頑固",
+       "zh": "固执"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜ばかりだ",
+       "zh": "只有……（越来越多/少）"
+      },
+      {
+       "t": "〜ではない",
+       "zh": "不是因为……，而是……"
+      },
+      {
+       "t": "〜わけではない",
+       "zh": "并不是……"
+      }
+     ]
+    },
+    {
+     "id": "ja-l44",
+     "level": "l4",
+     "no": 4,
+     "title": "聞くことをやめるとき、失うもの",
+     "titleZh": "不再倾听时，我们失去什么",
+     "scene": "沟通 · 反思",
+     "paras": [
+      {
+       "t": "聞くことは簡単に見える。じっと座り、黙って、相手に話させるだけだ。ところが、下手な聞き手の話を聞かされた経験のある人なら、それがどれほど寂しいことか知っている。相手は黙っているのではない。ただ、自分の番が来るのを待っているだけなのだ。",
+       "zh": "倾听看起来容易。坐着不动、保持安静，让别人说就行。可吃过糟糕听众苦头的人都懂，那有多寂寞。对方并不是在沉默，只是在等轮到自己说而已。"
+      },
+      {
+       "t": "本当に聞くことは、見た目より難しい。自分の意見を一時的に脇に置くよう求められるからだ。私たちは答えること、正すこと、勝つことを訓練されてきた。友人が悩みを話し始めると、私たちの最初の反応は、しばしば悩みを理解する前に解決策を差し出すことになる。",
+       "zh": "真正的倾听比看起来更难，因为它要求我们暂时把自己的意见放到一边。我们被训练成要回应、要纠正、要赢。朋友开始说烦恼时，我们的第一反应常常是还没理解烦恼就先给出办法。"
+      },
+      {
+       "t": "一度だけ会った医者が、こう言っていた。「患者さんが話し始めたら、私にできる一番役に立つことは、最後まで話してもらうことです。診断の半分は、もう話し終えたと思ったあとに出てくる言葉の中にあるんですよ」と。",
+       "zh": "我见过一位医生这样说过：「患者开始说话时，我能做的最有用的事，就是让对方把话说完。诊断的一半，就在对方以为已经说完之后说出来的话里。」"
+      },
+      {
+       "t": "診察室の外も同じだ。生徒に最後まで話させる教師は、テストには書かれなかったことを耳にするかもしれない。返事を考えながら聞かない相手は、何か月も言おうとして言えなかったことを知るかもしれない。",
+       "zh": "诊室之外也一样。让学生把话说完的老师，也许会听到考试里没写下的东西。不一边想回话一边听的人，也许会知道对方好几个月想说却没说出来的事。"
+      },
+      {
+       "t": "上手に話すことが賢さの印だと言われる。しかし、本当は、聞いてもらえたことが人を話す気にさせると言うほうが正しいのかもしれない。後者を大切にするなら、前者を身につけるしかない。それは、自分が選んだ沈黙から始まる。",
+       "zh": "人们说会说话是聪明的标志。但也许更准确的说法是：被听见，才让人有勇气开口。如果看重后者，就只能学会前者。而这从一次自己选择的沉默开始。"
+      }
+     ],
+     "words": [
+      {
+       "t": "聞き手",
+       "zh": "听者"
+      },
+      {
+       "t": "脇に置く",
+       "zh": "放到一边"
+      },
+      {
+       "t": "診断",
+       "zh": "诊断"
+      },
+      {
+       "t": "返事",
+       "zh": "回话"
+      },
+      {
+       "t": "印",
+       "zh": "标志"
+      },
+      {
+       "t": "身につける",
+       "zh": "掌握"
+      },
+      {
+       "t": "沈黙",
+       "zh": "沉默"
+      },
+      {
+       "t": "差し出す",
+       "zh": "递出/提出"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "〜よう求められる",
+       "zh": "被要求……"
+      },
+      {
+       "t": "〜かもしれない",
+       "zh": "也许……"
+      },
+      {
+       "t": "〜から始まる",
+       "zh": "从……开始"
+      }
      ]
     }
    ],
    "patterns": [
     {
      "id": "ja-p1",
-     "cat": "开头点题",
+     "level": "l1",
+     "cat": "打招呼 · 开口",
      "items": [
-      { "t": "近年、〜をめぐる議論が高まっている。", "zh": "近年来围绕……的讨论在升温。" },
-      { "t": "〜について、人々の考えは分かれている。", "zh": "关于……，人们看法不一。" },
-      { "t": "〜は今や避けて通れない問題だ。", "zh": "……如今已是绕不开的问题。" }
+      {
+       "t": "はじめまして。〜と申します。",
+       "zh": "初次见面，我叫……"
+      },
+      {
+       "t": "お名前は何ですか。",
+       "zh": "您叫什么名字？"
+      },
+      {
+       "t": "どうぞよろしくお願いします。",
+       "zh": "请多关照。"
+      }
      ]
     },
     {
      "id": "ja-p2",
-     "cat": "表明观点",
+     "level": "l1",
+     "cat": "点单 · 买东西",
      "items": [
-      { "t": "私が最も重視したいのは〜である。", "zh": "我最看重的是……" },
-      { "t": "確かに〜だが、私は〜だと考える。", "zh": "……固然如此，但我认为……" },
-      { "t": "〜こそが重要だと痛感している。", "zh": "我深切感到重要的正是……" }
+      {
+       "t": "〜を一つください。",
+       "zh": "请给我一个……"
+      },
+      {
+       "t": "おいくらですか。",
+       "zh": "多少钱？"
+      },
+      {
+       "t": "これをください。",
+       "zh": "我要这个。"
+      }
      ]
     },
     {
      "id": "ja-p3",
-     "cat": "举例论证",
+     "level": "l2",
+     "cat": "问路 · 坐车",
      "items": [
-      { "t": "例えば、〜という例がある。", "zh": "例如有……这样的例子。" },
-      { "t": "私自身の経験から言えば、〜。", "zh": "从我的亲身经历来说，……" },
-      { "t": "〜が良い例であろう。", "zh": "……会是个好例子。" }
+      {
+       "t": "〜までどう行けばいいですか。",
+       "zh": "去……怎么走？"
+      },
+      {
+       "t": "この電車は〜に行きますか。",
+       "zh": "这趟车到……吗？"
+      },
+      {
+       "t": "ここから〜まで何分ぐらいかかりますか。",
+       "zh": "从这里到……要多久？"
+      }
      ]
     },
     {
      "id": "ja-p4",
-     "cat": "让步转折",
+     "level": "l2",
+     "cat": "看病 · 求助",
      "items": [
-      { "t": "たしかに〜という意見にも一理ある。しかし〜。", "zh": "……的意见确有一理，但是……" },
-      { "t": "〜は事実である。それでも〜。", "zh": "……是事实；即便如此……" },
-      { "t": "〜一方で、〜という問題も残る。", "zh": "一方面……，另一方面……的问题仍在。" }
+      {
+       "t": "ちょっと〜ですが、〜てもらえますか。",
+       "zh": "我……有点问题，能麻烦您……吗？"
+      },
+      {
+       "t": "〜てもいいですか。",
+       "zh": "可以……吗？"
+      },
+      {
+       "t": "〜ないと、大変なことになります。",
+       "zh": "不……的话，就麻烦了。"
+      }
      ]
     },
     {
      "id": "ja-p5",
-     "cat": "因果分析",
+     "level": "l3",
+     "cat": "讲经历",
      "items": [
-      { "t": "その理由は〜にある。", "zh": "原因在于……" },
-      { "t": "〜が原因で、〜という結果を招く。", "zh": "因……而招致……的结果。" },
-      { "t": "こうした背景から、〜が生まれる。", "zh": "在这样的背景下产生了……" }
+      {
+       "t": "先週、こんなことがありました。",
+       "zh": "上周发生了这样一件事。"
+      },
+      {
+       "t": "最初は何も気にしていなかったのですが、",
+       "zh": "起初我没在意，可是……"
+      },
+      {
+       "t": "その結果、〜ことがわかりました。",
+       "zh": "结果发现……"
+      }
      ]
     },
     {
      "id": "ja-p6",
-     "cat": "结尾总结",
+     "level": "l4",
+     "cat": "议论 · 表达观点",
      "items": [
-      { "t": "以上のように、〜は不可欠だ。", "zh": "如上所述，……不可或缺。" },
-      { "t": "〜を通じてこそ、〜できる。", "zh": "正是通过……才能……" },
-      { "t": "要するに、大切なのは〜である。", "zh": "总之，重要的是……" }
+      {
+       "t": "私の考えでは、問題は〜ではなく、〜にある。",
+       "zh": "在我看来，问题不在于……，而在于……"
+      },
+      {
+       "t": "確かにそのとおりかもしれない。しかし、話はそれだけではない。",
+       "zh": "这话也许没错。但事情不止如此。"
+      }
      ]
     }
    ],
    "chunks": [
     {
      "id": "ja-c1",
-     "topic": "教育学习",
+     "level": "l1",
+     "topic": "衣食住行",
      "items": [
-      { "t": "知識を身につける", "zh": "掌握知识" },
-      { "t": "基礎を固める", "zh": "打牢基础" },
-      { "t": "実践を通して学ぶ", "zh": "在实践中学习" },
-      { "t": "視野を広げる", "zh": "开阔视野" }
+      {
+       "t": "お茶を一杯",
+       "zh": "一杯茶"
+      },
+      {
+       "t": "朝ごはんを食べる",
+       "zh": "吃早饭"
+      },
+      {
+       "t": "電車に乗る",
+       "zh": "坐电车"
+      },
+      {
+       "t": "帰り道",
+       "zh": "回家的路"
+      },
+      {
+       "t": "いい一日",
+       "zh": "美好的一天"
+      }
      ]
     },
     {
      "id": "ja-c2",
-     "topic": "科技网络",
+     "level": "l1",
+     "topic": "待人接物",
      "items": [
-      { "t": "情報リテラシー", "zh": "信息素养" },
-      { "t": "SNSの利用", "zh": "SNS 的使用" },
-      { "t": "画面を見る時間", "zh": "看屏幕的时间" },
-      { "t": "技術の進歩", "zh": "技术进步" }
+      {
+       "t": "すみません",
+       "zh": "打扰一下/抱歉"
+      },
+      {
+       "t": "ありがとうございます",
+       "zh": "谢谢"
+      },
+      {
+       "t": "大丈夫です",
+       "zh": "没关系"
+      },
+      {
+       "t": "またね",
+       "zh": "回头见"
+      },
+      {
+       "t": "お気をつけて",
+       "zh": "路上小心"
+      }
      ]
     },
     {
      "id": "ja-c3",
-     "topic": "环境健康",
+     "level": "l3",
+     "topic": "说话做事",
      "items": [
-      { "t": "環境を守る", "zh": "保护环境" },
-      { "t": "持続可能な社会", "zh": "可持续社会" },
-      { "t": "健康的な生活習慣", "zh": "健康的生活习惯" },
-      { "t": "意識を高める", "zh": "提高意识" }
+      {
+       "t": "覚悟を決める",
+       "zh": "下定决心"
+      },
+      {
+       "t": "約束を守る",
+       "zh": "说到做到"
+      },
+      {
+       "t": "一息つく",
+       "zh": "喘口气"
+      },
+      {
+       "t": "問題に取り組む",
+       "zh": "着手处理问题"
+      },
+      {
+       "t": "気が合う",
+       "zh": "合得来"
+      }
      ]
     },
     {
      "id": "ja-c4",
-     "topic": "工作职业",
+     "level": "l4",
+     "topic": "表达评价",
      "items": [
-      { "t": "働きがい", "zh": "工作的价值感" },
-      { "t": "仕事と生活のバランス", "zh": "工作与生活的平衡" },
-      { "t": "キャリア形成", "zh": "职业发展" },
-      { "t": "在宅勤務", "zh": "居家办公" }
-     ]
-    },
-    {
-     "id": "ja-c5",
-     "topic": "社会文化",
-     "items": [
-      { "t": "文化の多様性", "zh": "文化多样性" },
-      { "t": "伝統的な価値観", "zh": "传统价值观" },
-      { "t": "社会的責任", "zh": "社会责任" },
-      { "t": "相互理解", "zh": "相互理解" }
-     ]
-    },
-    {
-     "id": "ja-c6",
-     "topic": "个人成长",
-     "items": [
-      { "t": "自信をつける", "zh": "建立自信" },
-      { "t": "居心地のよい場所から一歩踏み出す", "zh": "走出舒适区" },
-      { "t": "失敗から学ぶ", "zh": "从失败中学习" },
-      { "t": "目標を貫く", "zh": "坚持目标" }
+      {
+       "t": "考えてみる価値がある",
+       "zh": "值得想想"
+      },
+      {
+       "t": "ある程度",
+       "zh": "某种程度上"
+      },
+      {
+       "t": "全体的に言えば",
+       "zh": "总体而言"
+      },
+      {
+       "t": "簡単な答えはない",
+       "zh": "没有简单的答案"
+      },
+      {
+       "t": "別の角度から見れば",
+       "zh": "换个角度看"
+      }
      ]
     }
    ]
   },
   "ko": {
-   "essays": [
+   "lessons": [
     {
-     "id": "ko-e1",
-     "exam": "TOPIK Ⅱ",
-     "title": "독서의 중요성",
-     "titleZh": "阅读的重要性",
-     "topic": "读书学习",
+     "id": "ko-l11",
+     "level": "l1",
+     "no": 1,
+     "title": "처음 뵙겠습니다",
+     "titleZh": "初次见面",
+     "scene": "自我介绍 · 寒暄",
      "paras": [
       {
-       "t": "책을 읽는 사람이 줄고 있다. 스마트폰 화면을 보는 시간이 늘어난 만큼 종이책을 펼치는 시간은 줄었다. 그러나 독서의 가치는 결코 사라지지 않는다.",
-       "zh": "开头：读书人少了，看屏时间涨了，但读书的价值没消失。"
+       "t": "안녕하세요. 처음 뵙겠습니다. 제 이름은 김민수입니다.",
+       "zh": "您好，初次见面。我叫金民秀。"
       },
       {
-       "t": "독서의 가장 큰 힘은 생각할 시간을 준다는 것이다. 영상과 달리 책은 우리의 속도에 맞춰 정보를 전달하기 때문에, 한 문장을 곱씹으며 자신의 생각을 만들 수 있다.",
-       "zh": "最大的力量是给想事的时间：书按你的速度走，你能琢磨一句话、长出想法。"
+       "t": "저는 한국어를 배우는 학생입니다. 매일 학교에서 공부해요.",
+       "zh": "我是学韩语的学生，每天在学校学习。"
       },
       {
-       "t": "습관을 들이는 방법은 간단하다. 자기 전 십 분, 좋아하는 분야의 책을 한 장씩 읽는 것이다. 작은 습관이 쌓이면 한 달에 한 권을 읽게 된다.",
-       "zh": "做法简单：睡前十分钟，读一页喜欢的书；小习惯会攒成一月一本。"
+       "t": "제 취미는 음악이에요. 주말에는 친구와 함께 노래를 불러요.",
+       "zh": "我的爱好是音乐，周末常和朋友一起唱歌。"
       },
       {
-       "t": "독서는 과제가 아니라 평생 함께할 친구다. 바쁜 일상 속에서도 나만의 조용한 시간을 만들어 보기를 권한다.",
-       "zh": "收尾：读书是终身的朋友，请在忙里给自己留一段安静。"
+       "t": "앞으로 잘 부탁드립니다.",
+       "zh": "以后请多关照。"
+      }
+     ],
+     "words": [
+      {
+       "t": "처음",
+       "zh": "初次"
+      },
+      {
+       "t": "이름",
+       "zh": "名字"
+      },
+      {
+       "t": "학생",
+       "zh": "学生"
+      },
+      {
+       "t": "매일",
+       "zh": "每天"
+      },
+      {
+       "t": "취미",
+       "zh": "爱好"
+      },
+      {
+       "t": "함께",
+       "zh": "一起"
       }
      ],
      "exprs": [
-      { "t": "~만큼 ~은 줄었다", "zh": "……多少，……就少了多少" },
-      { "t": "~기를 권한다", "zh": "推荐……、建议……" }
+      {
+       "t": "처음 뵙겠습니다.",
+       "zh": "初次见面。"
+      },
+      {
+       "t": "~을 배우는 학생입니다.",
+       "zh": "我是学……的学生。"
+      },
+      {
+       "t": "잘 부탁드립니다.",
+       "zh": "请多关照。"
+      }
      ]
     },
     {
-     "id": "ko-e2",
-     "exam": "TOPIK Ⅱ",
-     "title": "SNS 사용의 양면성",
-     "titleZh": "SNS 的两面性",
-     "topic": "科技生活",
+     "id": "ko-l12",
+     "level": "l1",
+     "no": 2,
+     "title": "가게에서",
+     "titleZh": "在店里",
+     "scene": "点单 · 买东西",
      "paras": [
       {
-       "t": "SNS는 이제 일상의 일부가 되었다. 사람들은 하루에도 몇 번씩 게시물을 올리고, 다른 사람의 일상을 들여다본다.",
-       "zh": "开头：SNS 已是日常一部分，一天发几次、看别人的生活。"
+       "t": "저기요, 커피 한 잔 주문할게요.",
+       "zh": "您好，我要点一杯咖啡。"
       },
       {
-       "t": "긍정적인 면도 분명하다. 멀리 있는 친구와 소식을 나누고, 관심 분야의 정보를 빠르게 얻을 수 있다.",
-       "zh": "正面：和远方朋友分享消息、快速拿到兴趣领域的信息。"
+       "t": "네, 잠시만 기다려 주세요. 케이크도 드릴까요?",
+       "zh": "好的，请稍等一下。要蛋糕吗？"
       },
       {
-       "t": "그러나 타인의 화려한 순간만 보다 보면, 자신의 평범한 하루가 초라하게 느껴지기 쉽다. 비교는 불안을 낳고, 불안은 다시 SNS를 찾게 만든다.",
-       "zh": "反面：只看别人的高光，就觉得自己的平常很寒酸；比较生焦虑，焦虑又推你回去刷。"
+       "t": "네, 케이크도 하나 주세요. 얼마예요?",
+       "zh": "好的，蛋糕也来一个。多少钱？"
       },
       {
-       "t": "중요한 것은 사용 시간을 줄이는 것이 아니라 주체가 되는 것이다. 도구에 끌려다니지 않을 때, SNS는 비로소 유용한 도구가 된다.",
-       "zh": "收尾：重点不是减时间而是当主语；不被工具牵着走，它才是好工具。"
+       "t": "커피와 케이크 해서 천 원입니다. 감사합니다.",
+       "zh": "咖啡加蛋糕，一千韩元。谢谢。"
+      }
+     ],
+     "words": [
+      {
+       "t": "커피",
+       "zh": "咖啡"
+      },
+      {
+       "t": "케이크",
+       "zh": "蛋糕"
+      },
+      {
+       "t": "얼마",
+       "zh": "多少"
+      },
+      {
+       "t": "천",
+       "zh": "千"
+      },
+      {
+       "t": "잠시",
+       "zh": "一会儿"
+      },
+      {
+       "t": "주문",
+       "zh": "点单"
       }
      ],
      "exprs": [
-      { "t": "~기 쉽다", "zh": "容易……" },
-      { "t": "~을 때 비로소 ~", "zh": "只有……时才……" }
+      {
+       "t": "~ 한 잔 주문할게요.",
+       "zh": "我要一杯……"
+      },
+      {
+       "t": "~도 드릴까요?",
+       "zh": "要……吗？"
+      },
+      {
+       "t": "얼마예요?",
+       "zh": "多少钱？"
+      }
      ]
     },
     {
-     "id": "ko-e3",
-     "exam": "TOPIK Ⅱ",
-     "title": "대학 교육의 역할",
-     "titleZh": "大学教育的作用",
-     "topic": "教育学习",
+     "id": "ko-l13",
+     "level": "l1",
+     "no": 3,
+     "title": "지하철에서",
+     "titleZh": "在地铁上",
+     "scene": "问路 · 换乘",
      "paras": [
       {
-       "t": "대학은 무엇을 해야 하는가. 취업난이 길어지면서 이 질문은 더욱 무거워졌다.",
-       "zh": "开头：大学该做什么；就业难变长，这个问题更重。"
+       "t": "실례합니다, 이 지하철이 시청역에 가나요?",
+       "zh": "打扰一下，这趟地铁到市厅站吗？"
       },
       {
-       "t": "실무 능력을 길러 주는 것은 분명 대학의 역할이다. 그러나 그것만 강조하면 대학은 값비싼 직업학원과 다를 바가 없다.",
-       "zh": "让步：教实务确是角色之一；只看这个，大学就是高价职业班。"
+       "t": "아니요, 여기서 갈아타셔야 해요.",
+       "zh": "不到，您得在这儿换乘。"
       },
       {
-       "t": "반대로 교양만 앞세우고 사회와의 접점을 잃으면, 졸업생은 현실 앞에서 방황하게 된다. 이론과 현장을 잇는 장치가 필요하다.",
-       "zh": "反之：只讲教养、丢了社会接口，毕业生就会在现实前打转；需要连着理论与现场。"
+       "t": "몇 번째 역에서 갈아타면 돼요?",
+       "zh": "在第几站换乘？"
       },
       {
-       "t": "답은 둘 중 하나를 고르는 데 있지 않다. 전문성과 넓은 시야를 함께 키울 때, 변화가 빠른 시대를 견딜 힘이 생긴다.",
-       "zh": "收尾：不是二选一；专业与视野同长，才有扛住剧变时代的力量。"
+       "t": "두 번째 역에서 갈아타세요. 표는 저기에서 사면 돼요. 지하철이 버스보다 빨라요.",
+       "zh": "请在第二站换乘。票在那边买就行。地铁比公交快。"
+      }
+     ],
+     "words": [
+      {
+       "t": "지하철",
+       "zh": "地铁"
+      },
+      {
+       "t": "역",
+       "zh": "车站"
+      },
+      {
+       "t": "표",
+       "zh": "票"
+      },
+      {
+       "t": "갈아타셔야",
+       "zh": "必须换乘"
+      },
+      {
+       "t": "빨라요",
+       "zh": "快"
+      },
+      {
+       "t": "몇",
+       "zh": "几"
       }
      ],
      "exprs": [
-      { "t": "~과 다를 바가 없다", "zh": "跟……没什么两样" },
-      { "t": "~을 때", "zh": "……的时候" }
+      {
+       "t": "~에 가나요?",
+       "zh": "到……吗？"
+      },
+      {
+       "t": "여기서 갈아타세요.",
+       "zh": "请在这儿换乘。"
+      },
+      {
+       "t": "~면 돼요.",
+       "zh": "……就行。"
+      }
      ]
     },
     {
-     "id": "ko-e4",
-     "exam": "TOPIK Ⅱ",
-     "title": "일과 삶의 균형",
-     "titleZh": "工作与生活的平衡",
-     "topic": "工作职业",
+     "id": "ko-l14",
+     "level": "l1",
+     "no": 4,
+     "title": "가족과 저녁",
+     "titleZh": "和家人吃晚饭",
+     "scene": "在家吃饭",
      "paras": [
       {
-       "t": "일과 삶의 균형은 이제 개인의 취향 문제가 아니라 사회적 과제가 되었다.",
-       "zh": "开头：平衡已不是个人口味而是社会课题。"
+       "t": "오늘 저녁은 엄마가 요리를 하셨다. 국과 밥 냄새가 집 안에 가득했다.",
+       "zh": "今天的晚饭是妈妈做的菜。汤和饭的香味飘满了屋子。"
       },
       {
-       "t": "재택근무와 유연근무제의 확산은 선택의 폭을 넓혔다. 육아나 간병을 하는 사람들에게 이는 실질적인 도움이 된다.",
-       "zh": "好处：远程与弹性扩大选择，对育儿照护的人是实在的帮衬。"
+       "t": "나는 배가 고파서 식탁에 일찍 앉았다. 동생은 숟가락을 놓았다.",
+       "zh": "我饿得早早坐到了餐桌旁。弟弟摆好了勺子。"
       },
       {
-       "t": "그러나 경계가 사라지는 순간, 일은 오히려 삶을 잠식한다. 집에서도 메신저가 울리고, 퇴근이라는 개념이 흐려진다.",
-       "zh": "反面：界限一没，工作就啃食生活；在家也响铃，下班这概念变模糊。"
+       "t": "모두 함께 먹으니 음식이 더 맛있었다. 엄마는 \"많이 먹어\"라고 하셨다.",
+       "zh": "大家一起吃，饭菜更香了。妈妈说：「多吃点。」"
       },
       {
-       "t": "균형은 시간을 반으로 나누는 것이 아니라, 지금 하는 일에 온전히 집중할 수 있는 상태를 뜻한다.",
-       "zh": "收尾：平衡不是把时间劈两半，而是能完整投入眼前这件事的状态。"
+       "t": "저녁을 먹고 나서 우리는 오래 이야기를 나누었다. 이런 시간이 참 좋다.",
+       "zh": "吃完晚饭，我们聊了很久。这样的时光真好。"
+      }
+     ],
+     "words": [
+      {
+       "t": "저녁",
+       "zh": "晚饭"
+      },
+      {
+       "t": "요리",
+       "zh": "菜；做饭"
+      },
+      {
+       "t": "국",
+       "zh": "汤"
+      },
+      {
+       "t": "식탁",
+       "zh": "餐桌"
+      },
+      {
+       "t": "숟가락",
+       "zh": "勺子"
+      },
+      {
+       "t": "맛있었다",
+       "zh": "好吃"
       }
      ],
      "exprs": [
-      { "t": "~을 잠식한다", "zh": "啃食、侵占……" },
-      { "t": "~는 것을 뜻한다", "zh": "意思是……" }
+      {
+       "t": "저녁 먹자.",
+       "zh": "吃晚饭吧。"
+      },
+      {
+       "t": "많이 드세요.",
+       "zh": "请多吃点。"
+      },
+      {
+       "t": "냄새가 좋다.",
+       "zh": "闻着真香。"
+      }
+     ]
+    },
+    {
+     "id": "ko-l21",
+     "level": "l2",
+     "no": 1,
+     "title": "카페에서 점심",
+     "titleZh": "在咖啡馆吃午饭",
+     "scene": "点午餐 · 结账",
+     "paras": [
+      {
+       "t": "점심시간에 회사 앞 카페에 갔다. 안에는 사람이 많았다.",
+       "zh": "午饭时间我去了公司前的咖啡馆，里面人很多。"
+      },
+      {
+       "t": "직원이 메뉴를 가져다주었다. 나는 치킨 샐러드와 물 한 잔을 주문했다.",
+       "zh": "店员拿来了菜单。我点了鸡肉沙拉和一杯水。"
+      },
+      {
+       "t": "음식이 금방 나왔고, 생각보다 맛있었다.",
+       "zh": "菜很快就上来了，比想象中好吃。"
+      },
+      {
+       "t": "먹고 나서 계산서를 받았다. 다음에 또 오고 싶은 곳이었다.",
+       "zh": "吃完后我拿了账单。这是下次还想来的地方。"
+      }
+     ],
+     "words": [
+      {
+       "t": "직원",
+       "zh": "店员"
+      },
+      {
+       "t": "메뉴",
+       "zh": "菜单"
+      },
+      {
+       "t": "치킨",
+       "zh": "鸡肉"
+      },
+      {
+       "t": "샐러드",
+       "zh": "沙拉"
+      },
+      {
+       "t": "잔",
+       "zh": "杯"
+      },
+      {
+       "t": "계산서",
+       "zh": "账单"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~ 주세요.",
+       "zh": "请给我……"
+      },
+      {
+       "t": "음료는요?",
+       "zh": "饮料呢？"
+      },
+      {
+       "t": "계산서 주세요.",
+       "zh": "请给我账单。"
+      }
+     ]
+    },
+    {
+     "id": "ko-l22",
+     "level": "l2",
+     "no": 2,
+     "title": "슈퍼마켓에서",
+     "titleZh": "在超市",
+     "scene": "买菜 · 找货架",
+     "paras": [
+      {
+       "t": "주말에 슈퍼마켓에 갔다. 카트를 끌고 진열대 사이를 걸었다.",
+       "zh": "周末我去了超市，推着购物车在货架间走。"
+      },
+      {
+       "t": "우유, 계란, 치즈를 샀다. 필요한 것을 다 사니 카트가 무거웠다.",
+       "zh": "我买了牛奶、鸡蛋和奶酪。买齐了要的东西，购物车都重了。"
+      },
+      {
+       "t": "오늘은 우유와 계란이 할인 중이라서 값이 쌌다.",
+       "zh": "今天牛奶和鸡蛋在打折，所以很便宜。"
+      },
+      {
+       "t": "계산대 앞에서 줄을 서면서, 다음 주에 먹을 것도 생각했다.",
+       "zh": "在收银台前排队时，我还想着下周要吃什么。"
+      }
+     ],
+     "words": [
+      {
+       "t": "카트",
+       "zh": "购物车"
+      },
+      {
+       "t": "진열대",
+       "zh": "货架"
+      },
+      {
+       "t": "우유",
+       "zh": "牛奶"
+      },
+      {
+       "t": "계란",
+       "zh": "鸡蛋"
+      },
+      {
+       "t": "치즈",
+       "zh": "奶酪"
+      },
+      {
+       "t": "할인",
+       "zh": "打折"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~은 어디에 있어요?",
+       "zh": "……在哪儿？"
+      },
+      {
+       "t": "그게 다예요.",
+       "zh": "就这些。"
+      },
+      {
+       "t": "~할인 중이에요.",
+       "zh": "……正在打折。"
+      }
+     ]
+    },
+    {
+     "id": "ko-l23",
+     "level": "l2",
+     "no": 3,
+     "title": "집을 보러 가다",
+     "titleZh": "去看房",
+     "scene": "租房 · 看房",
+     "paras": [
+      {
+       "t": "이번 달에 이사를 해야 해서, 주말에 부동산과 함께 집을 보러 갔다.",
+       "zh": "这个月得搬家，所以周末和中介一起去看了房。"
+      },
+      {
+       "t": "아파트는 작았지만 주변이 조용하고 베란다도 있었다.",
+       "zh": "公寓不大，但周边安静，还有阳台。"
+      },
+      {
+       "t": "집주인은 월세와 보증금을 설명해 주었다. 생각보다 조건이 괜찮았다.",
+       "zh": "房东给我们讲了月租和押金。条件比想象中好。"
+      },
+      {
+       "t": "나는 잠시 생각하다가 \"여기로 할게요\"라고 말했다. 새 집에서의 생활이 기대되었다.",
+       "zh": "我想了一会儿说：「就这里吧。」我很期待在新家的生活。"
+      }
+     ],
+     "words": [
+      {
+       "t": "아파트",
+       "zh": "公寓"
+      },
+      {
+       "t": "월세",
+       "zh": "月租"
+      },
+      {
+       "t": "베란다",
+       "zh": "阳台"
+      },
+      {
+       "t": "보증금",
+       "zh": "押金"
+      },
+      {
+       "t": "집주인",
+       "zh": "房东"
+      },
+      {
+       "t": "주변",
+       "zh": "周边"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "월세가 얼마예요?",
+       "zh": "月租多少？"
+      },
+      {
+       "t": "역에서 가까워요?",
+       "zh": "离车站近吗？"
+      },
+      {
+       "t": "여기로 할게요.",
+       "zh": "就要这里吧。"
+      }
+     ]
+    },
+    {
+     "id": "ko-l24",
+     "level": "l2",
+     "no": 4,
+     "title": "친구에게 전화",
+     "titleZh": "给朋友打电话",
+     "scene": "约人 · 看电影",
+     "paras": [
+      {
+       "t": "주말에 시간이 있어? 새 영화를 보자.",
+       "zh": "周末有空吗？我们去看新电影吧。"
+      },
+      {
+       "t": "좋아. 영화관 표는 내가 예매할게.",
+       "zh": "好啊。电影票我来订。"
+      },
+      {
+       "t": "그럼 토요일 여섯 시에 극장 앞 모퉁이에서 만나자.",
+       "zh": "那周六六点在电影院前的拐角见。"
+      },
+      {
+       "t": "약속을 잊을까 봐 걱정했는데, 친구가 먼저 와 있었다. 우리는 웃으면서 안으로 들어갔다.",
+       "zh": "我还担心他忘了约定，结果朋友先到了。我们笑着走了进去。"
+      }
+     ],
+     "words": [
+      {
+       "t": "시간",
+       "zh": "时间"
+      },
+      {
+       "t": "영화관",
+       "zh": "电影院"
+      },
+      {
+       "t": "예매",
+       "zh": "预订"
+      },
+      {
+       "t": "약속",
+       "zh": "约定"
+      },
+      {
+       "t": "모퉁이",
+       "zh": "拐角"
+      },
+      {
+       "t": "걱정",
+       "zh": "担心"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~에 시간 있어?",
+       "zh": "……有空吗？"
+      },
+      {
+       "t": "~에서 만나자.",
+       "zh": "在……见吧。"
+      },
+      {
+       "t": "내가 ~할게.",
+       "zh": "我来……"
+      }
+     ]
+    },
+    {
+     "id": "ko-l31",
+     "level": "l3",
+     "no": 1,
+     "title": "병원에 가다",
+     "titleZh": "去医院",
+     "scene": "看病 · 买药",
+     "paras": [
+      {
+       "t": "어제부터 목이 아프고 두통도 심했다. 밤새 잠을 제대로 못 잤다.",
+       "zh": "从昨天开始嗓子疼，头也疼得厉害，整晚没睡好。"
+      },
+      {
+       "t": "아침에 열을 재 보니 38도였다. 회사에 전화하고 병원에 갔다.",
+       "zh": "早上量体温有38度。我给公司打了电话，去了医院。"
+      },
+      {
+       "t": "의사 선생님은 약을 처방해 주시고 푹 쉬라고 하셨다.",
+       "zh": "医生给我开了药，让我好好休息。"
+      },
+      {
+       "t": "집에 오는 길에 약국에서 약을 샀다. 저녁을 먹고 일찍 누웠다.",
+       "zh": "回家的路上我在药房买了药。吃完晚饭就早早躺下了。"
+      }
+     ],
+     "words": [
+      {
+       "t": "목",
+       "zh": "嗓子"
+      },
+      {
+       "t": "두통",
+       "zh": "头疼"
+      },
+      {
+       "t": "열",
+       "zh": "发烧"
+      },
+      {
+       "t": "약",
+       "zh": "药"
+      },
+      {
+       "t": "쉬라고",
+       "zh": "让我休息"
+      },
+      {
+       "t": "약국",
+       "zh": "药房"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~부터 목이 아파요.",
+       "zh": "从……开始嗓子疼。"
+      },
+      {
+       "t": "이 약을 하루 세 번 드세요.",
+       "zh": "这个药一天吃三次。"
+      },
+      {
+       "t": "푹 쉬세요.",
+       "zh": "好好休息。"
+      }
+     ]
+    },
+    {
+     "id": "ko-l32",
+     "level": "l3",
+     "no": 2,
+     "title": "휴대폰이 안 켜진다",
+     "titleZh": "手机开不了机",
+     "scene": "修东西 · 保修",
+     "paras": [
+      {
+       "t": "아침에 일어나 보니 휴대폰 화면이 검은색이었다.",
+       "zh": "早上起来一看，手机屏幕是黑的。"
+      },
+      {
+       "t": "배터리가 없어서인가 싶어 충전기를 꽂아 보았지만, 전원이 켜지지 않았다.",
+       "zh": "我以为是没电了，插上充电器，可还是开不了机。"
+      },
+      {
+       "t": "수리 가게에 가져가니 직원이 말했다. \"보증 기간이 남아 있어서 무료로 고쳐 드릴 수 있어요.\"",
+       "zh": "拿到维修店，店员说：「保修期还在，可以免费给您修。」"
+      },
+      {
+       "t": "나는 안심하고 휴대폰을 맡겼다. 고장 난 물건을 고치는 일은 늘 마음을 놓이게 한다.",
+       "zh": "我放心地把手机交给了他。把坏掉的东西修好，总让人安心。"
+      }
+     ],
+     "words": [
+      {
+       "t": "화면",
+       "zh": "屏幕"
+      },
+      {
+       "t": "배터리",
+       "zh": "电池"
+      },
+      {
+       "t": "수리",
+       "zh": "修理"
+      },
+      {
+       "t": "가게",
+       "zh": "店"
+      },
+      {
+       "t": "보증",
+       "zh": "保修"
+      },
+      {
+       "t": "충전",
+       "zh": "充电"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "전원이 안 켜져요.",
+       "zh": "开不了机。"
+      },
+      {
+       "t": "한번 봐 주시겠어요?",
+       "zh": "能帮我看一下吗？"
+      },
+      {
+       "t": "보증 기간이 남아 있나요?",
+       "zh": "保修期还在吗？"
+      }
+     ]
+    },
+    {
+     "id": "ko-l33",
+     "level": "l3",
+     "no": 3,
+     "title": "회사에 늦다",
+     "titleZh": "上班迟到",
+     "scene": "道歉 · 解释",
+     "paras": [
+      {
+       "t": "월요일 아침, 교통 정체 때문에 회사에 늦고 말았다.",
+       "zh": "周一早上因为交通堵塞，我还是迟到了。"
+      },
+      {
+       "t": "회의는 이미 시작했고, 상사가 나를 보고 있었다.",
+       "zh": "会议已经开始了，上司正看着我。"
+      },
+      {
+       "t": "나는 고개를 숙여 사과했다. \"늦어서 죄송합니다. 길이 너무 막혔습니다.\"",
+       "zh": "我低头道歉：「不好意思我迟到了，路上太堵了。」"
+      },
+      {
+       "t": "상사는 \"다음부터는 마감 시간을 잘 지켜 주세요\"라고 말했다. 나는 앞으로 일찍 나오기로 마음먹었다.",
+       "zh": "上司说：「以后请守好截止时间。」我下决心以后要早点出门。"
+      }
+     ],
+     "words": [
+      {
+       "t": "교통",
+       "zh": "交通"
+      },
+      {
+       "t": "정체",
+       "zh": "堵塞"
+      },
+      {
+       "t": "회의",
+       "zh": "会议"
+      },
+      {
+       "t": "상사",
+       "zh": "上司"
+      },
+      {
+       "t": "사과",
+       "zh": "道歉"
+      },
+      {
+       "t": "마감",
+       "zh": "截止"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "늦어서 죄송합니다.",
+       "zh": "对不起我迟到了。"
+      },
+      {
+       "t": "길이 너무 막혔어요.",
+       "zh": "路上太堵了。"
+      },
+      {
+       "t": "다음부터는 조심하겠습니다.",
+       "zh": "以后我会注意。"
+      }
+     ]
+    },
+    {
+     "id": "ko-l34",
+     "level": "l3",
+     "no": 4,
+     "title": "호숫가에서의 하루",
+     "titleZh": "湖边的一天",
+     "scene": "郊游 · 看风景",
+     "paras": [
+      {
+       "t": "가을이 되자 친구들과 호수로 소풍을 갔다.",
+       "zh": "秋天到了，我和朋友们去湖边郊游。"
+      },
+      {
+       "t": "돗자리를 펴고 앉으니 바람이 시원했다. 우리는 김밥을 먹으며 이야기했다.",
+       "zh": "铺开垫子坐下，风很凉爽。我们一边吃紫菜包饭一边聊天。"
+      },
+      {
+       "t": "오후에는 배를 타고 호수를 한 바퀴 돌았다. 물소리가 마음을 편하게 했다.",
+       "zh": "下午我们坐船绕湖转了一圈，水声让人心安。"
+      },
+      {
+       "t": "해가 지기 전에 노을이 물 위에 비쳤고, 호수는 잔잔했다. 그날의 하늘을 오래 기억할 것 같다.",
+       "zh": "太阳落山前，晚霞映在水面上，湖面平静。那天的天空，我想我会记很久。"
+      }
+     ],
+     "words": [
+      {
+       "t": "호수",
+       "zh": "湖"
+      },
+      {
+       "t": "소풍",
+       "zh": "郊游"
+      },
+      {
+       "t": "돗자리",
+       "zh": "野餐垫"
+      },
+      {
+       "t": "바람",
+       "zh": "风"
+      },
+      {
+       "t": "배",
+       "zh": "船"
+      },
+      {
+       "t": "노을",
+       "zh": "晚霞"
+      },
+      {
+       "t": "잔잔했다",
+       "zh": "平静"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~하기로 했다.",
+       "zh": "决定……"
+      },
+      {
+       "t": "~할 때쯤",
+       "zh": "到……的时候"
+      },
+      {
+       "t": "물이 잔잔했다.",
+       "zh": "水面很平静。"
+      }
+     ]
+    },
+    {
+     "id": "ko-l41",
+     "level": "l4",
+     "no": 1,
+     "title": "새로운 도시로 이사",
+     "titleZh": "搬去新的城市",
+     "scene": "搬家 · 适应",
+     "paras": [
+      {
+       "t": "스무 살에 처음으로 서울로 이사했다. 여행 가방 두 개가 내 전부였다.",
+       "zh": "二十岁那年，我第一次搬去首尔。两个旅行箱就是我的全部家当。"
+      },
+      {
+       "t": "새 동네에는 아는 사람이 없었고, 낯선 거리에서 길을 잃기도 했다.",
+       "zh": "新街区没有熟人，我还曾在陌生的街上迷路。"
+      },
+      {
+       "t": "몇 주 동안 향수병이 심했지만, 용기를 내어 이웃에게 인사를 했다.",
+       "zh": "头几周思乡得厉害，但我鼓起勇气和邻居打了招呼。"
+      },
+      {
+       "t": "조금씩 적응하면서, 이 도시도 내 집이 되어 갔다. 이제는 이곳의 길을 아는 사람이 되었다.",
+       "zh": "一点点适应下来，这座城市也慢慢成了我的家。如今我成了认路的人。"
+      }
+     ],
+     "words": [
+      {
+       "t": "이사",
+       "zh": "搬家"
+      },
+      {
+       "t": "여행 가방",
+       "zh": "旅行箱"
+      },
+      {
+       "t": "동네",
+       "zh": "街区"
+      },
+      {
+       "t": "낯선",
+       "zh": "陌生的"
+      },
+      {
+       "t": "향수병",
+       "zh": "思乡"
+      },
+      {
+       "t": "용기",
+       "zh": "勇气"
+      },
+      {
+       "t": "적응",
+       "zh": "适应"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~하는 데 몇 주가 걸렸다.",
+       "zh": "……花了几个星期。"
+      },
+      {
+       "t": "조금씩",
+       "zh": "一点点地"
+      },
+      {
+       "t": "향수병이 심했다.",
+       "zh": "思乡得厉害。"
+      }
+     ]
+    },
+    {
+     "id": "ko-l42",
+     "level": "l4",
+     "no": 2,
+     "title": "면접",
+     "titleZh": "面试",
+     "scene": "找工作 · 面试",
+     "paras": [
+      {
+       "t": "첫 면접을 보러 가는 날, 나는 긴장해서 아침을 먹지 못했다.",
+       "zh": "第一次去面试那天，我紧张得没吃早饭。"
+      },
+      {
+       "t": "면접관은 내 경험과 기술에 대해 물었다. 나는 자신감을 가지고 내가 맡은 팀 일을 설명했다.",
+       "zh": "面试官问我经验和技能。我带着自信讲了自己负责的团队工作。"
+      },
+      {
+       "t": "대답하는 동안 손이 떨렸지만, 끝까지 웃으려고 노력했다.",
+       "zh": "回答时手在抖，但我尽量一直保持微笑。"
+      },
+      {
+       "t": "며칠 뒤, 월급과 근무 조건을 안내하는 전화가 왔다. 나는 좋은 기회를 잡았다고 생각했다.",
+       "zh": "几天后，来了电话，说明了工资和工作条件。我觉得自己抓住了一个好机会。"
+      }
+     ],
+     "words": [
+      {
+       "t": "면접",
+       "zh": "面试"
+      },
+      {
+       "t": "경험",
+       "zh": "经验"
+      },
+      {
+       "t": "자신감",
+       "zh": "自信"
+      },
+      {
+       "t": "기술",
+       "zh": "技能"
+      },
+      {
+       "t": "팀",
+       "zh": "团队"
+      },
+      {
+       "t": "월급",
+       "zh": "工资"
+      },
+      {
+       "t": "기회",
+       "zh": "机会"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~을 잘해요.",
+       "zh": "我擅长……"
+      },
+      {
+       "t": "가장 즐거운 것은 ~예요.",
+       "zh": "最开心的是……"
+      },
+      {
+       "t": "~을 배우고 싶어요.",
+       "zh": "我想学……"
+      }
+     ]
+    },
+    {
+     "id": "ko-l43",
+     "level": "l4",
+     "no": 3,
+     "title": "윗집 소음",
+     "titleZh": "楼上的噪音",
+     "scene": "邻里 · 沟通",
+     "paras": [
+      {
+       "t": "며칠째 윗집에서 밤마다 소음이 들려왔다. 잠을 설치다 못해 처음에는 참았지만, 결국 올라가서 불평을 했다.",
+       "zh": "连着几天，楼上每晚都有噪音。我睡不好，起初一直忍，最后上楼抱怨了。"
+      },
+      {
+       "t": "대신 예의 바르게 말하려고 노력했다. \"죄송하지만, 밤에는 조금 조용히 해 주시면 좋겠어요.\"",
+       "zh": "但我尽量说得有礼貌：「不好意思，晚上如果能安静一点就好了。」"
+      },
+      {
+       "t": "윗집 사람은 미안하다며 바로 고치겠다고 했다. 우리는 서로 동의하고, 그날부터 집이 평화로워졌다.",
+       "zh": "楼上的人道了歉，说会马上改。我们彼此达成一致，从那天起家里安静了。"
+      },
+      {
+       "t": "문제를 피하지 않고 말하는 것이 때로는 가장 빠른 길이다.",
+       "zh": "不回避问题、直接说出来，有时是最快的路。"
+      }
+     ],
+     "words": [
+      {
+       "t": "소음",
+       "zh": "噪音"
+      },
+      {
+       "t": "윗집",
+       "zh": "楼上"
+      },
+      {
+       "t": "불평",
+       "zh": "抱怨"
+      },
+      {
+       "t": "예의",
+       "zh": "礼貌"
+      },
+      {
+       "t": "고치겠다",
+       "zh": "会改正"
+      },
+      {
+       "t": "동의",
+       "zh": "同意"
+      },
+      {
+       "t": "평화",
+       "zh": "和平/安宁"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~해 주시겠어요?",
+       "zh": "能请您……吗？"
+      },
+      {
+       "t": "~에 동의했다.",
+       "zh": "对……表示同意。"
+      },
+      {
+       "t": "공평하게 말하면",
+       "zh": "公平地说"
+      }
+     ]
+    },
+    {
+     "id": "ko-l44",
+     "level": "l4",
+     "no": 4,
+     "title": "여행을 위해 돈 모으기",
+     "titleZh": "为旅行攒钱",
+     "scene": "存钱 · 目标",
+     "paras": [
+      {
+       "t": "일 년 뒤에 유럽 여행을 가기로 하고, 매달 조금씩 저축을 했다.",
+       "zh": "我决定一年后去欧洲旅行，每个月都存一点钱。"
+      },
+      {
+       "t": "예산을 세우고, 쓸데없는 지출을 줄였다. 커피를 사 먹는 대신 집에서 내려 마셨다.",
+       "zh": "我做了预算，减少了不必要的开销。想喝咖啡就在家泡，不再买着喝。"
+      },
+      {
+       "t": "친구들이 외식을 하자고 할 때는 조금 아쉬웠지만, 목표를 생각하며 참았다.",
+       "zh": "朋友们约着下馆子时有点可惜，但想着目标就忍住了。"
+      },
+      {
+       "t": "마침내 작년 가을, 나는 여행을 떠날 만큼의 여유를 모았다. 그 여행은 힘들게 모은 만큼 더 특별했다.",
+       "zh": "终于，去年秋天，我攒够了出发去旅行的钱。因为攒得辛苦，那趟旅行格外特别。"
+      }
+     ],
+     "words": [
+      {
+       "t": "저축",
+       "zh": "储蓄"
+      },
+      {
+       "t": "예산",
+       "zh": "预算"
+      },
+      {
+       "t": "지출",
+       "zh": "支出"
+      },
+      {
+       "t": "여유",
+       "zh": "宽裕/余裕"
+      },
+      {
+       "t": "목표",
+       "zh": "目标"
+      },
+      {
+       "t": "마침내",
+       "zh": "终于"
+      },
+      {
+       "t": "여행",
+       "zh": "旅行"
+      }
+     ],
+     "exprs": [
+      {
+       "t": "~을 위해 저축하고 있다.",
+       "zh": "正在为……存钱。"
+      },
+      {
+       "t": "~할 만한 가치가 있었다.",
+       "zh": "……是值得的。"
+      },
+      {
+       "t": "결국",
+       "zh": "最终"
+      }
      ]
     }
    ],
    "patterns": [
     {
      "id": "ko-p1",
-     "cat": "开头点题",
+     "level": "l1",
+     "cat": "打招呼 · 开口",
      "items": [
-      { "t": "최근 ~에 대한 논의가 활발해지고 있다.", "zh": "最近关于……的讨论多了起来。" },
-      { "t": "~에 대해 사람들의 생각은 크게 갈린다.", "zh": "关于……，人们看法分歧很大。" },
-      { "t": "~은 이제 피할 수 없는 문제가 되었다.", "zh": "……如今已是躲不开的问题。" }
+      {
+       "t": "안녕하세요. 제 이름은 ~입니다.",
+       "zh": "您好，我叫……"
+      },
+      {
+       "t": "만나서 반갑습니다.",
+       "zh": "很高兴见到你。"
+      },
+      {
+       "t": "잘 부탁드립니다.",
+       "zh": "请多关照。"
+      }
      ]
     },
     {
      "id": "ko-p2",
-     "cat": "表明观点",
+     "level": "l1",
+     "cat": "点单 · 买东西",
      "items": [
-      { "t": "필자는 ~이 가장 중요하다고 생각한다.", "zh": "笔者以为最重要的是……" },
-      { "t": "~라는 의견도 있지만, 나는 ~라고 믿는다.", "zh": "虽也有……的意见，但我相信……" },
-      { "t": "~이야말로 핵심이라고 본다.", "zh": "我看……才是核心。" }
+      {
+       "t": "~ 하나 주세요.",
+       "zh": "请给我一个……"
+      },
+      {
+       "t": "얼마예요?",
+       "zh": "多少钱？"
+      },
+      {
+       "t": "카드로 계산할 수 있어요?",
+       "zh": "可以刷卡吗？"
+      }
      ]
     },
     {
      "id": "ko-p3",
-     "cat": "举例论证",
+     "level": "l2",
+     "cat": "问路 · 坐车",
      "items": [
-      { "t": "예를 들어 ~라는 사례가 있다.", "zh": "例如有……这样的例子。" },
-      { "t": "내 경험을 돌이켜 보면 ~.", "zh": "回想我的经验，……" },
-      { "t": "~이 좋은 예가 될 것이다.", "zh": "……会是个好例子。" }
+      {
+       "t": "~에 어떻게 가요?",
+       "zh": "去……怎么走？"
+      },
+      {
+       "t": "여기서 갈아타면 돼요?",
+       "zh": "在这儿换乘就行吗？"
+      },
+      {
+       "t": "여기서 ~까지 얼마나 걸려요?",
+       "zh": "从这里到……要多久？"
+      }
      ]
     },
     {
      "id": "ko-p4",
-     "cat": "让步转折",
+     "level": "l2",
+     "cat": "看病 · 求助",
      "items": [
-      { "t": "물론 ~라는 지적도 일리가 있다. 그러나 ~.", "zh": "当然……的指摘也有理，但是……" },
-      { "t": "~은 사실이다. 그럼에도 불구하고 ~.", "zh": "……是事实；尽管如此……" },
-      { "t": "한편으로는 ~이지만, 다른 한편으로는 ~.", "zh": "一方面是……，另一方面是……" }
+      {
+       "t": "~이 아파요.",
+       "zh": "……疼。"
+      },
+      {
+       "t": "~을 좀 도와주시겠어요?",
+       "zh": "能帮我……吗？"
+      },
+      {
+       "t": "긴급한 상황이에요.",
+       "zh": "这是紧急情况。"
+      }
      ]
     },
     {
      "id": "ko-p5",
-     "cat": "因果分析",
+     "level": "l3",
+     "cat": "讲经历",
      "items": [
-      { "t": "그 이유는 ~에 있다.", "zh": "原因在于……" },
-      { "t": "~로 인해 ~라는 결과가 나타난다.", "zh": "因……而出现……的结果。" },
-      { "t": "이러한 배경에서 ~이 생겨났다.", "zh": "在这样的背景里产生了……" }
+      {
+       "t": "지난주에 이런 일이 있었어요.",
+       "zh": "上周发生了这样一件事。"
+      },
+      {
+       "t": "처음에는 별일 아니라고 생각했는데,",
+       "zh": "起初我以为没什么，可是……"
+      },
+      {
+       "t": "알고 보니 ~였어요.",
+       "zh": "结果发现原来是……"
+      }
      ]
     },
     {
      "id": "ko-p6",
-     "cat": "结尾总结",
+     "level": "l4",
+     "cat": "议论 · 表达观点",
      "items": [
-      { "t": "이상과 같이 ~은 필수적이다.", "zh": "如上所述，……是必需的。" },
-      { "t": "~을 통해 비로소 ~할 수 있다.", "zh": "只有通过……才能……" },
-      { "t": "요컨대 중요한 것은 ~이다.", "zh": "总之，重要的是……" }
+      {
+       "t": "제 생각에는 문제는 ~이 아니라 ~에 있어요.",
+       "zh": "在我看来，问题不在于……，而在于……"
+      },
+      {
+       "t": "그 말도 맞지만, 전부는 아니에요.",
+       "zh": "这话也对，但不全是那样。"
+      }
      ]
     }
    ],
    "chunks": [
     {
      "id": "ko-c1",
-     "topic": "教育学习",
+     "level": "l1",
+     "topic": "衣食住行",
      "items": [
-      { "t": "지식을 쌓다", "zh": "积累知识" },
-      { "t": "기초를 다지다", "zh": "打好基础" },
-      { "t": "실천을 통해 배우다", "zh": "在实践中学习" },
-      { "t": "시야를 넓히다", "zh": "开阔视野" }
+      {
+       "t": "차 한 잔",
+       "zh": "一杯茶"
+      },
+      {
+       "t": "아침을 먹다",
+       "zh": "吃早饭"
+      },
+      {
+       "t": "지하철을 타다",
+       "zh": "坐地铁"
+      },
+      {
+       "t": "집에 가는 길",
+       "zh": "回家的路"
+      },
+      {
+       "t": "좋은 하루",
+       "zh": "美好的一天"
+      }
      ]
     },
     {
      "id": "ko-c2",
-     "topic": "科技网络",
+     "level": "l1",
+     "topic": "待人接物",
      "items": [
-      { "t": "정보 활용 능력", "zh": "信息素养" },
-      { "t": "SNS 이용", "zh": "SNS 使用" },
-      { "t": "화면 보는 시간", "zh": "看屏幕的时间" },
-      { "t": "기술의 발전", "zh": "技术发展" }
+      {
+       "t": "실례합니다",
+       "zh": "打扰一下"
+      },
+      {
+       "t": "감사합니다",
+       "zh": "谢谢"
+      },
+      {
+       "t": "괜찮아요",
+       "zh": "没关系"
+      },
+      {
+       "t": "또 봐요",
+       "zh": "再见"
+      },
+      {
+       "t": "조심히 가세요",
+       "zh": "路上小心"
+      }
      ]
     },
     {
      "id": "ko-c3",
-     "topic": "环境健康",
+     "level": "l3",
+     "topic": "说话做事",
      "items": [
-      { "t": "환경을 보호하다", "zh": "保护环境" },
-      { "t": "지속 가능한 사회", "zh": "可持续社会" },
-      { "t": "건강한 생활 습관", "zh": "健康的生活习惯" },
-      { "t": "인식을 높이다", "zh": "提高意识" }
+      {
+       "t": "마음을 먹다",
+       "zh": "下定决心"
+      },
+      {
+       "t": "약속을 지키다",
+       "zh": "说到做到"
+      },
+      {
+       "t": "숨을 고르다",
+       "zh": "喘口气"
+      },
+      {
+       "t": "문제를 해결하다",
+       "zh": "解决问题"
+      },
+      {
+       "t": "마음이 잘 맞다",
+       "zh": "合得来"
+      }
      ]
     },
     {
      "id": "ko-c4",
-     "topic": "工作职业",
+     "level": "l4",
+     "topic": "表达评价",
      "items": [
-      { "t": "보람을 느끼다", "zh": "感到有价值" },
-      { "t": "일과 삶의 균형", "zh": "工作与生活的平衡" },
-      { "t": "경력 개발", "zh": "职业发展" },
-      { "t": "재택근무", "zh": "居家办公" }
-     ]
-    },
-    {
-     "id": "ko-c5",
-     "topic": "社会文化",
-     "items": [
-      { "t": "문화의 다양성", "zh": "文化多样性" },
-      { "t": "전통적 가치관", "zh": "传统价值观" },
-      { "t": "사회적 책임", "zh": "社会责任" },
-      { "t": "상호 이해", "zh": "相互理解" }
-     ]
-    },
-    {
-     "id": "ko-c6",
-     "topic": "个人成长",
-     "items": [
-      { "t": "자신감을 기르다", "zh": "培养自信" },
-      { "t": "안정된 영역에서 벗어나다", "zh": "走出舒适区" },
-      { "t": "실패에서 배우다", "zh": "从失败中学习" },
-      { "t": "목표를 지키다", "zh": "守住目标" }
+      {
+       "t": "생각해 볼 만하다",
+       "zh": "值得想想"
+      },
+      {
+       "t": "어느 정도",
+       "zh": "某种程度上"
+      },
+      {
+       "t": "전체적으로 보면",
+       "zh": "总体来看"
+      },
+      {
+       "t": "쉬운 답은 없다",
+       "zh": "没有简单的答案"
+      },
+      {
+       "t": "다른 각도에서 보면",
+       "zh": "换个角度看"
+      }
      ]
     }
    ]

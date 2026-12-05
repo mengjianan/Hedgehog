@@ -28,7 +28,7 @@
   var listShownFor = '';
 
   var LANG_NAME = { en: '英语', ko: '韩语', ja: '日语' };
-  var APP_VER = 'v2026-12-05.2'; // 页脚版本号：看到它就知道手机跑的是哪版
+  var APP_VER = 'v2026-12-05.3'; // 页脚版本号：看到它就知道手机跑的是哪版
 
   // 细线图标（韩系极简：不用 emoji）
   var ICON = {
@@ -1486,7 +1486,7 @@
         (NEWS && NEWS.langs && NEWS.langs.en ? '三语各 10 条 · 每日' : '读取中…') +
         '</small></a>' +
         '<a class="entry-card" href="#/daily/recite"><b>背诵</b><small>' +
-        (RECITE ? '范文+句式 · 三语' : '读取中…') +
+        (RECITE ? '必修课文 · 三语四级' : '读取中…') +
         '</small></a>' +
         '</div>';
       var scenes = sceneLists().filter(function (l) {
@@ -1684,7 +1684,7 @@
   var READING = null; // {books:[{id,lang,title,titleZh,cast,beats,chapters:[{n,title,passages:[{text,zh}]}]}]}
   var ZHBOOKS = []; // 用户导入的中文书：只存本机 IDB（read-books），不进仓库
   var NEWS = null; // {updated:'2026-11-30',langs:{en:[{t,src,url,sum,pub,tag}],ja:[],ko:[]}} 由 scripts/fetch_news.py 生成
-  var RECITE = null; // {updated,note,langs:{en:{essays:[{id,exam,title,titleZh,topic,paras:[{t,zh}],exprs:[{t,zh}]}],patterns:[{id,cat,items}],chunks:[{id,topic,items}]}}} 手写录入
+  var RECITE = null; // {updated,note,levels:[{id,name}],langs:{en:{lessons:[{id,level,no,title,titleZh,scene,paras:[{t,zh}],words:[{t,zh}],exprs:[{t,zh}]}],patterns:[{id,level,cat,items}],chunks:[{id,level,topic,items}]}}} 手写录入
   var KMAP = null; // 词库英文头词 → 词条（懒建一次）
   fetch('data/kinder.json').then(function (r) { return r.json(); })
     .then(function (d) { KINDER = d; route(); }).catch(function () {});
@@ -2576,7 +2576,7 @@
   }
 
   // ---------- 视图：日用角 · 背诵 ----------
-  // 内容：data/recite.json（三语各 4 篇考试范文 + 6 组常用句式 + 6 组词块，手写录入，不抓不生成）
+  // 内容：data/recite.json（新概念式课文，三语各 4 级 × 4 课，各级词汇递加；另 6 组句式 + 4 组词块，手写录入，不抓不生成）
   function reciteLang() {
     var l = lsGet('hedgehog:recite-lang', 'en');
     return READ_LANG_NAME[l] ? l : 'en';
@@ -2620,11 +2620,22 @@
     return text.replace(/[^\s。！？.!?、，,…—"'“”‘’()]+/g, dot);
   }
 
+  function reciteLevel(id) {
+    var lvs = (RECITE || {}).levels || [];
+    for (var i = 0; i < lvs.length; i++) if (lvs[i].id === id) return lvs[i].name;
+    return '';
+  }
+
+  // 连读分隔：日语不加空格，否则听感断句
+  function reciteSayAllText(list, lang) {
+    return list.map(function (p) { return p.t; }).join(lang === 'ja' ? '' : ' ');
+  }
+
   function reciteCard(id) {
     var langs = (RECITE || {}).langs || {};
     for (var l in langs) {
       if (!READ_LANG_NAME[l]) continue;
-      var es = langs[l].essays || [];
+      var es = langs[l].lessons || [];
       for (var i = 0; i < es.length; i++) if (es[i].id === id) return es[i];
     }
     return null;
@@ -2642,23 +2653,30 @@
     }
     var lang = reciteLang();
     var box = ((RECITE.langs || {})[lang]) || {};
-    var essays = box.essays || [], patterns = box.patterns || [], chunks = box.chunks || [];
+    var lessons = box.lessons || [], patterns = box.patterns || [], chunks = box.chunks || [];
+    var done = 0;
+    lessons.forEach(function (e) { if (reciteInfo(e.id) !== '未背') done++; });
     return head +
-      '<p class="sub">考试范文 ' + essays.length + ' 篇 · 常用句式 ' + patterns.length +
-      ' 组 · 词块 ' + chunks.length + ' 组 · 手写录入</p>' +
+      '<p class="sub">分级课文 ' + lessons.length + ' 课 · 已背 ' + done + ' 课 · 句式 ' +
+      patterns.length + ' 组 · 词块 ' + chunks.length + ' 组 · 入门到进阶逐级加词</p>' +
       '<div class="seg-ctl recite-langs">' + ['en', 'ja', 'ko'].map(function (l) {
         return '<button type="button" class="seg' + (l === lang ? ' on' : '') +
           '" data-act="recite-lang" data-lang="' + l + '">' + READ_LANG_NAME[l] + '</button>';
       }).join('') + '</div>' +
-      '<p class="picker-h">范文 · 背下来</p>' +
-      '<div class="recite-essays">' + essays.map(function (e) {
-        var info = reciteInfo(e.id);
-        return '<a class="recite-card' + (info === '未背' ? '' : ' done') +
-          '" href="#/daily/recite/' + encodeURIComponent(e.id) + '">' +
-          '<span class="recite-badge">' + esc(e.exam) + '</span>' +
-          '<b>' + esc(e.title) + '</b><small>' + esc(e.titleZh) + '</small>' +
-          '<span class="recite-st">' + esc(info) + '</span></a>';
-      }).join('') + '</div>' +
+      '<p class="picker-h">课文 · 背下来</p>' +
+      (RECITE.levels || []).map(function (lv) {
+        var ls = lessons.filter(function (e) { return e.level === lv.id; });
+        if (!ls.length) return '';
+        return '<p class="recite-lv">' + esc(lv.name) + '<small>' + ls.length + ' 课</small></p>' +
+          '<div class="recite-essays">' + ls.map(function (e) {
+            var info = reciteInfo(e.id);
+            return '<a class="recite-card' + (info === '未背' ? '' : ' done') +
+              '" href="#/daily/recite/' + encodeURIComponent(e.id) + '">' +
+              '<span class="recite-badge">' + esc(lv.name + ' · 第' + e.no + '课') + '</span>' +
+              '<b>' + esc(e.title) + '</b><small>' + esc(e.titleZh) + '</small>' +
+              '<span class="recite-st">' + esc(info) + '</span></a>';
+          }).join('') + '</div>';
+      }).join('') +
       '<p class="picker-h">常用句式 · 套着用</p>' +
       patterns.map(function (p) {
         return '<section class="recite-block"><h3>' + esc(p.cat) + '</h3>' +
@@ -2690,26 +2708,32 @@
     if (['hide', 'init', 'full'].indexOf(mode) < 0) mode = 'hide';
     var says = function (p) { return reciteSayBtn(p.t, lang); };
     return head + '<h2 class="recite-title">' + esc(e.title) + '</h2>' +
-      '<p class="sub">' + esc(e.exam) + ' · ' + esc(e.titleZh) + ' · ' + esc(e.topic) +
-      ' · ' + esc(reciteInfo(e.id)) + '</p>' +
+      '<p class="sub">' + esc(reciteLevel(e.level) + ' · 第' + e.no + '课') + ' · ' +
+      esc(e.scene) + ' · ' + esc(e.titleZh) + ' · ' + esc(reciteInfo(e.id)) + '</p>' +
       '<div class="seg-ctl recite-modes">' +
       [['hide', '遮原文'], ['init', '首字母'], ['full', '全文']].map(function (p) {
         return '<button type="button" class="seg' + (p[0] === mode ? ' on' : '') +
           '" data-act="recite-mode" data-mode="' + p[0] + '">' + p[1] + '</button>';
       }).join('') + '</div>' +
+      '<p class="picker-h">本课新词</p>' +
+      (e.words || []).map(function (x) {
+        return '<div class="recite-line"><p class="recite-t">' + esc(x.t) +
+          '</p><p class="recite-zh">' + esc(x.zh) + '</p>' + reciteSayBtn(x.t, lang) + '</div>';
+      }).join('') +
+      '<p class="picker-h">课文 · 读出声音</p>' +
       '<div class="recite-paras">' + e.paras.map(function (p, i) {
         return '<div class="recite-para"><p class="recite-p">' +
           esc(reciteMask(p.t, lang, mode)) + '</p>' + says(p) +
           '<small class="recite-n">' + (i + 1) + '</small></div>';
       }).join('') + '</div>' +
       (e.exprs && e.exprs.length
-        ? '<p class="picker-h">得分表达</p>' +
+        ? '<p class="picker-h">本课句式</p>' +
           e.exprs.map(function (x) {
             return '<div class="recite-line"><p class="recite-t">' + esc(x.t) +
               '</p><p class="recite-zh">' + esc(x.zh) + '</p>' + reciteSayBtn(x.t, lang) + '</div>';
           }).join('')
         : '') +
-      '<p class="picker-h">中文要点</p>' +
+      '<p class="picker-h">中文对照</p>' +
       e.paras.map(function (p) { return '<p class="recite-zh">' + esc(p.zh) + '</p>'; }).join('') +
       '<div class="recite-acts">' +
       '<button class="btn ghost" data-act="recite-say-all" data-id="' + esc(e.id) + '">🔊 听全文</button>' +
@@ -5851,12 +5875,11 @@
       route();
     } else if (act === 'recite-say') {
       readSay(el.getAttribute('data-t') || '', el.getAttribute('data-lang') || reciteLang());
-    } else if (act === 'recite-say-all') { // 听全文：四段连读
+    } else if (act === 'recite-say-all') { // 听全文：各段连读
       var rce = reciteCard(el.getAttribute('data-id') || '');
       if (rce) {
         var rcl = rce.id.slice(0, 2);
-        readSay(rce.paras.map(function (p) { return p.t; }).join(' '),
-          READ_LANG_NAME[rcl] ? rcl : 'en');
+        readSay(reciteSayAllText(rce.paras, rcl), READ_LANG_NAME[rcl] ? rcl : 'en');
       }
     } else if (act === 'recite-mark') { // 背下来了：记次数与日期
       reciteMark(el.getAttribute('data-id') || '');
@@ -6103,7 +6126,7 @@
   // 注册 service worker（安卓 Chrome 的 PWA 安装条件 + 壳离线）
   // updateViaCache:none —— sw 脚本本身不走 HTTP 缓存，版本更新秒级生效
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=20', { updateViaCache: 'none' }).catch(function () {});
+    navigator.serviceWorker.register('sw.js?v=21', { updateViaCache: 'none' }).catch(function () {});
   }
 
   // 本机已解锁过则直接进入（数据存 IndexedDB：解锁一次本机永久记住）。
