@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>wordbank seg test</title>
+<style>
+  pre { position: absolute; top: 0; right: 0; width: 320px; margin: 0; padding: 4px;
+        font: 10px/1.35 monospace; background: #ffffffe8; z-index: 9; max-height: 100%; overflow: auto; }
+  iframe { margin: 0; }
+</style>
+<pre id="out">boot…</pre>
+<script>
+/* 词库页不再出现 听认/跟读/读写 三个按钮；背词页选厅处仍有。
+   需要本地服务（有 /__hold 更好）。 */
+var LOG = [];
+function say(s) {
+  LOG.push(s);
+  document.getElementById('out').textContent = LOG.join('\n');
+  try { fetch('/__log', { method: 'POST', body: LOG.join('\n') }).catch(function () {}); } catch (e) {}
+}
+if (/nolog/.test(location.search)) document.getElementById('out').style.display = 'none';
+function slp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+function seed() {
+  return fetch('data/words.enc.gz', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    var t = r.headers.get('ETag') || r.headers.get('Last-Modified') || '';
+    if (t) { try { localStorage.setItem('hedgehog:etag', t); } catch (e) {} }
+    say('etag: ' + t);
+    var fake = {
+    version: 7,
+    tables: [{ id: 't0', title: '空表', lang: 'en', sections: [] }],
+    lists: [
+      { id: 'l-en', title: '基础英语', lang: 'en', words: [
+        { w: 'apple', pron: '/ˈæpl/', pos: 'n.', zh: '苹果', sense: '一种水果',
+          trail: '', trap: '', collo: [], ex: [] },
+      ] },
+      { id: 's-cafe', title: '咖啡厅', lang: 'en', group: 'scene', words: [
+        { w: 'coffee', pron: '', pos: 'n.', zh: '咖啡', sense: '', collo: [], ex: [] },
+      ] },
+    ],
+    tags: {},
+    };
+    try { localStorage.setItem('hedgehog:data', JSON.stringify(fake)); } catch (e) { say('seed fail ' + e); }
+  });
+}
+
+function waitFor(fn, ms) {
+  var t0 = Date.now();
+  return new Promise(function (res, rej) {
+    (function loop() {
+      var v = null;
+      try { v = fn(); } catch (e) {}
+      if (v) return res(v);
+      if (Date.now() - t0 > (ms || 10000)) return rej(new Error('timeout'));
+      setTimeout(loop, 60);
+    })();
+  });
+}
+
+(async function () {
+  var bad = 0;
+  function ok(cond, label) {
+    if (!cond) bad++;
+    say(label + (cond ? ' ✔' : ' ✘'));
+  }
+  try {
+    var keep = setInterval(function () { fetch('/__hold?ms=150').catch(function () {}); }, 20);
+    fetch('/__hold?ms=150').catch(function () {});
+    await slp(30);
+    seed();
+
+    var fr = document.createElement('iframe');
+    fr.style.cssText = 'width:390px;height:844px;border:0;display:block';
+    fr.src = 'index.html#/categories';
+    document.body.appendChild(fr);
+
+    try {
+      await waitFor(function () {
+        var dd = fr.contentDocument;
+        return dd && dd.querySelector('.cat-card');
+      }, 15000);
+    } catch (e0) {
+      var dd0 = fr.contentDocument;
+      say('iframe 未就绪: ready=' + (dd0 && dd0.readyState));
+      if (dd0) {
+        say('gate.hidden=' + dd0.getElementById('gate').hidden);
+        say('view=' + (dd0.getElementById('view').textContent || '').slice(0, 160));
+      }
+      throw e0;
+    }
+    await slp(300);
+    var w = fr.contentWindow;
+    var D = fr.contentDocument;
+
+    var h = D.querySelector('#view h2');
+    ok(!!h && /词库/.test(h.textContent), '词库标题: ' + (h ? h.textContent : '无'));
+    ok(!D.querySelector('#view .seg-ctl'), '词库页无三段切换（.seg-ctl 缺失）');
+    ok(D.querySelectorAll('#view [data-act="set-mode"]').length === 0, '词库页无 set-mode 按钮');
+    var words = Array.prototype.map.call(D.querySelectorAll('#view'), function (n) { return n.textContent; }).join('');
+    ok(!/听认/.test(words) && !/跟读/.test(words) && !/读写/.test(words), '词库页正文不含 听认/跟读/读写 文案');
+    ok(D.querySelectorAll('.cat-card').length === 1, '核心词厅卡: ' + D.querySelectorAll('.cat-card').length);
+    ok(D.querySelectorAll('.mini-card').length === 1, '场景厅卡: ' + D.querySelectorAll('.mini-card').length);
+
+    // 背词页选厅处仍要有三个按钮，且与词库共用 pickMode
+    w.location.hash = '#/study';
+    await waitFor(function () { return D.querySelector('#view .seg-ctl'); }, 8000);
+    await slp(200);
+    var segs = D.querySelectorAll('#view .seg-ctl button');
+    ok(segs.length === 3, '背词页切换按钮数: ' + segs.length);
+    ok(Array.prototype.map.call(segs, function (b) { return b.textContent; }).join('/') === '听认/跟读/读写',
+      '按钮文案: ' + Array.prototype.map.call(segs, function (b) { return b.textContent; }).join('/'));
+    var on = D.querySelector('#view .seg-ctl .seg.on');
+    ok(!!on, '当前模式高亮: ' + (on ? on.textContent : '无'));
+
+    // 切到读写后回词库：词库仍无按钮
+    D.querySelector('#view [data-act="set-mode"][data-mode="rw"]').click();
+    await slp(250);
+    ok(!!D.querySelector('#view .seg-ctl .seg.on[data-mode="rw"]'), '切到读写后高亮跟随');
+    w.location.hash = '#/categories';
+    await waitFor(function () { return D.querySelector('#view .cat-card'); }, 8000);
+    await slp(250);
+    ok(!D.querySelector('#view .seg-ctl'), '切模式后回词库仍无三段切换');
+    ok(D.querySelectorAll('#view [data-act="set-mode"]').length === 0, '回词库后仍无 set-mode 按钮');
+
+    clearInterval(keep);
+    say('DONE ' + (bad ? bad + ' ✘' : '0 ✘'));
+  } catch (e) {
+    say('ERR ' + (e && e.message ? e.message : e));
+    say('DONE ' + (bad ? bad + ' ✘' : '0 ✘'));
+  }
+})();
+</script>
